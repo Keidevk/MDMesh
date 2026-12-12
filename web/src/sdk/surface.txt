@@ -89,6 +89,7 @@ value PageHeader
 value Pagination
 value Popover
 value ProgressBar
+value QrCode
 value RelativeTime
 value SearchInput
 value SectionLayout

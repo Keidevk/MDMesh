@@ -323,7 +323,7 @@ export function UpdatesSection({
         <div className="v2-settings-upd v2-settings-upd--busy">
           <div className="v2-settings-upd__titleline">
             <span className="v2-settings-upd__title">
-              Updating to MDMesh <span className="v2-num">{apply.toVersion}</span>
+              Updating to Celluclock <span className="v2-num">{apply.toVersion}</span>
             </span>
             {apply.trigger === 'auto' ? <Badge tone="neutral" size="md">Started automatically</Badge> : null}
           </div>
@@ -377,7 +377,7 @@ export function UpdatesSection({
         <Callout tone="ok" role="status" icon={<IconCheck />}>
           <span className="v2-settings-callout-row">
             <span>
-              Updated to MDMesh <span className="v2-num">{apply.toVersion}</span>{' '}
+              Updated to Celluclock <span className="v2-num">{apply.toVersion}</span>{' '}
               {ago(apply.finishedAt as number)}. Reload to use the new console.
             </span>
             <Button size="sm" onClick={() => window.location.reload()}>
@@ -412,7 +412,7 @@ export function UpdatesSection({
         <div className="v2-settings-upd v2-settings-upd--ready">
           <div className="v2-settings-upd__titleline">
             <span className="v2-settings-upd__title">
-              MDMesh <span className="v2-num">{s.latest}</span> is ready
+              Celluclock <span className="v2-num">{s.latest}</span> is ready
             </span>
             {s.verified ? (
               <Badge tone="ok" size="md" icon={<IconCheck size={12} />}>
@@ -470,7 +470,7 @@ export function UpdatesSection({
             <div className="v2-settings-manual">
               <p className="v2-settings-upd__help">
                 This server can&rsquo;t update itself: it was installed from source or with the native installer.
-                Update it from the server&rsquo;s shell, in the MDMesh folder:
+                Update it from the server&rsquo;s shell, in the Celluclock folder:
               </p>
               {MANUAL_STEPS.map((m) => (
                 <div key={m.label} className="v2-settings-manual__row">
@@ -501,14 +501,14 @@ export function UpdatesSection({
             <IconCheck size={12} />
           </span>
           <span>
-            MDMesh <span className="v2-num">{s.current}</span> is the latest release
+            Celluclock <span className="v2-num">{s.current}</span> is the latest release
             {channelLabel(s.channel) ? ` on the ${channelLabel(s.channel)?.toLowerCase()}` : ''}.
           </span>
         </div>
       ) : null}
       {s && !s.updateAvailable && s.latest && !s.verified && s.latest !== s.current ? (
         <Callout tone="warn" icon={<IconAlert />}>
-          MDMesh <span className="v2-num">{s.latest}</span> was found, but its signature couldn&rsquo;t be verified, so it
+          Celluclock <span className="v2-num">{s.latest}</span> was found, but its signature couldn&rsquo;t be verified, so it
           won&rsquo;t be offered or installed.
         </Callout>
       ) : null}
@@ -573,7 +573,7 @@ export function UpdatesSection({
         role="alertdialog"
         size="sm"
         dismissOnBackdrop={!starting}
-        title={`Update to MDMesh ${s?.latest ?? ''}?`}
+        title={`Update to Celluclock ${s?.latest ?? ''}?`}
         footer={
           <>
             <Button size="lg" onClick={() => setConfirming(false)} disabled={starting}>

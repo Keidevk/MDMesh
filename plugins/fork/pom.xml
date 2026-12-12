@@ -22,6 +22,7 @@
 
     <modules>
         <module>bundle</module>
+        <module>tienda</module>
         <!-- Your plugins: <module>netaccess</module> -->
     </modules>
 

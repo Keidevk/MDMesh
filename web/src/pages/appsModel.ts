@@ -45,9 +45,9 @@ export function isFdroidUrl(url: string | undefined): boolean {
 
 export interface SourceInfo {
   kind: LibrarySource;
-  /** Second line: "Hosted by MDMesh", "cdn.example.com", "3 parts", "Downloaded by each device". */
+  /** Second line: "Hosted by Celluclock", "cdn.example.com", "3 parts", "Downloaded by each device". */
   note: string;
-  /** MDMesh hosts the file (or every part) and works out the checksum itself. */
+  /** Celluclock hosts the file (or every part) and works out the checksum itself. */
   hosted: boolean;
 }
 
@@ -57,12 +57,12 @@ export function sourceOf(app: Application, baseUrl: string | null): SourceInfo {
   if (parts > 1 || (!app.url && parts > 0)) {
     return { kind: 'bundle', note: `${parts} part${parts === 1 ? '' : 's'}`, hosted: true };
   }
-  if (isHostedHere(app.url, baseUrl)) return { kind: 'uploaded', note: 'Hosted by MDMesh', hosted: true };
+  if (isHostedHere(app.url, baseUrl)) return { kind: 'uploaded', note: 'Hosted by Celluclock', hosted: true };
   if (isFdroidUrl(app.url)) return { kind: 'fdroid', note: 'Downloaded by each device', hosted: false };
   return { kind: 'link', note: app.url ? hostOf(app.url) : '', hosted: false };
 }
 
-/** An app MDMesh doesn't host and that has no stored SHA-256: devices refuse to install it. */
+/** An app Celluclock doesn't host and that has no stored SHA-256: devices refuse to install it. */
 export function missingChecksum(app: Application, baseUrl: string | null): boolean {
   return !!app.url && !sourceOf(app, baseUrl).hosted && app.hasApkHash === false;
 }

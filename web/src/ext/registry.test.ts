@@ -63,7 +63,7 @@ describe('createRegistry: rejected extensions', () => {
   });
 
   it('rejects the reserved id "core"', () => {
-    expect(problemsOf(ext('core', []))).toEqual([expect.stringMatching(/reserved for MDMesh/)]);
+    expect(problemsOf(ext('core', []))).toEqual([expect.stringMatching(/reserved for Celluclock/)]);
   });
 
   it('rejects a second extension with the same id', () => {
@@ -345,7 +345,7 @@ describe('createRegistry: nav items', () => {
 
 describe('createRegistry: section anchors and storage', () => {
   it('prefixes extension anchors so they never take a core one', () => {
-    const core = { id: 'core', title: 'MDMesh', core: true };
+    const core = { id: 'core', title: 'Celluclock', core: true };
     const demo = { id: 'demo', title: 'Demo', core: false };
     expect(sectionAnchor(core, 'updates')).toBe('updates');
     expect(sectionAnchor(demo, 'updates')).toBe('x-demo-updates');

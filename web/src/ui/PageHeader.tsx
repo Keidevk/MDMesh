@@ -13,7 +13,7 @@ export interface PageHeaderProps {
   titleAdornment?: ReactNode;
   /** Breadcrumb above the header. */
   breadcrumb?: ReactNode;
-  /** Sets document.title to "<docTitle> · MDMesh". Defaults to the title when it is a string. */
+  /** Sets document.title to "<docTitle> · Celluclock". Defaults to the title when it is a string. */
   docTitle?: string;
   /** @deprecated The subtitle is capped at 80 characters for every page; kept so existing callers compile. */
   subtitleMaxCh?: number;
@@ -41,7 +41,7 @@ export function PageHeader({
   useEffect(() => {
     if (!doc) return;
     const prev = document.title;
-    document.title = `${doc} · MDMesh`;
+    document.title = `${doc} · Celluclock`;
     return () => {
       document.title = prev;
     };

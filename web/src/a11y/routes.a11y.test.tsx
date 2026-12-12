@@ -87,7 +87,7 @@ describe('axe: every signed-in route', () => {
     // Let the page's data settle (lists, counts) before the scan.
     await waitFor(() => expect(document.querySelector('[aria-busy="true"]')).toBeNull());
     // 2.4.2: every page names itself in the tab.
-    await waitFor(() => expect(document.title).toMatch(/^.+ · MDMesh$/));
+    await waitFor(() => expect(document.title).toMatch(/^.+ · Celluclock$/));
     noLoadError();
     expect(await violations()).toEqual([]);
   });
@@ -111,7 +111,7 @@ describe('axe: signed-out pages', () => {
     stubApi(api);
     renderInConsole(<AppRoutes />, { user: null, path: '/login' });
     await screen.findByRole('heading', { level: 1, name: 'Sign in' });
-    await waitFor(() => expect(document.title).toBe('Sign in · MDMesh'));
+    await waitFor(() => expect(document.title).toBe('Sign in · Celluclock'));
     expect(await violations()).toEqual([]);
   });
 
@@ -119,7 +119,7 @@ describe('axe: signed-out pages', () => {
     stubApi(api);
     renderInConsole(<AppRoutes />, { user: ROLES.superAdmin, path: '/devices/NOPE' });
     await screen.findByRole('heading', { level: 1, name: 'Device NOPE' });
-    await waitFor(() => expect(document.title).toBe('Device NOPE · MDMesh'));
+    await waitFor(() => expect(document.title).toBe('Device NOPE · Celluclock'));
     expect(await violations()).toEqual([]);
   });
 

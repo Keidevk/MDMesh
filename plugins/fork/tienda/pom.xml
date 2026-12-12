@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!--
+  Tienda: point-of-sale plugin for a phone store (stock + prices + profit, sales and statistics). A fork plugin, so it
+  is registered in plugins/fork/pom.xml (as a module) and plugins/fork/bundle/pom.xml (as a dependency). See
+  plugins/fork/README.md.
+-->
+<project xmlns="http://maven.apache.org/POM/4.0.0" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/maven-v4_0_0.xsd">
+
+    <modelVersion>4.0.0</modelVersion>
+    <artifactId>tienda</artifactId>
+    <packaging>jar</packaging>
+    <version>0.1.0</version>
+    <name>Tienda plugin for MDM Server</name>
+
+    <parent>
+        <groupId>com.hmdm.plugin</groupId>
+        <artifactId>fork</artifactId>
+        <version>0.1.0</version>
+        <relativePath>../pom.xml</relativePath>
+    </parent>
+
+    <dependencies>
+        <dependency>
+            <groupId>com.hmdm.plugin</groupId>
+            <artifactId>platform</artifactId>
+            <version>0.1.0</version>
+        </dependency>
+    </dependencies>
+
+</project>

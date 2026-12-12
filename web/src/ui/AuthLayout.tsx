@@ -25,12 +25,12 @@ export function AuthLayout({
   onSubmit?: FormEventHandler<HTMLFormElement>;
   className?: string;
 }) {
-  // The tab names the page ("Sign in · MDMesh"), as PageHeader does for the signed-in pages (2.4.2).
+  // The tab names the page ("Sign in · Celluclock"), as PageHeader does for the signed-in pages (2.4.2).
   const doc = typeof title === 'string' ? title : undefined;
   useEffect(() => {
     if (!doc) return;
     const prev = document.title;
-    document.title = `${doc} · MDMesh`;
+    document.title = `${doc} · Celluclock`;
     return () => {
       document.title = prev;
     };
@@ -97,7 +97,7 @@ export function AuthFooter({ showVersion, children }: { showVersion?: boolean; c
         <span className={cx('v2-auth-conn__dot', `is-${conn}`)} aria-hidden="true" />
         <span className="v2-mono">{window.location.host}</span> · {label}
       </span>
-      {showVersion && version ? <span>MDMesh {version}</span> : null}
+      {showVersion && version ? <span>Celluclock {version}</span> : null}
       {children}
     </>
   );

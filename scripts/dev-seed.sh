@@ -53,7 +53,7 @@ for svc in postgres server; do
   for id in $ids; do
     meta=$(docker inspect --format "{{index .Config.Labels \"$L\"}}|{{index .Config.Labels \"$L.config_files\"}}" "$id")
     case ",${meta#*|}," in
-      *[/,]docker-compose.dev.yml,*) ;;
+      *docker-compose.dev.yml,*) ;;
       *) echo "refusing: project '${meta%%|*}' was not started with docker-compose.dev.yml, so it is not a dev stack" \
               "(its $svc was created from: ${meta#*|})" >&2; exit 1 ;;
     esac
@@ -64,7 +64,7 @@ API="http://$("${DC[@]}" port server 8080)"   # the published host port, whereve
 # docker/entrypoint.sh removes initialized.txt at every start, and the server writes it when its initialization is over
 # (with "OK" or the error), so also wait for the API to answer, which it does only after a boot that worked. Both
 # probes are silent: while Tomcat boots, refused or reset connections are expected, not errors worth printing.
-ready() { "${DC[@]}" exec -T server test -f /opt/mdmesh/initialized.txt >/dev/null 2>&1 \
+ready() { MSYS_NO_PATHCONV=1 "${DC[@]}" exec -T server test -f /opt/mdmesh/initialized.txt >/dev/null 2>&1 \
           && curl -fs -o /dev/null -m 5 "$API/rest/public/auth/options" 2>/dev/null; }
 printf 'dev stack %s: waiting for the server (the first boot runs Liquibase)' "$project"
 up=

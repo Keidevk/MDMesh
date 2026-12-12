@@ -837,7 +837,7 @@ export function EnrollPage() {
 
   return (
     <>
-      <PageHeader title="Enroll a device" subtitle="Set up a new or factory-reset Android device so MDMesh manages it." />
+      <PageHeader title="Enroll a device" subtitle="Set up a new or factory-reset Android device so Celluclock manages it." />
       <Grid className="v2-enroll">
         {/* QR first on phones: the person is usually holding the device to scan. */}
         {mobile ? setupCells.reverse() : setupCells}

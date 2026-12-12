@@ -168,7 +168,7 @@ export function AppsFdroid({
         <IconInfo size={16} />
         <span>
           {q.trim() ? 'Matches from the f-droid.org catalogue.' : 'The f-droid.org catalogue, A to Z.'} Devices download the app
-          straight from f-droid.org, and MDMesh checks it against the catalogue’s checksum.
+          straight from f-droid.org, and Celluclock checks it against the catalogue’s checksum.
         </span>
       </p>
 

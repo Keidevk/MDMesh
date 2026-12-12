@@ -302,7 +302,7 @@ const SECTION_SUB = {
   enrollment: GROUP_NOTES.Enrollment ?? '',
 };
 
-const LEGACY_NOTE = 'The MDMesh agent ignores these. They stay stored, and saving keeps their values.';
+const LEGACY_NOTE = 'The Celluclock agent ignores these. They stay stored, and saving keeps their values.';
 
 // ---- change detection ----------------------------------------------------------------------------------------------
 

@@ -91,7 +91,7 @@ export function AppsCustom({
   const isMultiPart = !!bundle && bundle.parts.length > 1;
   /** The single URL this app installs from: the hosted upload, a single-part bundle's part, or the typed link. */
   const effectiveUrl = mode === 'link' ? url.trim() : bundle ? (bundle.parts.length === 1 ? bundle.parts[0].url : '') : hostedUrl;
-  // A URL this console didn't just upload, and not one MDMesh hosts: the admin must supply the APK's SHA-256.
+  // A URL this console didn't just upload, and not one Celluclock hosts: the admin must supply the APK's SHA-256.
   const externalUrl = mode === 'link' && effectiveUrl !== '' && effectiveUrl !== hostedUrl && !isHostedHere(effectiveUrl, baseUrl);
   const shaTrim = sha.trim();
   const shaInvalid = shaTrim !== '' && !SHA256_HEX.test(shaTrim);
@@ -115,7 +115,7 @@ export function AppsCustom({
     if (next === mode) return;
     if (next === 'link') {
       // Keep what the file told us; a hosted single APK keeps its link (and its library entry).
-      // A file MDMesh read but couldn't host also keeps its details: the admin links to the same APK instead.
+      // A file Celluclock read but couldn't host also keeps its details: the admin links to the same APK instead.
       const keepLink = !bundle && hostedUrl !== '';
       setUrl(keepLink ? hostedUrl : '');
       if (!keepLink) {
@@ -278,7 +278,7 @@ export function AppsCustom({
       return null;
     }
     if (shaMissing) {
-      toast.push('err', 'SHA-256 required', 'This APK isn’t hosted by MDMesh: enter its SHA-256 so devices can verify it, or upload the file.');
+      toast.push('err', 'SHA-256 required', 'This APK isn’t hosted by Celluclock: enter its SHA-256 so devices can verify it, or upload the file.');
       return null;
     }
     return shaTrim ? shaTrim.toLowerCase() : undefined;
@@ -426,7 +426,7 @@ export function AppsCustom({
                   busy={uploading}
                   busyLabel={`Reading ${file?.name ?? 'the file'}…`}
                   title="Drop an APK or a split bundle here, or choose one"
-                  hint="MDMesh reads the package name, version and checksum from the file."
+                  hint="Celluclock reads the package name, version and checksum from the file."
                   buttonLabel="Choose a file"
                   result={
                     file
@@ -442,7 +442,7 @@ export function AppsCustom({
                 {hostFailed ? (
                   <Callout tone="warn" icon={<IconWarning size={16} />}>
                     <span className="v2-apps-calloutline">
-                      MDMesh read the file but couldn’t host it. Use a link to the APK to deploy it.
+                      Celluclock read the file but couldn’t host it. Use a link to the APK to deploy it.
                       <Button size="sm" onClick={() => switchMode('link')}>
                         Use a link
                       </Button>
@@ -472,7 +472,7 @@ export function AppsCustom({
                     />
                   </Field>
                 ) : null}
-                <Field label="Display name" help={saved ? 'In the library under this name.' : 'What admins see in MDMesh.'}>
+                <Field label="Display name" help={saved ? 'In the library under this name.' : 'What admins see in Celluclock.'}>
                   <Input value={name} readOnly={saved} onChange={(e) => setName(e.target.value)} placeholder={pkg || 'Optional'} />
                 </Field>
                 <Field label="Package name" help={pkgFromFile ? 'Read from the file.' : 'Required, e.g. com.example.app.'}>
@@ -498,10 +498,10 @@ export function AppsCustom({
                   <Field
                     label="SHA-256 checksum"
                     helpTone="ok"
-                    help={bundle ? '✓ Worked out for each part of the bundle.' : '✓ Worked out by MDMesh, which hosts the file.'}
+                    help={bundle ? '✓ Worked out for each part of the bundle.' : '✓ Worked out by Celluclock, which hosts the file.'}
                   >
                     <Input
-                      value={bundle ? `${bundle.parts.length} part${bundle.parts.length === 1 ? '' : 's'}, one checksum each` : 'Worked out by MDMesh'}
+                      value={bundle ? `${bundle.parts.length} part${bundle.parts.length === 1 ? '' : 's'}, one checksum each` : 'Worked out by Celluclock'}
                       readOnly
                     />
                   </Field>
@@ -512,7 +512,7 @@ export function AppsCustom({
                       externalUrl
                         ? 'Required: devices check the download against it. 64 hex characters.'
                         : effectiveUrl
-                          ? 'Not needed: MDMesh hosts this file and works it out itself.'
+                          ? 'Not needed: Celluclock hosts this file and works it out itself.'
                           : '64 hex characters. Devices check the download against it.'
                     }
                     error={
@@ -566,7 +566,7 @@ export function AppsCustom({
         <GridCell span={4}>
           <aside className="v2-apps-custom__side" aria-label="Help">
             <Card gap={12}>
-              <CardHeader title="Files MDMesh can read" />
+              <CardHeader title="Files Celluclock can read" />
               <div className="v2-apps-sidecard__exts">
                 {FILE_EXTS.map((e) => (
                   <Badge key={e} tone="neutral" size="md" square mono>

@@ -93,7 +93,7 @@ describe('ExtensionBoundary', () => {
   });
 
   it('does not name core in its callout', async () => {
-    const core = { ...entry('flaky'), extension: { id: 'core', title: 'MDMesh', core: true } };
+    const core = { ...entry('flaky'), extension: { id: 'core', title: 'Celluclock', core: true } };
     render(<ExtensionBoundary entry={core}>{createElement(core.contribution.component)}</ExtensionBoundary>);
     expect((await screen.findByRole('alert')).textContent).toBe('This part of the page ran into a problem. Retry');
   });

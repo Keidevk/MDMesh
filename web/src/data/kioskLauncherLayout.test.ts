@@ -70,7 +70,7 @@ describe('launcherLayout (agent KioskRenderer)', () => {
     expect(l.headerPlate).toEqual({
       x: l.header.x - PLATE_PAD_X,
       y: l.header.y - PLATE_PAD_Y,
-      w: measure('MDMesh Kiosk', 20, 500) + 2 * PLATE_PAD_X,
+      w: measure('Celluclock Kiosk', 20, 500) + 2 * PLATE_PAD_X,
       h: l.header.h + 2 * PLATE_PAD_Y,
     });
   });

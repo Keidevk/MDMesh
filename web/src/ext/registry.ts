@@ -202,7 +202,7 @@ function extensionProblem(definition: ExtensionDefinition, isCore: boolean, seen
   }
   const badId = idProblem('id', definition.id);
   if (badId) return badId;
-  if (definition.id === CORE_ID && !isCore) return `the id "${CORE_ID}" is reserved for MDMesh`;
+  if (definition.id === CORE_ID && !isCore) return `the id "${CORE_ID}" is reserved for Celluclock`;
   if (seen.some((e) => e.id === definition.id)) return 'another extension already uses this id';
   if (definition.apiVersion !== EXTENSION_API_VERSION) {
     return `written for extension API ${String(definition.apiVersion)}, this console runs ${EXTENSION_API_VERSION}`;

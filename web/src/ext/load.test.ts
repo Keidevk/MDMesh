@@ -49,7 +49,7 @@ describe('selectExtensions', () => {
 describe('the production registry', () => {
   // Importing ./load already validated every manifest in web/src/extensions: under test it throws on any problem.
   it('loads core and every extension folder without problems', () => {
-    expect(registry.extensions[0]).toEqual({ id: 'core', title: 'MDMesh', core: true });
+    expect(registry.extensions[0]).toEqual({ id: 'core', title: 'Celluclock', core: true });
   });
 
   it('keeps the ids of core’s nav items and pages (forks and links depend on them)', () => {

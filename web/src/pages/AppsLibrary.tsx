@@ -127,7 +127,7 @@ export function AppsLibrary({
   const canEditSha = (a: Application) => maySetChecksum && !!a.url && !sourceOf(a, baseUrl).hosted && !a.commonApplication;
   const canRemove = (a: Application) => !a.commonApplication || !!user?.superAdmin;
 
-  // An APK MDMesh doesn't host installs only with a known SHA-256: set it on the version the app installs.
+  // An APK Celluclock doesn't host installs only with a known SHA-256: set it on the version the app installs.
   async function editSha256(app: Application) {
     try {
       const version = targetVersion(app, await getVersions(app.id));
@@ -276,7 +276,7 @@ export function AppsLibrary({
 
   const checksumCell = (a: Application) =>
     missingChecksum(a, baseUrl) ? (
-      <Tooltip content="Not hosted by MDMesh and no SHA-256: devices refuse to install it.">
+      <Tooltip content="Not hosted by Celluclock and no SHA-256: devices refuse to install it.">
         <span className="v2-apps-lib__badge">
           <Badge tone="warn" size="md">
             Missing
@@ -287,7 +287,7 @@ export function AppsLibrary({
       <Tooltip
         content={
           sourceOf(a, baseUrl).hosted
-            ? 'MDMesh hosts this file and works out its SHA-256; devices check the download against it.'
+            ? 'Celluclock hosts this file and works out its SHA-256; devices check the download against it.'
             : 'Devices check the download against the stored SHA-256.'
         }
       >
@@ -511,7 +511,7 @@ export function AppsLibrary({
         }
       >
         <p className="v2-apps-modaltext">
-          This deletes its library record and the APK files MDMesh hosts for it, unless another library entry uses them.
+          This deletes its library record and the APK files Celluclock hosts for it, unless another library entry uses them.
           Devices keep the installed app.
         </p>
       </Modal>

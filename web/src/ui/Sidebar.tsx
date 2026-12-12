@@ -16,13 +16,13 @@ import { cx } from './cx';
 import './Menu.css';
 import './Sidebar.css';
 
-/** MDMesh wordmark: ink square + "MDM" 600 + "esh" 400 secondary, at the card-title size. */
+/** Celluclock wordmark: ink square + "Cellu" 600 + "clock" 400 secondary, at the card-title size. */
 export function Wordmark({ size = 17, className }: { size?: 17 | 18; className?: string }) {
   return (
-    <span className={cx('v2-wordmark', size === 18 && 'v2-wordmark--18', className)} role="img" aria-label="MDMesh">
+    <span className={cx('v2-wordmark', size === 18 && 'v2-wordmark--18', className)} role="img" aria-label="Celluclock">
       <span className="v2-wordmark__mark" aria-hidden="true" />
       <span aria-hidden="true">
-        MDM<span className="v2-wordmark__esh">esh</span>
+        Cellu<span className="v2-wordmark__esh">clock</span>
       </span>
     </span>
   );

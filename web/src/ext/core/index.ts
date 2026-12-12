@@ -8,11 +8,11 @@ import { CORE_OVERVIEW_CARDS } from './overview';
 import { CORE_ROUTES } from './routes';
 import { CORE_SETTINGS_SECTIONS } from './settings';
 
-/** MDMesh's own contributions. Core fills its slots through the same registry as extensions, so the slots stay real. */
+/** Celluclock's own contributions. Core fills its slots through the same registry as extensions, so the slots stay real. */
 export const CORE_EXTENSION = defineExtension({
   id: CORE_ID,
   apiVersion: EXTENSION_API_VERSION,
-  title: 'MDMesh',
+  title: 'Celluclock',
   contributions: [
     ...CORE_NAV,
     ...CORE_ROUTES,

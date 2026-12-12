@@ -116,7 +116,7 @@ export function launcherLayout(
   const cellLeft = (col: number) => side + Math.floor((inner - cellW * columns) / 2) + col * cellW;
   const iconStart = cellLeft(0) + Math.floor((cellW - icon) / 2);
 
-  const headerText = 'MDMesh Kiosk';
+  const headerText = 'Celluclock Kiosk';
   const header = {
     x: iconStart,
     y: 24,

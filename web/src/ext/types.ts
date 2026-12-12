@@ -350,7 +350,7 @@ export type SlotId = Contribution['slot'];
 export type ContributionOf<S extends SlotId> = Extract<Contribution, { slot: S }>;
 
 export interface ExtensionDefinition {
-  /** Lowercase kebab-case, the same as the extension's folder name. `core` is MDMesh's own. */
+  /** Lowercase kebab-case, the same as the extension's folder name. `core` is Celluclock's own. */
   id: string;
   /** The API version the extension was written against: always `EXTENSION_API_VERSION`. */
   apiVersion: typeof EXTENSION_API_VERSION;

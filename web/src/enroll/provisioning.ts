@@ -1,4 +1,4 @@
-// Builds the Android QR provisioning payload for the MDMesh agent. Crucially it carries the
+// Builds the Android QR provisioning payload for the Celluclock agent. Crucially it carries the
 // SERVER_URL extra, so one prebuilt APK works for any deployment (the agent reads it at enrollment).
 //
 // Deploy-specific values default to the shipped debug build and can be overridden at web-build time:

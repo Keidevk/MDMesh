@@ -624,7 +624,7 @@ export function DeviceDetailPage() {
   useEffect(() => {
     if (!docName) return;
     const prev = document.title;
-    document.title = `${docName} · MDMesh`;
+    document.title = `${docName} · Celluclock`;
     return () => {
       document.title = prev;
     };

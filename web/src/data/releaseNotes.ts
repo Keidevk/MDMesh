@@ -27,8 +27,8 @@ export interface ReleaseEntry {
 }
 
 /** A release's own heading, as CHANGELOG.md writes it: the version, then a date or nothing ("### 0.5.0 changes" isn't). */
-const RELEASE_HEADING = /^\s{0,3}#{1,6}\s*(?:MDMesh\s+)?v?(\d+\.\d+\.\d+)(?:\s*[—–-]\s*(\d{4}-\d{2}-\d{2}))?\s*$/i;
-const TITLE_LINE = /^\s*(?:#{1,6}\s*)?(?:MDMesh\s+)?v?(\d+\.\d+\.\d+)\s*$/i;
+const RELEASE_HEADING = /^\s{0,3}#{1,6}\s*(?:Celluclock\s+)?v?(\d+\.\d+\.\d+)(?:\s*[—–-]\s*(\d{4}-\d{2}-\d{2}))?\s*$/i;
+const TITLE_LINE = /^\s*(?:#{1,6}\s*)?(?:Celluclock\s+)?v?(\d+\.\d+\.\d+)\s*$/i;
 /**
  * A markdown heading's marks ("### Fixes", "### Notes"): the What's new parser takes a section's bare label, and any
  * other heading reads as its text, not "### Notes". Release headings are split off before this.

@@ -58,6 +58,7 @@ export { Tooltip } from '../ui/Tooltip';
 export { Popover } from '../ui/Popover';
 export { useStickyValue } from '../ui/useStickyValue';
 export { CopyField } from '../ui/CopyField';
+export { QrCode } from '../ui/QrCode';
 export { StatCell } from '../ui/Stats';
 export type { StatCellProps, StatNote } from '../ui/Stats';
 export { IconAlert, IconAndroid, IconApps, IconBattery, IconCards, IconCheck, IconCheckSmall, IconChevronDown, IconClock, IconClose, IconConfigurations, IconControl, IconCopy, IconCrossSmall, IconDashSmall, IconDevices, IconDownload, IconEnroll, IconEnterKiosk, IconExitKiosk, IconEye, IconEyeOff, IconFactoryReset, IconHistory, IconInfo, IconKey, IconLibrary, IconLock, IconLockSmall, IconMenu, IconMoon, IconMore, IconNetwork, IconOverview, IconPencil, IconPin, IconPlay, IconPlus, IconPower, IconPulse, IconRing, IconScreenMessage, IconSearch, IconSettings, IconSignOut, IconSliders, IconStopRing, IconSun, IconSync, IconTable, IconTrash, IconUpload, IconWarning, } from '../ui/icons';
@@ -841,6 +842,11 @@ export declare function Popover({ trigger, children, label, align, open, onOpenC
     onOpenChange?: (open: boolean) => void;
     className?: string;
 }): import("react").JSX.Element;
+
+// ---- ui/QrCode ----
+export declare function QrCode({ text }: {
+    text: string;
+}): import("react").JSX.Element | null;
 
 // ---- ui/RelativeTime ----
 export type RelativeStyle = 'short' | 'long';

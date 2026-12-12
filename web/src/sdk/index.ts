@@ -107,6 +107,7 @@ export { Tooltip } from '../ui/Tooltip';
 export { Popover } from '../ui/Popover';
 export { useStickyValue } from '../ui/useStickyValue';
 export { CopyField } from '../ui/CopyField';
+export { QrCode } from '../ui/QrCode';
 // An Overview `stat` tile renders one.
 export { StatCell } from '../ui/Stats';
 export type { StatCellProps, StatNote } from '../ui/Stats';

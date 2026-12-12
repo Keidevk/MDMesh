@@ -611,7 +611,7 @@ export function ConfiguredKioskDialog({
       ) : null}
       {!agentReported ? (
         <Callout tone="info">
-          This device hasn’t reported from the MDMesh agent yet. The command waits until it checks in.
+          This device hasn’t reported from the Celluclock agent yet. The command waits until it checks in.
         </Callout>
       ) : null}
       {error ? (

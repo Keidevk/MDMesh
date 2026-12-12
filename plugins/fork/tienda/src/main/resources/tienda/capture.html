@@ -1,0 +1,373 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#111827">
+<title>Fotos del cliente</title>
+<style>
+  :root {
+    color-scheme: dark;
+    --bg: #0f172a;
+    --card: #172033;
+    --card-2: #1e293b;
+    --line: #334155;
+    --text: #f8fafc;
+    --muted: #94a3b8;
+    --accent: #3b82f6;
+    --ok: #22c55e;
+    --alert: #ef4444;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; min-height: 100%; }
+  body {
+    background: radial-gradient(circle at top, #1e3a5f 0, var(--bg) 45rem);
+    color: var(--text);
+    font-family: system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+    line-height: 1.4;
+    padding: 16px 14px 40px;
+  }
+  header { max-width: 680px; margin: 0 auto 18px; }
+  .eyebrow {
+    margin: 0 0 6px;
+    color: #93c5fd;
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: .08em;
+    text-transform: uppercase;
+  }
+  h1 { margin: 0; font-size: 24px; line-height: 1.2; }
+  header p { margin: 8px 0 0; color: var(--muted); font-size: 14px; }
+  main { max-width: 680px; margin: 0 auto; display: grid; gap: 14px; }
+  .card {
+    background: linear-gradient(180deg, var(--card), #141d2e);
+    border: 1px solid var(--line);
+    border-radius: 16px;
+    padding: 14px;
+    box-shadow: 0 16px 34px rgba(0, 0, 0, .24);
+  }
+  .card-head { display: flex; align-items: center; gap: 10px; margin-bottom: 12px; }
+  .step {
+    display: grid;
+    place-items: center;
+    width: 28px;
+    height: 28px;
+    flex: 0 0 auto;
+    border-radius: 999px;
+    background: rgba(59, 130, 246, .18);
+    color: #93c5fd;
+    font-size: 13px;
+    font-weight: 700;
+  }
+  h2 { flex: 1 1 auto; margin: 0; font-size: 16px; }
+  .status {
+    color: var(--muted);
+    font-size: 12px;
+    font-weight: 600;
+    text-align: right;
+  }
+  .status.is-busy { color: #93c5fd; }
+  .status.is-ok { color: var(--ok); }
+  .status.is-error { color: var(--alert); }
+  .preview {
+    display: grid;
+    place-items: center;
+    min-height: 150px;
+    overflow: hidden;
+    border: 1px dashed var(--line);
+    border-radius: 12px;
+    background: var(--card-2);
+    color: var(--muted);
+    font-size: 13px;
+  }
+  .preview img {
+    display: block;
+    width: 100%;
+    max-height: 320px;
+    object-fit: contain;
+    background: #000;
+  }
+  .actions { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 12px; }
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 44px;
+    padding: 0 16px;
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    background: #1b2639;
+    color: var(--text);
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    user-select: none;
+    -webkit-tap-highlight-color: transparent;
+  }
+  .btn.primary { border-color: transparent; background: var(--accent); color: #fff; }
+  .btn input { display: none; }
+  .banner {
+    max-width: 680px;
+    margin: 0 auto 14px;
+    padding: 11px 13px;
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    background: #172033;
+    color: var(--text);
+    font-size: 14px;
+  }
+  .banner.is-ok { border-color: rgba(34, 197, 94, .5); background: rgba(34, 197, 94, .12); }
+  .banner.is-error { border-color: rgba(239, 68, 68, .5); background: rgba(239, 68, 68, .12); }
+  .expiry { margin: 0; color: var(--muted); font-size: 12px; text-align: center; }
+  footer { max-width: 680px; margin: 18px auto 0; text-align: center; }
+  footer p { margin: 0; color: var(--muted); font-size: 13px; }
+  .disabled { opacity: .5; pointer-events: none; }
+</style>
+</head>
+<body>
+<header>
+  <p class="eyebrow">MDMesh · Tienda</p>
+  <h1>Fotos del cliente</h1>
+  <p>Toma las tres fotos con este celular. Se cargarán automáticamente en el formulario abierto en la computadora.</p>
+</header>
+
+<div id="banner" class="banner" hidden></div>
+
+<main id="cards">
+  <section class="card" data-kind="client">
+    <div class="card-head">
+      <span class="step">1</span>
+      <h2>Foto del cliente</h2>
+      <span class="status" data-status>Pendiente</span>
+    </div>
+    <div class="preview" data-preview>Sin foto</div>
+    <div class="actions">
+      <label class="btn primary">Tomar foto
+        <input type="file" accept="image/*" capture="user" data-camera>
+      </label>
+      <label class="btn">Subir foto
+        <input type="file" accept="image/*" data-upload>
+      </label>
+    </div>
+  </section>
+
+  <section class="card" data-kind="document">
+    <div class="card-head">
+      <span class="step">2</span>
+      <h2>Documento · frente</h2>
+      <span class="status" data-status>Pendiente</span>
+    </div>
+    <div class="preview" data-preview>Sin foto</div>
+    <div class="actions">
+      <label class="btn primary">Tomar foto
+        <input type="file" accept="image/*" capture="environment" data-camera>
+      </label>
+      <label class="btn">Subir foto
+        <input type="file" accept="image/*" data-upload>
+      </label>
+    </div>
+  </section>
+
+  <section class="card" data-kind="documentBack">
+    <div class="card-head">
+      <span class="step">3</span>
+      <h2>Documento · reverso</h2>
+      <span class="status" data-status>Pendiente</span>
+    </div>
+    <div class="preview" data-preview>Sin foto</div>
+    <div class="actions">
+      <label class="btn primary">Tomar foto
+        <input type="file" accept="image/*" capture="environment" data-camera>
+      </label>
+      <label class="btn">Subir foto
+        <input type="file" accept="image/*" data-upload>
+      </label>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <p class="expiry" id="expiry" hidden></p>
+  <p>Cuando termines las tres fotos, vuelve a la computadora. No cierres esta página hasta ver el mensaje de confirmación.</p>
+</footer>
+
+<script>
+(function () {
+  'use strict';
+
+  var MAX_PHOTO_BYTES = 5 * 1024 * 1024;
+  var MAX_EDGE = 1600;
+  var path = location.pathname.replace(/\/+$/, '');
+  var match = /\/capture\/([^/]+)$/.exec(path);
+  var banner = document.getElementById('banner');
+  var expiry = document.getElementById('expiry');
+  var cards = Array.prototype.slice.call(document.querySelectorAll('.card'));
+  var done = { client: false, document: false, documentBack: false };
+
+  function showBanner(text, tone) {
+    banner.textContent = text;
+    banner.className = 'banner' + (tone ? ' is-' + tone : '');
+    banner.hidden = false;
+  }
+
+  function setStatus(card, text, state) {
+    var el = card.querySelector('[data-status]');
+    el.textContent = text;
+    el.className = 'status' + (state ? ' is-' + state : '');
+  }
+
+  function setPreview(card, dataUrl) {
+    var box = card.querySelector('[data-preview]');
+    box.textContent = '';
+    var img = document.createElement('img');
+    img.alt = 'Foto tomada';
+    img.src = dataUrl;
+    box.appendChild(img);
+  }
+
+  function checkComplete() {
+    if (done.client && done.document && done.documentBack) {
+      showBanner('Las tres fotos están en la computadora. Ya puedes cerrar esta página.', 'ok');
+    }
+  }
+
+  function disableAll() {
+    cards.forEach(function (card) { card.classList.add('disabled'); });
+  }
+
+  function loadExpiry(value) {
+    if (!value) return;
+    var date = new Date(value);
+    expiry.textContent = 'Enlace válido hasta las ' + date.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) + '.';
+    expiry.hidden = false;
+  }
+
+  function applyState(state) {
+    if (state.client) {
+      done.client = true;
+      setStatus(cards[0], 'Ya enviada', 'ok');
+    }
+    if (state.document) {
+      done.document = true;
+      setStatus(cards[1], 'Ya enviada', 'ok');
+    }
+    if (state.documentBack) {
+      done.documentBack = true;
+      setStatus(cards[2], 'Ya enviada', 'ok');
+    }
+    loadExpiry(state.expiresAt);
+    checkComplete();
+  }
+
+  function apiKind(kind) {
+    return kind === 'documentBack' ? 'document_back' : kind;
+  }
+
+  function readAsDataUrl(file) {
+    return new Promise(function (resolve, reject) {
+      var reader = new FileReader();
+      reader.onload = function () { resolve(String(reader.result)); };
+      reader.onerror = function () { reject(new Error('No se pudo leer la imagen.')); };
+      reader.readAsDataURL(file);
+    });
+  }
+
+  function loadImage(src) {
+    return new Promise(function (resolve, reject) {
+      var image = new Image();
+      image.onload = function () { resolve(image); };
+      image.onerror = function () { reject(new Error('No se pudo leer la imagen.')); };
+      image.src = src;
+    });
+  }
+
+  function prepare(file) {
+    if (file.size > 25 * 1024 * 1024) {
+      return Promise.reject(new Error('La imagen supera los 25 MB.'));
+    }
+    return readAsDataUrl(file).then(loadImage).then(function (image) {
+      var width = image.naturalWidth || image.width;
+      var height = image.naturalHeight || image.height;
+      var scale = Math.min(1, MAX_EDGE / Math.max(width, height));
+      var canvas = document.createElement('canvas');
+      canvas.width = Math.max(1, Math.round(width * scale));
+      canvas.height = Math.max(1, Math.round(height * scale));
+      var ctx = canvas.getContext('2d');
+      if (!ctx) throw new Error('No se pudo procesar la imagen.');
+      ctx.fillStyle = '#ffffff';
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+      ctx.drawImage(image, 0, 0, canvas.width, canvas.height);
+      var quality = 0.86;
+      var data = canvas.toDataURL('image/jpeg', quality);
+      while (data.length > MAX_PHOTO_BYTES && quality > 0.35) {
+        quality = Math.max(0.35, quality - 0.1);
+        data = canvas.toDataURL('image/jpeg', quality);
+      }
+      if (data.length > MAX_PHOTO_BYTES) {
+        throw new Error('La imagen es demasiado grande. Intenta con otra foto.');
+      }
+      return data;
+    });
+  }
+
+  function upload(kind, dataUrl) {
+    return fetch(path + '/photo?kind=' + encodeURIComponent(apiKind(kind)), {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+      body: JSON.stringify({ photo: dataUrl })
+    }).then(function (response) {
+      return response.json().catch(function () { return null; }).then(function (json) {
+        if (!response.ok || !json || json.status !== 'OK') {
+          throw new Error((json && json.message) || 'No se pudo subir la foto.');
+        }
+      });
+    });
+  }
+
+  cards.forEach(function (card) {
+    var kind = card.getAttribute('data-kind');
+    Array.prototype.forEach.call(card.querySelectorAll('input[type="file"]'), function (input) {
+      input.addEventListener('change', function () {
+        var file = input.files && input.files[0];
+        input.value = '';
+        if (!file) return;
+        setStatus(card, 'Enviando…', 'busy');
+        prepare(file)
+          .then(function (dataUrl) { return upload(kind, dataUrl).then(function () { return dataUrl; }); })
+          .then(function (dataUrl) {
+            setPreview(card, dataUrl);
+            setStatus(card, 'Enviada', 'ok');
+            done[kind] = true;
+            showBanner('Foto recibida. La computadora ya puede verla.', 'ok');
+            checkComplete();
+          })
+          .catch(function (error) {
+            setStatus(card, 'Error', 'error');
+            showBanner(error && error.message ? error.message : 'No se pudo subir la foto.', 'error');
+          });
+      });
+    });
+  });
+
+  if (!match) {
+    showBanner('Este enlace no es válido. Genera uno nuevo en la consola.', 'error');
+    disableAll();
+    return;
+  }
+
+  fetch(path + '/state', { headers: { Accept: 'application/json' } })
+    .then(function (response) {
+      return response.json().catch(function () { return null; }).then(function (json) {
+        if (!response.ok || !json) throw new Error('No se pudo leer el enlace.');
+        if (json.status !== 'OK') throw new Error(json.message || 'El enlace no es válido.');
+        applyState(json.data || {});
+      });
+    })
+    .catch(function (error) {
+      showBanner((error && error.message) || 'El enlace no es válido. Genera uno nuevo en la consola.', 'error');
+      disableAll();
+    });
+})();
+</script>
+</body>
+</html>

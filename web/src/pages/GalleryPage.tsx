@@ -465,7 +465,7 @@ export default function GalleryPage() {
           <Field label="Name">
             <Input defaultValue="Cafeteria Signage" />
           </Field>
-          <Field label="Display name" help="What admins see in MDMesh.">
+          <Field label="Display name" help="What admins see in Celluclock.">
             <Input defaultValue="Route Planner" />
           </Field>
           <Field label="Package name" help="Read from the file.">

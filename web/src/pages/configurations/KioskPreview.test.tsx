@@ -107,7 +107,7 @@ describe('KioskBackgroundPreview', () => {
     expect(large().querySelector('[data-plate="header"]')).not.toBeNull();
     expect(large().querySelector('[data-plate="exit"]')).toBeNull();
     expect(large().querySelector('[data-plate="label-0"]')).not.toBeNull();
-    expect(within(large()).getByText('MDMesh Kiosk')).toBeTruthy();
+    expect(within(large()).getByText('Celluclock Kiosk')).toBeTruthy();
     expect(within(large()).getByText('Exit kiosk')).toBeTruthy();
     expect(await violations()).toEqual([]);
   });
@@ -522,8 +522,8 @@ describe('thumbnails', () => {
     preview();
     const thumb = within(screen.getByRole('list', { name: 'Screen shapes' })).getAllByRole('button')[3];
     expect(thumb.querySelector('.v2-kbg__screen .v2-kbg__text-bar')).not.toBeNull();
-    expect(within(thumb.querySelector('.v2-kbg__screen') as HTMLElement).queryByText('MDMesh Kiosk')).toBeNull();
-    expect(within(large()).getByText('MDMesh Kiosk')).toBeTruthy();
+    expect(within(thumb.querySelector('.v2-kbg__screen') as HTMLElement).queryByText('Celluclock Kiosk')).toBeNull();
+    expect(within(large()).getByText('Celluclock Kiosk')).toBeTruthy();
   });
 });
 
