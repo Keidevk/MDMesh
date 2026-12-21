@@ -3313,4 +3313,17 @@
         <rollback/>
     </changeSet>
 
+    <changeSet id="26.12.21-users-first-superadmin" author="kaneki" context="private">
+        <comment>Make the seeded first account (the oldest row in users, 'admin' on a fresh install) the
+            Super-Admin in private installs, where it was created as Admin. Runs before the installer seed on a
+            fresh database, and promotes the first account once on an existing install so a VPS upgrade gets the
+            same role. Shared installs keep their separate superadmin account.</comment>
+        <sql>
+            UPDATE users SET userRoleId = (SELECT id FROM userRoles WHERE superadmin = TRUE ORDER BY id LIMIT 1)
+            WHERE id = (SELECT MIN(id) FROM users)
+              AND userRoleId IS DISTINCT FROM (SELECT id FROM userRoles WHERE superadmin = TRUE ORDER BY id LIMIT 1);
+        </sql>
+        <rollback/>
+    </changeSet>
+
 </databaseChangeLog>
