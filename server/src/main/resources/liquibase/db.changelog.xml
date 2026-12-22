@@ -3326,4 +3326,55 @@
         <rollback/>
     </changeSet>
 
+    <changeSet id="26.12.22-users-initial-admin-superadmin" author="kaneki" context="private">
+        <comment>Repair existing private installs where the initial seeded account is still Admin. Targets the
+            'admin' account of the default customer (the account the installer creates), falling back to the oldest
+            account if it was renamed. Additive: does not alter earlier changeSets already recorded in
+            DATABASECHANGELOG, and is a no-op on fresh installs or once the account is already a Super-Admin.</comment>
+        <sql>
+            UPDATE users SET userRoleId = (SELECT id FROM userRoles WHERE superadmin = TRUE ORDER BY id LIMIT 1)
+            WHERE id = COALESCE(
+                (SELECT id FROM users
+                  WHERE login = 'admin'
+                    AND customerId = (SELECT MIN(id) FROM customers)
+                  ORDER BY id LIMIT 1),
+                (SELECT MIN(id) FROM users)
+            )
+              AND userRoleId IS DISTINCT FROM (SELECT id FROM userRoles WHERE superadmin = TRUE ORDER BY id LIMIT 1);
+        </sql>
+        <rollback/>
+    </changeSet>
+
+    <changeSet id="26.12.22-users-ensure-superadmin-role" author="kaneki" context="private">
+        <comment>Make sure the built-in Super-Admin role (id 1) exists on every private install, including databases
+            where it is missing or lost its super-admin flag, before assigning it to the initial admin account.
+            Also ensures the superadmin permission exists and is linked to role 1. Additive and idempotent.</comment>
+        <sql>
+            INSERT INTO permissions (id, name, description, superadmin)
+            VALUES (1, 'superadmin', 'Super-administrator functions for the whole system', TRUE)
+            ON CONFLICT (id) DO UPDATE SET superadmin = TRUE;
+
+            INSERT INTO userRoles (id, name, description, superadmin)
+            VALUES (1, 'Super-Admin', 'Can sign in as any user. In shared mode, manages corporate accounts', TRUE)
+            ON CONFLICT (id) DO UPDATE SET superadmin = TRUE;
+
+            INSERT INTO userRolePermissions (roleId, permissionId)
+            SELECT 1, 1
+            WHERE NOT EXISTS (
+                SELECT 1 FROM userRolePermissions WHERE roleId = 1 AND permissionId = 1
+            );
+
+            UPDATE users SET userRoleId = 1
+            WHERE id = COALESCE(
+                (SELECT id FROM users
+                  WHERE login = 'admin'
+                    AND customerId = (SELECT MIN(id) FROM customers)
+                  ORDER BY id LIMIT 1),
+                (SELECT MIN(id) FROM users)
+            )
+              AND userRoleId IS DISTINCT FROM 1;
+        </sql>
+        <rollback/>
+    </changeSet>
+
 </databaseChangeLog>
