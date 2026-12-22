@@ -2,6 +2,7 @@ import { useCallback, useEffect, useState } from 'react';
 import {
   Badge,
   Button,
+  ButtonAnchor,
   ButtonLink,
   Callout,
   Card,
@@ -17,6 +18,7 @@ import {
   Input,
   Modal,
   PageHeader,
+  SearchInput,
   Select,
   SkeletonRows,
   StatCell,
@@ -34,6 +36,7 @@ import {
   listClients,
   messageOf,
   registerPayment,
+  saleDocumentUrl,
   updateClient,
   type Client,
   type ClientHistory,
@@ -41,7 +44,9 @@ import {
   type Sale,
 } from './api';
 import { ClientFields, EMPTY_CLIENT, draftToInput, type ClientDraft } from './clientForm';
+import { sendPaymentKiosk } from './kiosk';
 import { formatDate, formatMoney, formatNumber } from './money';
+import { SaleDocumentModal } from './SaleDocumentModal';
 import { StorePicker } from './StorePicker';
 import { useStores } from './useStores';
 import './tienda.css';
@@ -52,6 +57,7 @@ interface ClientForm {
   hasPhoto: boolean;
   hasDocumentPhoto: boolean;
   hasDocumentBackPhoto: boolean;
+  hasRifPhoto: boolean;
 }
 
 function todayInput(): string {
@@ -84,6 +90,7 @@ export function ClientsPage() {
     permission: 'plugin_tienda_manage',
     when: ({ user }) => user.superAdmin,
   });
+  const canEditDevices = usePermission({ permission: 'edit_devices' });
   const storeId = selection.storeId;
 
   const [clients, setClients] = useState<Client[] | null>(null);
@@ -103,6 +110,11 @@ export function ClientsPage() {
   const [paymentDate, setPaymentDate] = useState(todayInput());
   const [paymentReference, setPaymentReference] = useState('');
   const [paying, setPaying] = useState(false);
+  const [documentSale, setDocumentSale] = useState<Sale | null>(null);
+  const [lockingSaleId, setLockingSaleId] = useState<number | null>(null);
+  const [clientQuery, setClientQuery] = useState('');
+  const [debtFilter, setDebtFilter] = useState<'all' | 'owing' | 'clear'>('all');
+  const [creditFilter, setCreditFilter] = useState<'all' | 'active' | 'none'>('all');
 
   const reload = useCallback(() => setVersion((v) => v + 1), []);
 
@@ -135,6 +147,7 @@ export function ClientsPage() {
       hasPhoto: false,
       hasDocumentPhoto: false,
       hasDocumentBackPhoto: false,
+      hasRifPhoto: false,
     });
 
   const openEdit = (client: Client) =>
@@ -144,13 +157,16 @@ export function ClientsPage() {
         fullName: client.fullName,
         documentNumber: client.documentNumber,
         address: client.address,
+        email: client.email ?? '',
         photo: null,
         documentPhoto: null,
         documentBackPhoto: null,
+        rifPhoto: null,
       },
       hasPhoto: client.hasPhoto,
       hasDocumentPhoto: client.hasDocumentPhoto,
       hasDocumentBackPhoto: client.hasDocumentBackPhoto,
+      hasRifPhoto: client.hasRifPhoto ?? false,
     });
 
   const save = async () => {
@@ -160,11 +176,11 @@ export function ClientsPage() {
       toast.push('err', 'Faltan datos', 'Completa el nombre, el documento y la dirección del cliente.');
       return;
     }
-    if (form.id === null && (!input.photo || !input.documentPhoto || !input.documentBackPhoto)) {
+    if (form.id === null && (!input.photo || !input.documentPhoto || !input.documentBackPhoto || !input.rifPhoto)) {
       toast.push(
         'err',
         'Faltan las fotos',
-        'Sube la foto del cliente, el frente y el reverso del documento de identidad.',
+        'Sube la foto del cliente, la cédula por ambos lados y la copia del RIF.',
       );
       return;
     }
@@ -266,35 +282,18 @@ export function ClientsPage() {
     }
   };
 
-  const historyColumns: Column<Sale>[] = [
-    { key: 'productName', header: 'Celular', cell: (sale) => sale.productName },
-    { key: 'soldAt', header: 'Fecha', cell: (sale) => formatDate(sale.soldAt) },
-    { key: 'quantity', header: 'Cant.', align: 'right', cell: (sale) => formatNumber(sale.quantity) },
-    { key: 'total', header: 'Total', align: 'right', mono: true, cell: (sale) => formatMoney(sale.total) },
-    { key: 'paid', header: 'Pagado', align: 'right', mono: true, cell: (sale) => formatMoney(sale.paid ?? 0) },
-    {
-      key: 'balance',
-      header: 'Debe',
-      align: 'right',
-      mono: true,
-      cell: (sale) => (
-        <span className={(sale.balance ?? 0) > 0 ? 'x-tienda-neg' : 'x-tienda-pos'}>
-          {formatMoney(sale.balance ?? 0)}
-        </span>
-      ),
-    },
-    {
-      key: 'actions',
-      header: 'Acciones',
-      headerHidden: true,
-      shrink: true,
-      cell: (sale) => (
-        <Button size="sm" onClick={() => setScheduleSale(sale)}>
-          Ver cuotas
-        </Button>
-      ),
-    },
-  ];
+  const lockSale = async (sale: Sale) => {
+    if (!selection.selected) return;
+    setLockingSaleId(sale.id);
+    try {
+      const device = await sendPaymentKiosk(sale.unitImei, selection.selected, sale.balance ?? 0);
+      toast.push('ok', 'Dispositivo bloqueado', `Kiosko de pago activado en ${device}.`);
+    } catch (e) {
+      toast.push('err', 'No se pudo bloquear el dispositivo', messageOf(e));
+    } finally {
+      setLockingSaleId(null);
+    }
+  };
 
   const scheduleColumns: Column<Installment>[] = [
     { key: 'number', header: 'Cuota', cell: (installment) => installmentLabel(installment) },
@@ -337,7 +336,37 @@ export function ClientsPage() {
         </div>
       ),
     },
-    { key: 'address', header: 'Dirección', cell: (client) => client.address },
+    {
+      key: 'address',
+      header: 'Contacto',
+      cell: (client) => (
+        <div className="x-tienda-model">
+          <span>{client.address}</span>
+          {client.email ? <span className="x-tienda-model__brand">{client.email}</span> : null}
+        </div>
+      ),
+    },
+    {
+      key: 'debt',
+      header: 'Cuotas',
+      cell: (client) => {
+        const due = client.totalDue ?? 0;
+        return due > 0 ? (
+          <span className="x-tienda-neg">{formatMoney(due)} pendiente</span>
+        ) : (
+          <span className="x-tienda-pos">Al día</span>
+        );
+      },
+    },
+    {
+      key: 'credit',
+      header: 'Crédito',
+      cell: (client) => (
+        <span className={client.creditActive ? 'x-tienda-pill x-tienda-pill--on' : 'x-tienda-pill'}>
+          {client.creditActive ? 'Crédito activo' : 'Sin crédito activo'}
+        </span>
+      ),
+    },
     {
       key: 'photos',
       header: 'Fotos',
@@ -345,10 +374,13 @@ export function ClientsPage() {
         <div className="x-tienda-actions">
           <Badge tone={client.hasPhoto ? 'neutral' : 'alert'}>{client.hasPhoto ? 'Cliente' : 'Sin cliente'}</Badge>
           <Badge tone={client.hasDocumentPhoto ? 'neutral' : 'alert'}>
-            {client.hasDocumentPhoto ? 'Doc. frente' : 'Sin frente'}
+            {client.hasDocumentPhoto ? 'Cédula frente' : 'Sin cédula'}
           </Badge>
           <Badge tone={client.hasDocumentBackPhoto ? 'neutral' : 'alert'}>
-            {client.hasDocumentBackPhoto ? 'Doc. reverso' : 'Sin reverso'}
+            {client.hasDocumentBackPhoto ? 'Cédula reverso' : 'Sin reverso'}
+          </Badge>
+          <Badge tone={client.hasRifPhoto ? 'neutral' : 'alert'}>
+            {client.hasRifPhoto ? 'RIF' : 'Sin RIF'}
           </Badge>
         </div>
       ),
@@ -364,7 +396,7 @@ export function ClientsPage() {
           <Button size="sm" onClick={() => void openHistory(client)}>
             Historial
           </Button>
-          {client.hasPhoto || client.hasDocumentPhoto || client.hasDocumentBackPhoto ? (
+          {client.hasPhoto || client.hasDocumentPhoto || client.hasDocumentBackPhoto || client.hasRifPhoto ? (
             <Button size="sm" onClick={() => setView(client)}>
               Ver fotos
             </Button>
@@ -389,6 +421,22 @@ export function ClientsPage() {
   ];
 
   const list = clients ?? [];
+  const owingCount = list.filter((client) => (client.totalDue ?? 0) > 0).length;
+  const activeCreditCount = list.filter((client) => client.creditActive).length;
+  const needle = clientQuery.trim().toLowerCase();
+  const visible = list.filter((client) => {
+    const due = client.totalDue ?? 0;
+    if (debtFilter === 'owing' && due <= 0) return false;
+    if (debtFilter === 'clear' && due > 0) return false;
+    if (creditFilter === 'active' && !client.creditActive) return false;
+    if (creditFilter === 'none' && client.creditActive) return false;
+    if (needle) {
+      const text = `${client.fullName} ${client.documentNumber} ${client.address} ${client.email ?? ''}`.toLowerCase();
+      if (!text.includes(needle)) return false;
+    }
+    return true;
+  });
+  const filtersActive = needle !== '' || debtFilter !== 'all' || creditFilter !== 'all';
   const noStores = selection.stores !== null && selection.stores.length === 0;
 
   return (
@@ -452,24 +500,83 @@ export function ClientsPage() {
           </EmptyState>
         </Card>
       ) : (
-        <Card padding="list" clip>
-          <CardHeader
-            title="Clientes"
-            subtitle={`${list.length} ${list.length === 1 ? 'cliente' : 'clientes'}`}
-            inset
-          />
-          <Table
-            aria-label="Clientes de la tienda"
-            columns={columns}
-            rows={list}
-            rowKey={(client) => client.id}
-            empty={
-              <EmptyState bare icon={<IconDevices />} title="Sin clientes todavía">
-                Los clientes se registran al vender un celular, o con “Agregar cliente”.
-              </EmptyState>
-            }
-          />
-        </Card>
+        <>
+          <Card>
+            <div className="x-tienda-filters x-tienda-filters--two">
+              <Field label="Buscar" className="x-tienda-filters__wide">
+                <SearchInput
+                  value={clientQuery}
+                  onChange={setClientQuery}
+                  placeholder="Nombre, cédula, correo o dirección"
+                  aria-label="Buscar clientes"
+                />
+              </Field>
+              <Field label="Estado de cuotas">
+                <Select
+                  value={debtFilter}
+                  onChange={(e) => setDebtFilter(e.target.value as 'all' | 'owing' | 'clear')}
+                >
+                  <option value="all">Todos los clientes ({list.length})</option>
+                  <option value="owing">Deben cuotas ({owingCount})</option>
+                  <option value="clear">No deben ({list.length - owingCount})</option>
+                </Select>
+              </Field>
+              <Field label="Crédito">
+                <Select
+                  value={creditFilter}
+                  onChange={(e) => setCreditFilter(e.target.value as 'all' | 'active' | 'none')}
+                >
+                  <option value="all">Todos ({list.length})</option>
+                  <option value="active">Crédito activo ({activeCreditCount})</option>
+                  <option value="none">Sin crédito activo ({list.length - activeCreditCount})</option>
+                </Select>
+              </Field>
+            </div>
+          </Card>
+
+          <Card padding="list" clip>
+            <CardHeader
+              title="Clientes"
+              subtitle={
+                filtersActive
+                  ? `${visible.length} de ${list.length} ${list.length === 1 ? 'cliente' : 'clientes'}`
+                  : `${list.length} ${list.length === 1 ? 'cliente' : 'clientes'}`
+              }
+              inset
+              actions={
+                filtersActive ? (
+                  <Button
+                    size="sm"
+                    onClick={() => {
+                      setClientQuery('');
+                      setDebtFilter('all');
+                      setCreditFilter('all');
+                    }}
+                  >
+                    Limpiar filtros
+                  </Button>
+                ) : null
+              }
+            />
+            <Table
+              aria-label="Clientes de la tienda"
+              columns={columns}
+              rows={visible}
+              rowKey={(client) => client.id}
+              empty={
+                <EmptyState
+                  bare
+                  icon={<IconDevices />}
+                  title={filtersActive ? 'Sin clientes para estos filtros' : 'Sin clientes todavía'}
+                >
+                  {filtersActive
+                    ? 'Cambia los filtros o límpialos para ver todos los clientes.'
+                    : 'Los clientes se registran al vender un celular, o con “Agregar cliente”.'}
+                </EmptyState>
+              }
+            />
+          </Card>
+        </>
       )}
 
       <Modal
@@ -502,6 +609,11 @@ export function ClientsPage() {
             existingDocumentBackPhotoUrl={
               form.id != null && form.hasDocumentBackPhoto
                 ? clientPhotoUrl(form.id, 'document_back', storeId)
+                : undefined
+            }
+            existingRifPhotoUrl={
+              form.id != null && form.hasRifPhoto
+                ? clientPhotoUrl(form.id, 'rif', storeId)
                 : undefined
             }
             onError={(message) => toast.push('err', 'Imagen no válida', message)}
@@ -549,6 +661,14 @@ export function ClientsPage() {
                 <p className="x-tienda-photo__empty">Sin foto</p>
               )}
             </figure>
+            <figure className="x-tienda-photos__item">
+              <figcaption>Copia de RIF</figcaption>
+              {view.hasRifPhoto ? (
+                <img src={clientPhotoUrl(view.id, 'rif', storeId)} alt={`RIF de ${view.fullName}`} />
+              ) : (
+                <p className="x-tienda-photo__empty">Sin foto</p>
+              )}
+            </figure>
           </div>
         ) : null}
       </Modal>
@@ -559,6 +679,7 @@ export function ClientsPage() {
         title={`Historial de ${historyClient?.fullName ?? 'cliente'}`}
         description={historyClient?.documentNumber}
         size="lg"
+        className="x-tienda-history-modal"
         footer={<Button onClick={() => setHistoryClient(null)}>Cerrar</Button>}
       >
         {historyError ? (
@@ -569,22 +690,90 @@ export function ClientsPage() {
           <SkeletonRows count={3} label="Cargando historial de compras" />
         ) : (
           <>
-            <dl className="x-tienda-stats">
+            <dl className="x-tienda-stats x-tienda-history-summary">
               <StatCell label="Total comprado" value={formatMoney(history.totalPurchased)} />
               <StatCell label="Total pagado" value={formatMoney(history.totalPaid)} />
               <StatCell label="Saldo pendiente" value={formatMoney(history.totalDue)} />
             </dl>
-            <Table
-              aria-label="Compras del cliente"
-              columns={historyColumns}
-              rows={history.sales}
-              rowKey={(sale) => sale.id}
-              empty={
-                <EmptyState bare title="Sin compras registradas">
-                  Este cliente todavía no tiene celulares vendidos en esta tienda.
-                </EmptyState>
-              }
-            />
+            {history.sales.length === 0 ? (
+              <EmptyState bare title="Sin compras registradas">
+                Este cliente todavía no tiene celulares vendidos en esta tienda.
+              </EmptyState>
+            ) : (
+              <div className="x-tienda-history-list" aria-label="Compras del cliente">
+                {history.sales.map((sale) => (
+                  <article key={sale.id} className="x-tienda-sale-card">
+                    <div className="x-tienda-sale-card__head">
+                      <div className="x-tienda-model">
+                        <span className="x-tienda-model__name">{sale.productName}</span>
+                        <span className="x-tienda-model__brand">
+                          {sale.unitImei ? `IMEI ${sale.unitImei}` : 'Sin IMEI registrado'}
+                        </span>
+                      </div>
+                      <div className="x-tienda-sale-card__meta">
+                        <Badge tone={sale.hasDocument ? 'neutral' : 'warn'}>
+                          {sale.hasDocument ? 'Documento guardado' : 'Sin documento'}
+                        </Badge>
+                        <span className="x-tienda-sale-card__date">{formatDate(sale.soldAt)}</span>
+                      </div>
+                    </div>
+                    <dl className="x-tienda-sale-card__figures">
+                      <div>
+                        <dt>Total</dt>
+                        <dd>{formatMoney(sale.total)}</dd>
+                      </div>
+                      <div>
+                        <dt>Pagado</dt>
+                        <dd>{formatMoney(sale.paid ?? 0)}</dd>
+                      </div>
+                      <div>
+                        <dt>Debe</dt>
+                        <dd className={(sale.balance ?? 0) > 0 ? 'x-tienda-neg' : 'x-tienda-pos'}>
+                          {formatMoney(sale.balance ?? 0)}
+                        </dd>
+                      </div>
+                      <div>
+                        <dt>Plan</dt>
+                        <dd>
+                          {sale.cash
+                            ? 'Contado'
+                            : `${formatNumber(sale.installments)} ${FREQUENCY_LABEL[sale.frequency].toLowerCase()}`}
+                        </dd>
+                      </div>
+                    </dl>
+                    <div className="x-tienda-sale-card__actions">
+                      <Button size="sm" variant="primary" onClick={() => setScheduleSale(sale)}>
+                        Ver cuotas
+                      </Button>
+                      {canEdit ? (
+                        <Button size="sm" onClick={() => setDocumentSale(sale)}>
+                          {sale.hasDocument ? 'Cambiar documento' : 'Subir documento'}
+                        </Button>
+                      ) : null}
+                      {sale.hasDocument && storeId != null ? (
+                        <ButtonAnchor
+                          href={saleDocumentUrl(sale.id, storeId)}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          size="sm"
+                        >
+                          Abrir PDF
+                        </ButtonAnchor>
+                      ) : null}
+                      {canEditDevices && sale.unitImei && (sale.balance ?? 0) > 0 ? (
+                        <Button
+                          size="sm"
+                          onClick={() => void lockSale(sale)}
+                          disabled={lockingSaleId === sale.id}
+                        >
+                          {lockingSaleId === sale.id ? 'Bloqueando…' : 'Bloquear dispositivo'}
+                        </Button>
+                      ) : null}
+                    </div>
+                  </article>
+                ))}
+              </div>
+            )}
           </>
         )}
       </Modal>
@@ -704,6 +893,18 @@ export function ClientsPage() {
           </div>
         ) : null}
       </Modal>
+
+      <SaleDocumentModal
+        open={documentSale !== null}
+        saleId={documentSale?.id ?? null}
+        saleLabel={documentSale ? `${documentSale.productName} · ${formatDate(documentSale.soldAt)}` : undefined}
+        storeId={storeId}
+        hasDocument={documentSale?.hasDocument}
+        onClose={() => setDocumentSale(null)}
+        onUploaded={() => {
+          if (historyClient) void openHistory(historyClient);
+        }}
+      />
 
       <Modal
         open={confirmDelete !== null}

@@ -3,6 +3,7 @@ import {
   IconCards,
   IconConfigurations,
   IconDevices,
+  IconHistory,
   IconTable,
   lazyComponent,
   ORDER,
@@ -40,6 +41,14 @@ export default defineExtension({
     },
     {
       slot: 'nav.item',
+      id: 'tienda-ventas',
+      order: ORDER.navItem.apps + 55,
+      label: 'Ventas',
+      icon: IconHistory,
+      to: '/tienda/ventas',
+    },
+    {
+      slot: 'nav.item',
       id: 'tienda-clientes',
       order: ORDER.navItem.apps + 60,
       label: 'Clientes',
@@ -67,6 +76,13 @@ export default defineExtension({
       path: '/tienda/stock',
       requires: { permission: 'plugin_tienda_view' },
       component: lazyComponent(() => import('./StockPage'), 'StockPage'),
+    },
+    {
+      slot: 'route.page',
+      id: 'tienda-ventas',
+      path: '/tienda/ventas',
+      requires: { permission: 'plugin_tienda_view' },
+      component: lazyComponent(() => import('./SalesPage'), 'SalesPage'),
     },
     {
       slot: 'route.page',

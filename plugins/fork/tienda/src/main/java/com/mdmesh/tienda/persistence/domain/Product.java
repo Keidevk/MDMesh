@@ -5,6 +5,8 @@ import com.hmdm.persistence.domain.CustomerData;
 
 import java.io.Serializable;
 import java.math.BigDecimal;
+import java.util.ArrayList;
+import java.util.List;
 
 /**
  * A phone in stock. Profit per unit is the sale price minus the purchase price (read-only, computed).
@@ -19,15 +21,22 @@ public class Product implements CustomerData, Serializable {
     private int storeId;
     private String name;
     private String brand;
+    private String storage;
     private String imei;
     private int quantity;
     private BigDecimal purchasePrice = BigDecimal.ZERO;
     private BigDecimal salePrice = BigDecimal.ZERO;
+    /** Suggested down payment, separate from the financed installments. */
+    private BigDecimal initialPayment = BigDecimal.ZERO;
+    /** Whether the phone may be selected when registering a sale. */
+    private boolean forSale = true;
     /** How many installments this phone is offered in when it is registered in the stock. */
     private int installments = 1;
     /** The installment frequency: weekly, biweekly or monthly. */
     private String frequency = "monthly";
     private long createdAt;
+    /** Individual units (one per IMEI) when the product is tracked by unit. */
+    private List<ProductUnit> units = new ArrayList<>();
 
     @Override
     public int getCustomerId() {
@@ -71,6 +80,14 @@ public class Product implements CustomerData, Serializable {
         this.brand = brand;
     }
 
+    public String getStorage() {
+        return storage;
+    }
+
+    public void setStorage(String storage) {
+        this.storage = storage;
+    }
+
     public String getImei() {
         return imei;
     }
@@ -101,6 +118,30 @@ public class Product implements CustomerData, Serializable {
 
     public void setSalePrice(BigDecimal salePrice) {
         this.salePrice = salePrice;
+    }
+
+    public BigDecimal getInitialPayment() {
+        return initialPayment;
+    }
+
+    public void setInitialPayment(BigDecimal initialPayment) {
+        this.initialPayment = initialPayment;
+    }
+
+    public boolean isForSale() {
+        return forSale;
+    }
+
+    public void setForSale(boolean forSale) {
+        this.forSale = forSale;
+    }
+
+    public List<ProductUnit> getUnits() {
+        return units;
+    }
+
+    public void setUnits(List<ProductUnit> units) {
+        this.units = units == null ? new ArrayList<ProductUnit>() : units;
     }
 
     public int getInstallments() {

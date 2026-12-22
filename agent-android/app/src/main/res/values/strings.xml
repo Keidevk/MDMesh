@@ -64,6 +64,16 @@
     <string name="kiosk_hold_message">The app closed several times in a row, so it wasn\'t opened again.</string>
     <string name="kiosk_hold_retry">Open again</string>
 
+    <!-- Strict payment kiosk -->
+    <string name="kiosk_payment_title">Pago móvil</string>
+    <string name="kiosk_payment_bank">Banco</string>
+    <string name="kiosk_payment_phone">Número afiliado</string>
+    <string name="kiosk_payment_id">Cédula / RIF</string>
+    <string name="kiosk_payment_holder">Titular</string>
+    <string name="kiosk_payment_contact">Contacto</string>
+    <string name="kiosk_payment_amount">Monto que debes</string>
+    <string name="kiosk_payment_note">Realiza el pago móvil a estos datos y reporta tu pago para liberar el dispositivo.</string>
+
     <!-- Kiosk exit -->
     <string name="kiosk_exit_button">Exit kiosk</string>
     <string name="kiosk_exit_title">Exit kiosk</string>

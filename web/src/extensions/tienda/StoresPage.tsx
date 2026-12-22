@@ -43,9 +43,26 @@ interface StoreForm {
   name: string;
   address: string;
   phone: string;
+  paymentBank: string;
+  paymentPhone: string;
+  paymentId: string;
+  paymentHolder: string;
+  kioskName: string;
+  kioskPhone: string;
 }
 
-const EMPTY_STORE: StoreForm = { id: null, name: '', address: '', phone: '' };
+const EMPTY_STORE: StoreForm = {
+  id: null,
+  name: '',
+  address: '',
+  phone: '',
+  paymentBank: '',
+  paymentPhone: '',
+  paymentId: '',
+  paymentHolder: '',
+  kioskName: 'Celluclock',
+  kioskPhone: '',
+};
 
 export function StoresPage() {
   const toast = useToast();
@@ -93,7 +110,17 @@ export function StoresPage() {
     }
     setSaving(true);
     try {
-      const payload = { name, address: form.address.trim(), phone: form.phone.trim() };
+      const payload = {
+        name,
+        address: form.address.trim(),
+        phone: form.phone.trim(),
+        paymentBank: form.paymentBank.trim(),
+        paymentPhone: form.paymentPhone.trim(),
+        paymentId: form.paymentId.trim(),
+        paymentHolder: form.paymentHolder.trim(),
+        kioskName: form.kioskName.trim(),
+        kioskPhone: form.kioskPhone.trim(),
+      };
       if (form.id === null) {
         await createStore(payload);
         toast.push('ok', 'Tienda creada', name);
@@ -224,6 +251,12 @@ export function StoresPage() {
                 name: store.name,
                 address: store.address ?? '',
                 phone: store.phone ?? '',
+                paymentBank: store.paymentBank ?? '',
+                paymentPhone: store.paymentPhone ?? '',
+                paymentId: store.paymentId ?? '',
+                paymentHolder: store.paymentHolder ?? '',
+                kioskName: store.kioskName ?? 'Celluclock',
+                kioskPhone: store.kioskPhone ?? '',
               })
             }
           >
@@ -337,6 +370,58 @@ export function StoresPage() {
                 value={form.phone}
                 onChange={(e) => update('phone', e.target.value)}
                 placeholder="Opcional"
+              />
+            </Field>
+            <p className="x-tienda-sectionlabel x-tienda-clientform__wide">Pago móvil para la pantalla kiosko</p>
+            <Field label="Banco" help="Banco que aparece en la pantalla de pago.">
+              <Input
+                value={form.paymentBank}
+                onChange={(e) => update('paymentBank', e.target.value)}
+                placeholder="Banco de Venezuela"
+              />
+            </Field>
+            <Field label="Número de teléfono afiliado" help="Número afiliado de la empresa para pago móvil.">
+              <Input
+                value={form.paymentPhone}
+                onChange={(e) => update('paymentPhone', e.target.value)}
+                placeholder="0414-1234567"
+                mono
+              />
+            </Field>
+            <Field label="Cédula / RIF de la empresa">
+              <Input
+                value={form.paymentId}
+                onChange={(e) => update('paymentId', e.target.value)}
+                placeholder="J-123456789"
+                mono
+              />
+            </Field>
+            <Field label="Titular de la cuenta">
+              <Input
+                value={form.paymentHolder}
+                onChange={(e) => update('paymentHolder', e.target.value)}
+                placeholder="Nombre de la empresa"
+              />
+            </Field>
+            <Field
+              label="Número de contacto de la empresa"
+              help="Teléfono que ve el cliente en la pantalla kiosko para reportar su pago."
+            >
+              <Input
+                value={form.kioskPhone}
+                onChange={(e) => update('kioskPhone', e.target.value)}
+                placeholder="0414-1234567"
+                mono
+              />
+            </Field>
+            <Field
+              label="Nombre que muestra el kiosko"
+              help="Se muestra junto al pago móvil; por defecto Celluclock."
+            >
+              <Input
+                value={form.kioskName}
+                onChange={(e) => update('kioskName', e.target.value)}
+                placeholder="Celluclock"
               />
             </Field>
           </div>

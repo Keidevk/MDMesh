@@ -24,6 +24,14 @@ data class KioskApplyPayload(
     val exitMode: String = "gesture",
     val password: String? = null,
     val theme: KioskThemeDto = KioskThemeDto(),
+    /** Company name shown on the payment kiosk, e.g. "Celluclock" (mode "payment" or any payment field set). */
+    val paymentCompany: String? = null,
+    val paymentBank: String? = null,
+    val paymentPhone: String? = null,
+    val paymentId: String? = null,
+    val paymentHolder: String? = null,
+    val paymentContactPhone: String? = null,
+    val paymentAmount: String? = null,
 )
 
 /**

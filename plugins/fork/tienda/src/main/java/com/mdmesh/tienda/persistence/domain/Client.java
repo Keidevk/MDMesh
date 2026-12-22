@@ -5,6 +5,7 @@ import com.fasterxml.jackson.annotation.JsonProperty;
 import com.hmdm.persistence.domain.CustomerData;
 
 import java.io.Serializable;
+import java.math.BigDecimal;
 
 /**
  * A client of a shop. The photos are write-only on the wire: they are uploaded as data URLs and served by their own
@@ -23,11 +24,16 @@ public class Client implements CustomerData, Serializable {
     private String fullName;
     private String documentNumber;
     private String address;
+    private String email;
     private long createdAt;
     private long updatedAt;
     private boolean hasPhoto;
     private boolean hasDocumentPhoto;
     private boolean hasDocumentBackPhoto;
+    private boolean hasRifPhoto;
+    /** Read-only account summary: what the client still owes and whether an installment sale is still open. */
+    private BigDecimal totalDue = BigDecimal.ZERO;
+    private boolean creditActive;
 
     @JsonProperty(access = JsonProperty.Access.WRITE_ONLY)
     private String photo;
@@ -37,6 +43,10 @@ public class Client implements CustomerData, Serializable {
 
     @JsonProperty(access = JsonProperty.Access.WRITE_ONLY)
     private String documentBackPhoto;
+
+    /** Copy of the client's RIF (tax registration). */
+    @JsonProperty(access = JsonProperty.Access.WRITE_ONLY)
+    private String rifPhoto;
 
     @Override
     public int getCustomerId() {
@@ -86,6 +96,38 @@ public class Client implements CustomerData, Serializable {
 
     public void setAddress(String address) {
         this.address = address;
+    }
+
+    public String getEmail() {
+        return email;
+    }
+
+    public void setEmail(String email) {
+        this.email = email;
+    }
+
+    public boolean isHasRifPhoto() {
+        return hasRifPhoto;
+    }
+
+    public void setHasRifPhoto(boolean hasRifPhoto) {
+        this.hasRifPhoto = hasRifPhoto;
+    }
+
+    public BigDecimal getTotalDue() {
+        return totalDue;
+    }
+
+    public void setTotalDue(BigDecimal totalDue) {
+        this.totalDue = totalDue;
+    }
+
+    public boolean isCreditActive() {
+        return creditActive;
+    }
+
+    public void setCreditActive(boolean creditActive) {
+        this.creditActive = creditActive;
     }
 
     public long getCreatedAt() {
@@ -150,5 +192,13 @@ public class Client implements CustomerData, Serializable {
 
     public void setDocumentBackPhoto(String documentBackPhoto) {
         this.documentBackPhoto = documentBackPhoto;
+    }
+
+    public String getRifPhoto() {
+        return rifPhoto;
+    }
+
+    public void setRifPhoto(String rifPhoto) {
+        this.rifPhoto = rifPhoto;
     }
 }

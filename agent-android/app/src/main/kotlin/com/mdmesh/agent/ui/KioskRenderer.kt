@@ -126,6 +126,7 @@ class KioskRenderer(private val activity: ComponentActivity, private val actions
             is KioskScreen.Splash -> root.addView(v.splash(activity, s))
             is KioskScreen.Grid -> root.addView(grid(v, s))
             is KioskScreen.Hold -> root.addView(hold(v))
+            is KioskScreen.Payment -> root.addView(payment(v, s))
         }
         addExit(v, s.exit)
         // TalkBack announces the pane title when the screen changes (grid to "App closed", splash to grid).
@@ -221,6 +222,46 @@ class KioskRenderer(private val activity: ComponentActivity, private val actions
         )
     }
 
+    /**
+     * The strict payment kiosk: the company name, its mobile payment details and the amount owed. No apps are shown,
+     * so there is nothing to open; only the kiosk exit (when configured) exists.
+     */
+    private fun payment(v: KioskViews, s: KioskScreen.Payment): View {
+        val column = android.widget.LinearLayout(activity).apply {
+            orientation = android.widget.LinearLayout.VERTICAL
+            gravity = Gravity.CENTER
+            clipToPadding = false
+            setPadding(v.gutter, v.dp(SPACE_24), v.gutter, v.dp(SPACE_24))
+            layoutParams = ViewGroup.LayoutParams(MATCH, WRAP)
+        }
+        val company = v.centredLine(s.company, TITLE_SP, s.palette.text, 0, true)
+        ViewCompat.setAccessibilityHeading(company, true)
+        column.addView(company)
+        column.addView(
+            v.centredLine(activity.getString(R.string.kiosk_payment_title), BODY_SP, s.palette.secondary, SPACE_8),
+        )
+        fun detail(label: String, value: String?, large: Boolean = false) {
+            if (value.isNullOrBlank()) return
+            column.addView(v.centredLine(label, BODY_SP, s.palette.secondary, SPACE_24))
+            column.addView(v.centredLine(value, if (large) TITLE_SP else BODY_SP + 2f, s.palette.text, SPACE_8, large))
+        }
+        detail(activity.getString(R.string.kiosk_payment_bank), s.bank)
+        detail(activity.getString(R.string.kiosk_payment_phone), s.phone)
+        detail(activity.getString(R.string.kiosk_payment_id), s.idNumber)
+        detail(activity.getString(R.string.kiosk_payment_holder), s.holder)
+        detail(activity.getString(R.string.kiosk_payment_contact), s.contactPhone)
+        detail(activity.getString(R.string.kiosk_payment_amount), s.amount, large = true)
+        column.addView(
+            v.centredLine(activity.getString(R.string.kiosk_payment_note), BODY_SP, s.palette.secondary, SPACE_24),
+        )
+        return ScrollView(activity).apply {
+            layoutParams = ViewGroup.LayoutParams(MATCH, MATCH)
+            isFillViewport = true
+            overScrollMode = View.OVER_SCROLL_NEVER
+            addView(column)
+        }
+    }
+
     /** The screen's way out, over everything else (so TalkBack reaches it last). */
     private fun addExit(v: KioskViews, exit: KioskExit) {
         when (exit) {
@@ -285,6 +326,7 @@ private fun KioskScreen.paneTitle(context: Context): String = when (this) {
     is KioskScreen.Splash -> message(context)
     is KioskScreen.Grid -> context.getString(R.string.kiosk_header)
     is KioskScreen.Hold -> context.getString(R.string.kiosk_hold_title)
+    is KioskScreen.Payment -> context.getString(R.string.kiosk_payment_title)
 }
 
 /** The splash's line: "Opening <app>…" once the app's name is known. */

@@ -1,8 +1,10 @@
 package com.mdmesh.tienda.rest.json;
 
 import com.mdmesh.tienda.persistence.domain.Client;
+import com.mdmesh.tienda.persistence.domain.SaleReference;
 
 import java.math.BigDecimal;
+import java.util.List;
 
 /**
  * A request to sell a product. The sale price is optional: when it is missing, the product's current sale price is
@@ -12,8 +14,14 @@ import java.math.BigDecimal;
 public class SaleRequest {
 
     private Integer productId;
+    /** The specific unit (IMEI) sold, when the product is tracked by unit. */
+    private Integer unitId;
     private int quantity = 1;
     private BigDecimal unitSalePrice;
+    /** True for a cash sale (paid in full at once, no installments). */
+    private boolean cash;
+    /** The three personal references required for every sale. */
+    private List<SaleReference> references;
     private Integer installments;
     /** weekly, biweekly or monthly; missing uses the product's plan. */
     private String frequency;
@@ -34,6 +42,30 @@ public class SaleRequest {
 
     public void setProductId(Integer productId) {
         this.productId = productId;
+    }
+
+    public Integer getUnitId() {
+        return unitId;
+    }
+
+    public void setUnitId(Integer unitId) {
+        this.unitId = unitId;
+    }
+
+    public boolean isCash() {
+        return cash;
+    }
+
+    public void setCash(boolean cash) {
+        this.cash = cash;
+    }
+
+    public List<SaleReference> getReferences() {
+        return references;
+    }
+
+    public void setReferences(List<SaleReference> references) {
+        this.references = references;
     }
 
     public int getQuantity() {

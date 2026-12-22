@@ -64,15 +64,16 @@ const SALE_COLUMNS: Column<Sale>[] = [
   { key: 'total', header: 'Total', align: 'right', mono: true, cell: (sale) => formatMoney(sale.total) },
   {
     key: 'plan',
-    header: 'Cuotas',
-    cell: (sale) => `${formatNumber(sale.installments)} · ${FREQUENCY_LABEL[sale.frequency]}`,
+    header: 'Plan',
+    cell: (sale) =>
+      sale.cash ? 'Contado' : `${formatNumber(sale.installments)} · ${FREQUENCY_LABEL[sale.frequency]}`,
   },
   {
     key: 'installmentAmount',
     header: 'Valor cuota',
     align: 'right',
     mono: true,
-    cell: (sale) => formatMoney(sale.installmentAmount),
+    cell: (sale) => (sale.cash ? '—' : formatMoney(sale.installmentAmount)),
   },
   { key: 'profit', header: 'Ganancia', align: 'right', mono: true, cell: (sale) => formatMoney(sale.profit) },
   { key: 'soldAt', header: 'Fecha', cell: (sale) => formatDate(sale.soldAt) },
@@ -108,7 +109,8 @@ export function StatsPage() {
       getStats('week', storeId),
       getStats('biweekly', storeId),
       getStats('month', storeId),
-      listSales(20, storeId),
+      // 0 means every sale registered in the shop, with no time or quantity cutoff.
+      listSales(0, storeId),
     ])
       .then(([week, biweekly, month, recent]) => {
         if (!alive) return;
@@ -209,9 +211,9 @@ export function StatsPage() {
           </Card>
 
           <Card padding="list" clip>
-            <CardHeader title="Ventas recientes" subtitle="Las últimas 20 ventas registradas." inset />
+            <CardHeader title="Todas las ventas" subtitle="Todas las ventas registradas en la tienda." inset />
             <Table
-              aria-label="Ventas recientes"
+              aria-label="Todas las ventas"
               columns={SALE_COLUMNS}
               rows={sales}
               rowKey={(sale) => sale.id}

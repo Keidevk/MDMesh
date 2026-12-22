@@ -332,6 +332,7 @@ class KioskLauncherActivity : ComponentActivity() {
             is KioskScreen.Hold -> render(KioskScreen.Hold(palette(p), exitFor(p)))
             is KioskScreen.Splash -> render(now.copy(palette = palette(p)))
             is KioskScreen.Grid -> showGrid(p)
+            is KioskScreen.Payment -> showPayment(p)
             KioskScreen.Idle -> Unit
         }
     }
@@ -354,7 +355,34 @@ class KioskLauncherActivity : ComponentActivity() {
 
     private fun show(p: KioskApplyPayload): LauncherScreen {
         holding = false
+        if (isPaymentKiosk(p)) return showPayment(p)
         return if (p.mode == "single" && p.pinPackage != null) launchPinned(p) else showGrid(p)
+    }
+
+    /** A payment kiosk: mode "payment" or any payment detail present. It allows no other app. */
+    private fun isPaymentKiosk(p: KioskApplyPayload): Boolean =
+        p.mode == "payment" || listOf(
+            p.paymentCompany, p.paymentBank, p.paymentPhone, p.paymentId, p.paymentHolder,
+            p.paymentContactPhone, p.paymentAmount,
+        ).any { it != null }
+
+    /** The strict payment screen: no app grid, no apps launch; only the payment information and the amount owed. */
+    private fun showPayment(p: KioskApplyPayload): LauncherScreen {
+        val company = p.paymentCompany?.takeIf { it.isNotBlank() } ?: DEFAULT_COMPANY
+        render(
+            KioskScreen.Payment(
+                palette = palette(p),
+                exit = exitFor(p),
+                company = company,
+                bank = p.paymentBank?.takeIf { it.isNotBlank() },
+                phone = p.paymentPhone?.takeIf { it.isNotBlank() },
+                idNumber = p.paymentId?.takeIf { it.isNotBlank() },
+                holder = p.paymentHolder?.takeIf { it.isNotBlank() },
+                contactPhone = p.paymentContactPhone?.takeIf { it.isNotBlank() },
+                amount = p.paymentAmount?.takeIf { it.isNotBlank() },
+            ),
+        )
+        return LauncherScreen.PAYMENT
     }
 
     /** Launch + show the pinned app (single mode), with a themed splash behind it. */
@@ -610,5 +638,8 @@ class KioskLauncherActivity : ComponentActivity() {
 
         /** Saved-state key of [unavailableFor]. */
         const val UNAVAILABLE_FOR_KEY = "exitUnavailableFor"
+
+        /** Company name shown on a payment kiosk when the payload does not set one. */
+        const val DEFAULT_COMPANY = "Celluclock"
     }
 }

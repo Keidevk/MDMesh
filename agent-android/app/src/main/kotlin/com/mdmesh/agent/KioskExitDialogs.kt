@@ -15,6 +15,9 @@ internal enum class LauncherScreen {
     /** The hold screen after a crash loop, with the exit affordance. */
     HOLD,
 
+    /** The strict payment kiosk screen (mobile payment details and the amount owed), with the exit affordance. */
+    PAYMENT,
+
     /**
      * The pinned app was launched on top, over the splash. The splash does carry the exit affordance (reachable if
      * the app fails to start or closes at once), but a dialog restored here would sit hidden behind the app that a
@@ -50,7 +53,7 @@ internal object KioskExitDialogs {
     /** The dialog to reopen on [screen], given the [tag] that was open before the recreation; null for none. */
     fun reopenOn(screen: LauncherScreen, tag: String?): String? = when {
         tag != PIN && tag != LOCKED && tag != UNAVAILABLE -> null
-        screen == LauncherScreen.GRID || screen == LauncherScreen.HOLD -> tag
+        screen == LauncherScreen.GRID || screen == LauncherScreen.HOLD || screen == LauncherScreen.PAYMENT -> tag
         else -> null
     }
 }

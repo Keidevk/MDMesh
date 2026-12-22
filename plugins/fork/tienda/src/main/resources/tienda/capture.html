@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#111827">
-<title>Fotos del cliente</title>
+<title>Fotos para la tienda</title>
 <style>
   :root {
     color-scheme: dark;
@@ -69,6 +69,7 @@
   .status.is-busy { color: #93c5fd; }
   .status.is-ok { color: var(--ok); }
   .status.is-error { color: var(--alert); }
+  .hint { margin: 0 0 10px; color: var(--muted); font-size: 13px; }
   .preview {
     display: grid;
     place-items: center;
@@ -126,69 +127,18 @@
 </head>
 <body>
 <header>
-  <p class="eyebrow">MDMesh · Tienda</p>
-  <h1>Fotos del cliente</h1>
-  <p>Toma las tres fotos con este celular. Se cargarán automáticamente en el formulario abierto en la computadora.</p>
+  <p class="eyebrow">Celluclock · Tienda</p>
+  <h1 id="heading">Fotos para la tienda</h1>
+  <p id="intro">Toma las fotos con este celular. Se cargarán automáticamente en el formulario abierto en la computadora.</p>
 </header>
 
 <div id="banner" class="banner" hidden></div>
 
-<main id="cards">
-  <section class="card" data-kind="client">
-    <div class="card-head">
-      <span class="step">1</span>
-      <h2>Foto del cliente</h2>
-      <span class="status" data-status>Pendiente</span>
-    </div>
-    <div class="preview" data-preview>Sin foto</div>
-    <div class="actions">
-      <label class="btn primary">Tomar foto
-        <input type="file" accept="image/*" capture="user" data-camera>
-      </label>
-      <label class="btn">Subir foto
-        <input type="file" accept="image/*" data-upload>
-      </label>
-    </div>
-  </section>
-
-  <section class="card" data-kind="document">
-    <div class="card-head">
-      <span class="step">2</span>
-      <h2>Documento · frente</h2>
-      <span class="status" data-status>Pendiente</span>
-    </div>
-    <div class="preview" data-preview>Sin foto</div>
-    <div class="actions">
-      <label class="btn primary">Tomar foto
-        <input type="file" accept="image/*" capture="environment" data-camera>
-      </label>
-      <label class="btn">Subir foto
-        <input type="file" accept="image/*" data-upload>
-      </label>
-    </div>
-  </section>
-
-  <section class="card" data-kind="documentBack">
-    <div class="card-head">
-      <span class="step">3</span>
-      <h2>Documento · reverso</h2>
-      <span class="status" data-status>Pendiente</span>
-    </div>
-    <div class="preview" data-preview>Sin foto</div>
-    <div class="actions">
-      <label class="btn primary">Tomar foto
-        <input type="file" accept="image/*" capture="environment" data-camera>
-      </label>
-      <label class="btn">Subir foto
-        <input type="file" accept="image/*" data-upload>
-      </label>
-    </div>
-  </section>
-</main>
+<main id="cards"></main>
 
 <footer>
   <p class="expiry" id="expiry" hidden></p>
-  <p>Cuando termines las tres fotos, vuelve a la computadora. No cierres esta página hasta ver el mensaje de confirmación.</p>
+  <p id="footer-note">Cuando termines todas las fotos, vuelve a la computadora. No cierres esta página hasta ver el mensaje de confirmación.</p>
 </footer>
 
 <script>
@@ -201,8 +151,12 @@
   var match = /\/capture\/([^/]+)$/.exec(path);
   var banner = document.getElementById('banner');
   var expiry = document.getElementById('expiry');
-  var cards = Array.prototype.slice.call(document.querySelectorAll('.card'));
-  var done = { client: false, document: false, documentBack: false };
+  var cardsEl = document.getElementById('cards');
+  var heading = document.getElementById('heading');
+  var intro = document.getElementById('intro');
+  var footerNote = document.getElementById('footer-note');
+  var slots = [];
+  var done = {};
 
   function showBanner(text, tone) {
     banner.textContent = text;
@@ -225,14 +179,23 @@
     box.appendChild(img);
   }
 
+  function allDone() {
+    if (!slots.length) return false;
+    for (var i = 0; i < slots.length; i++) {
+      if (!done[slots[i].key]) return false;
+    }
+    return true;
+  }
+
   function checkComplete() {
-    if (done.client && done.document && done.documentBack) {
-      showBanner('Las tres fotos están en la computadora. Ya puedes cerrar esta página.', 'ok');
+    if (allDone()) {
+      showBanner('Todas las fotos están en la computadora. Ya puedes cerrar esta página.', 'ok');
     }
   }
 
   function disableAll() {
-    cards.forEach(function (card) { card.classList.add('disabled'); });
+    var cards = cardsEl.querySelectorAll('.card');
+    for (var i = 0; i < cards.length; i++) cards[i].classList.add('disabled');
   }
 
   function loadExpiry(value) {
@@ -242,25 +205,109 @@
     expiry.hidden = false;
   }
 
-  function applyState(state) {
-    if (state.client) {
-      done.client = true;
-      setStatus(cards[0], 'Ya enviada', 'ok');
-    }
-    if (state.document) {
-      done.document = true;
-      setStatus(cards[1], 'Ya enviada', 'ok');
-    }
-    if (state.documentBack) {
-      done.documentBack = true;
-      setStatus(cards[2], 'Ya enviada', 'ok');
-    }
-    loadExpiry(state.expiresAt);
-    checkComplete();
+  function apiKind(slot) {
+    if (slot.apiKind) return slot.apiKind;
+    if (slot.key === 'documentBack') return 'document_back';
+    return slot.key;
   }
 
-  function apiKind(kind) {
-    return kind === 'documentBack' ? 'document_back' : kind;
+  function buildCard(slot, index) {
+    var card = document.createElement('section');
+    card.className = 'card';
+    card.setAttribute('data-kind', slot.key);
+
+    var head = document.createElement('div');
+    head.className = 'card-head';
+    var step = document.createElement('span');
+    step.className = 'step';
+    step.textContent = String(index + 1);
+    var title = document.createElement('h2');
+    title.textContent = slot.title || 'Foto';
+    var status = document.createElement('span');
+    status.className = 'status';
+    status.setAttribute('data-status', '');
+    status.textContent = 'Pendiente';
+    head.appendChild(step);
+    head.appendChild(title);
+    head.appendChild(status);
+    card.appendChild(head);
+
+    if (slot.hint) {
+      var hint = document.createElement('p');
+      hint.className = 'hint';
+      hint.textContent = slot.hint;
+      card.appendChild(hint);
+    }
+
+    var preview = document.createElement('div');
+    preview.className = 'preview';
+    preview.setAttribute('data-preview', '');
+    preview.textContent = 'Sin foto';
+    card.appendChild(preview);
+
+    var actions = document.createElement('div');
+    actions.className = 'actions';
+
+    var cameraLabel = document.createElement('label');
+    cameraLabel.className = 'btn primary';
+    cameraLabel.textContent = 'Tomar foto';
+    var cameraInput = document.createElement('input');
+    cameraInput.type = 'file';
+    cameraInput.accept = 'image/*';
+    cameraInput.setAttribute('capture', slot.facing === 'user' ? 'user' : 'environment');
+    cameraInput.setAttribute('data-camera', '');
+    cameraLabel.appendChild(cameraInput);
+    actions.appendChild(cameraLabel);
+
+    var uploadLabel = document.createElement('label');
+    uploadLabel.className = 'btn';
+    uploadLabel.textContent = 'Subir foto';
+    var uploadInput = document.createElement('input');
+    uploadInput.type = 'file';
+    uploadInput.accept = 'image/*';
+    uploadInput.setAttribute('data-upload', '');
+    uploadLabel.appendChild(uploadInput);
+    actions.appendChild(uploadLabel);
+
+    card.appendChild(actions);
+
+    var inputs = card.querySelectorAll('input[type="file"]');
+    for (var i = 0; i < inputs.length; i++) {
+      inputs[i].addEventListener('change', function (event) {
+        var input = event.target;
+        var file = input.files && input.files[0];
+        input.value = '';
+        if (!file) return;
+        setStatus(card, 'Enviando…', 'busy');
+        prepare(file)
+          .then(function (dataUrl) {
+            return upload(slot, dataUrl).then(function () { return dataUrl; });
+          })
+          .then(function (dataUrl) {
+            setPreview(card, dataUrl);
+            setStatus(card, 'Enviada', 'ok');
+            done[slot.key] = true;
+            showBanner('Foto recibida. La computadora ya puede verla.', 'ok');
+            checkComplete();
+          })
+          .catch(function (error) {
+            setStatus(card, 'Error', 'error');
+            showBanner(error && error.message ? error.message : 'No se pudo subir la foto.', 'error');
+          });
+      });
+    }
+
+    if (done[slot.key]) {
+      setStatus(card, 'Ya enviada', 'ok');
+    }
+    return card;
+  }
+
+  function render() {
+    cardsEl.textContent = '';
+    for (var i = 0; i < slots.length; i++) {
+      cardsEl.appendChild(buildCard(slots[i], i));
+    }
   }
 
   function readAsDataUrl(file) {
@@ -310,8 +357,8 @@
     });
   }
 
-  function upload(kind, dataUrl) {
-    return fetch(path + '/photo?kind=' + encodeURIComponent(apiKind(kind)), {
+  function upload(slot, dataUrl) {
+    return fetch(path + '/photo?kind=' + encodeURIComponent(apiKind(slot)), {
       method: 'POST',
       headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
       body: JSON.stringify({ photo: dataUrl })
@@ -324,34 +371,40 @@
     });
   }
 
-  cards.forEach(function (card) {
-    var kind = card.getAttribute('data-kind');
-    Array.prototype.forEach.call(card.querySelectorAll('input[type="file"]'), function (input) {
-      input.addEventListener('change', function () {
-        var file = input.files && input.files[0];
-        input.value = '';
-        if (!file) return;
-        setStatus(card, 'Enviando…', 'busy');
-        prepare(file)
-          .then(function (dataUrl) { return upload(kind, dataUrl).then(function () { return dataUrl; }); })
-          .then(function (dataUrl) {
-            setPreview(card, dataUrl);
-            setStatus(card, 'Enviada', 'ok');
-            done[kind] = true;
-            showBanner('Foto recibida. La computadora ya puede verla.', 'ok');
-            checkComplete();
-          })
-          .catch(function (error) {
-            setStatus(card, 'Error', 'error');
-            showBanner(error && error.message ? error.message : 'No se pudo subir la foto.', 'error');
-          });
+  function applyState(state) {
+    loadExpiry(state.expiresAt);
+    if (state.slots && state.slots.length) {
+      slots = state.slots.map(function (slot) {
+        return {
+          key: slot.key,
+          title: slot.title || 'Foto',
+          hint: slot.hint || '',
+          facing: slot.facing === 'user' ? 'user' : 'environment',
+          apiKind: slot.key
+        };
       });
-    });
-  });
+      done = {};
+      state.slots.forEach(function (slot) { done[slot.key] = !!slot.done; });
+      heading.textContent = 'Fotos del documento';
+      intro.textContent = 'Toma las fotos que se piden abajo con este celular. Se cargarán automáticamente en el formulario abierto en la computadora.';
+    } else {
+      slots = [
+        { key: 'client', title: 'Foto del cliente', facing: 'user', apiKind: 'client' },
+        { key: 'document', title: 'Cédula · frente', facing: 'environment', apiKind: 'document' },
+        { key: 'documentBack', title: 'Cédula · reverso', facing: 'environment', apiKind: 'document_back' }
+      ];
+      done = {
+        client: !!state.client,
+        document: !!state.document,
+        documentBack: !!state.documentBack
+      };
+    }
+    render();
+    checkComplete();
+  }
 
   if (!match) {
     showBanner('Este enlace no es válido. Genera uno nuevo en la consola.', 'error');
-    disableAll();
     return;
   }
 
