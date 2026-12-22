@@ -183,6 +183,20 @@ public class UnsecureDAO {
         return userMapper.findAllWithOldPassword();
     }
 
+    /**
+     * Ensures the built-in Super-Admin role (id 1) and its permission exist and the initial seeded admin account
+     * holds that role. Used as a startup repair for existing private installs, independently of whether their
+     * Liquibase changelog already recorded the migration that added it.
+     */
+    @Transactional
+    public void ensureInitialAdminIsSuperAdmin() {
+        userMapper.ensureSuperAdminPermission();
+        userMapper.ensureSuperAdminRole();
+        userMapper.ensureSuperAdminRolePermission();
+        userMapper.promoteAdminLoginToSuperAdmin();
+        userMapper.promoteOldestAccountToSuperAdminWhenNoAdminLogin();
+    }
+
     public void updateUserUnsecure(User user) {
         if (user.getId() == null) {
             userMapper.insert(user);

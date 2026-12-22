@@ -58,6 +58,36 @@ public interface UserMapper {
 
     List<User> findAllWithOldPassword();
 
+    /** Ensures the built-in super-admin permission exists (used by the private-mode startup repair). */
+    @Insert({"INSERT INTO permissions (id, name, description, superadmin) " +
+            "VALUES (1, 'superadmin', 'Super-administrator functions for the whole system', TRUE) " +
+            "ON CONFLICT (id) DO UPDATE SET superadmin = TRUE"})
+    void ensureSuperAdminPermission();
+
+    /** Ensures role id 1 is the built-in Super-Admin role (used by the private-mode startup repair). */
+    @Insert({"INSERT INTO userRoles (id, name, description, superadmin) " +
+            "VALUES (1, 'Super-Admin', 'Can sign in as any user. In shared mode, manages corporate accounts', TRUE) " +
+            "ON CONFLICT (id) DO UPDATE SET superadmin = TRUE"})
+    void ensureSuperAdminRole();
+
+    /** Links the super-admin permission to role 1 if that grant is missing. */
+    @Insert({"INSERT INTO userRolePermissions (roleId, permissionId) " +
+            "SELECT 1, 1 WHERE NOT EXISTS (" +
+            "SELECT 1 FROM userRolePermissions WHERE roleId = 1 AND permissionId = 1)"})
+    void ensureSuperAdminRolePermission();
+
+    /** Makes the installer-seeded account named admin a super-admin on a private install. */
+    @Update({"UPDATE users SET userRoleId = 1 " +
+            "WHERE lower(login) = 'admin' AND userRoleId IS DISTINCT FROM 1"})
+    void promoteAdminLoginToSuperAdmin();
+
+    /** If the seeded admin was renamed, promotes the oldest account instead (only when no admin login exists). */
+    @Update({"UPDATE users SET userRoleId = 1 " +
+            "WHERE id = (SELECT MIN(id) FROM users) " +
+            "AND NOT EXISTS (SELECT 1 FROM users WHERE lower(login) = 'admin') " +
+            "AND userRoleId IS DISTINCT FROM 1"})
+    void promoteOldestAccountToSuperAdminWhenNoAdminLogin();
+
     @Insert({"INSERT INTO users (login, email, name, password, customerId, userRoleId, " +
             "allDevicesAvailable, allConfigAvailable, passwordReset, authToken, " +
             "passwordResetToken, passwordResetTokenTime, authData, twoFactorSecret, twoFactorAccepted) " +

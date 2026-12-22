@@ -3377,4 +3377,17 @@
         <rollback/>
     </changeSet>
 
+    <changeSet id="26.12.22-users-promote-admin-by-login" author="kaneki" context="private">
+        <comment>Assign Super-Admin to the initial 'admin' account by login, without depending on its customer id.
+            Covers existing installs whose admin row is not in the first customer or whose previous migration recorded
+            without changing it. The oldest-account fallback above still covers a renamed admin. Additive and
+            idempotent.</comment>
+        <sql>
+            UPDATE users SET userRoleId = 1
+            WHERE lower(login) = 'admin'
+              AND userRoleId IS DISTINCT FROM 1;
+        </sql>
+        <rollback/>
+    </changeSet>
+
 </databaseChangeLog>

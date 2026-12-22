@@ -12,6 +12,7 @@ import com.hmdm.task.DefaultAdminPasswordCheck;
 import com.hmdm.task.ExtraCustomersCheck;
 import com.hmdm.task.FileCheckTask;
 import com.hmdm.task.FileMigrateTask;
+import com.hmdm.task.InitialAdminRoleRepair;
 import com.hmdm.util.BackgroundTaskRunnerService;
 import com.hmdm.util.PasswordUtil;
 import org.slf4j.Logger;
@@ -41,6 +42,7 @@ public class StartupTaskModule {
     private boolean transmitPassword;
     private RsaKeyService rsaKeyService;
     private ExtraCustomersCheck extraCustomersCheck;
+    private InitialAdminRoleRepair initialAdminRoleRepair;
 
     private static final Logger logger = LoggerFactory.getLogger(EventService.class);
 
@@ -54,6 +56,7 @@ public class StartupTaskModule {
                              FileMigrateTask fileMigrateTask,
                              RsaKeyService rsaKeyService,
                              ExtraCustomersCheck extraCustomersCheck,
+                             InitialAdminRoleRepair initialAdminRoleRepair,
                              @Named("device.fast.search.chars") int deviceFastSearchChars,
                              @Named("sql.init.script.path") String sqlInitScriptPath,
                              @Named("customer.auto.status") boolean customerAutoStatus,
@@ -70,6 +73,21 @@ public class StartupTaskModule {
         this.transmitPassword = transmitPassword;
         this.rsaKeyService = rsaKeyService;
         this.extraCustomersCheck = extraCustomersCheck;
+        this.initialAdminRoleRepair = initialAdminRoleRepair;
+    }
+
+    /** Kept for tests that build only the password task. */
+    public StartupTaskModule(CommonDAO commonDAO, UnsecureDAO unsecureDAO, BackgroundTaskRunnerService taskRunner,
+                             CustomerStatusTask customerStatusTask,
+                             FileCheckTask fileCheckTask,
+                             FileMigrateTask fileMigrateTask,
+                             RsaKeyService rsaKeyService,
+                             ExtraCustomersCheck extraCustomersCheck,
+                             int deviceFastSearchChars, String sqlInitScriptPath,
+                             boolean customerAutoStatus, boolean transmitPassword) {
+        this(commonDAO, unsecureDAO, taskRunner, customerStatusTask, fileCheckTask, fileMigrateTask, rsaKeyService,
+                extraCustomersCheck, null, deviceFastSearchChars, sqlInitScriptPath, customerAutoStatus,
+                transmitPassword);
     }
 
     public void init() {
@@ -78,6 +96,9 @@ public class StartupTaskModule {
         taskRunner.submitTask(new ResetUserLoginFailTimeTask());
         taskRunner.submitTask(fileMigrateTask);
         taskRunner.submitTask(extraCustomersCheck);
+        if (initialAdminRoleRepair != null) {
+            taskRunner.submitTask(initialAdminRoleRepair);
+        }
         if (!sqlInitScriptPath.equals("")) {
             taskRunner.submitTask(new ExecuteInitSqlTask());
         }
