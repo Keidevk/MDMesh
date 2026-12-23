@@ -37,6 +37,22 @@ sealed interface KioskScreen {
 
     /** The pinned app closed too often: "App closed" and Open again. */
     data class Hold(override val palette: KioskPalette, override val exit: KioskExit) : KioskScreen
+
+    /**
+     * Strict payment kiosk: no apps can be opened, and the screen shows the company's mobile payment details and the
+     * amount the client still owes.
+     */
+    data class Payment(
+        override val palette: KioskPalette,
+        override val exit: KioskExit,
+        val company: String,
+        val bank: String?,
+        val phone: String?,
+        val idNumber: String?,
+        val holder: String?,
+        val contactPhone: String?,
+        val amount: String?,
+    ) : KioskScreen
 }
 
 /** One installed app in the grid. [icon] comes from [KioskAppLoader]'s cache, the same instance while unchanged. */

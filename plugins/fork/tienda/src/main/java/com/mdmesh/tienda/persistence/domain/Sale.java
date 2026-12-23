@@ -34,13 +34,21 @@ public class Sale implements CustomerData, Serializable {
     private String frequency = "monthly";
     private BigDecimal installmentAmount = BigDecimal.ZERO;
     private BigDecimal initialPayment = BigDecimal.ZERO;
+    /** True for a cash sale: paid in full, with no financed installments. */
+    private boolean cash;
+    /** The individual unit (IMEI) that was sold. */
+    private Integer unitId;
+    private String unitImei;
     private long soldAt;
 
     /** Filled by the client history queries: payments received and what is still owed on this sale. */
     private BigDecimal paid = BigDecimal.ZERO;
     private BigDecimal balance = BigDecimal.ZERO;
+    /** Whether the signed sale document (scanned PDF) was uploaded. */
+    private boolean hasDocument;
     private List<Installment> schedule = new ArrayList<>();
     private List<Payment> payments = new ArrayList<>();
+    private List<SaleReference> references = new ArrayList<>();
 
     @Override
     public int getCustomerId() {
@@ -180,6 +188,38 @@ public class Sale implements CustomerData, Serializable {
         this.initialPayment = initialPayment;
     }
 
+    public boolean isCash() {
+        return cash;
+    }
+
+    public void setCash(boolean cash) {
+        this.cash = cash;
+    }
+
+    public Integer getUnitId() {
+        return unitId;
+    }
+
+    public void setUnitId(Integer unitId) {
+        this.unitId = unitId;
+    }
+
+    public String getUnitImei() {
+        return unitImei;
+    }
+
+    public void setUnitImei(String unitImei) {
+        this.unitImei = unitImei;
+    }
+
+    public boolean isHasDocument() {
+        return hasDocument;
+    }
+
+    public void setHasDocument(boolean hasDocument) {
+        this.hasDocument = hasDocument;
+    }
+
     public long getSoldAt() {
         return soldAt;
     }
@@ -218,5 +258,13 @@ public class Sale implements CustomerData, Serializable {
 
     public void setPayments(List<Payment> payments) {
         this.payments = payments;
+    }
+
+    public List<SaleReference> getReferences() {
+        return references;
+    }
+
+    public void setReferences(List<SaleReference> references) {
+        this.references = references == null ? new ArrayList<SaleReference>() : references;
     }
 }

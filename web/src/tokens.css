@@ -46,6 +46,34 @@
   --accent: #2f5597; /* 7.3:1 on white, 6.5:1 on --surface-2 */
   --focus: var(--accent);
 
+  /* ---- Tienda: electric blue, white and green ---- */
+  --tienda-blue: #0057ff; /* primary fill, white label 5.5:1 */
+  --tienda-blue-hover: #0046d1;
+  --tienda-blue-pressed: #003aa8;
+  --tienda-blue-strong: #003fb3; /* text and links on white */
+  --tienda-blue-soft: #eaf2ff;
+  --tienda-green: #00a65a;
+  --tienda-green-ink: #067647;
+  --tienda-green-soft: #e8f7ef;
+  --tienda-green-wash: #f5fcf9;
+  --tienda-white: #ffffff;
+
+  /* ---- Sidebar: deep electric blue with white and green accents ---- */
+  --side-bg: linear-gradient(180deg, #05173d 0%, #082a6b 55%, #0b3d91 100%);
+  --side-border: rgba(255, 255, 255, 0.14);
+  --side-text: #ffffff;
+  --side-text-2: #d9e6ff;
+  --side-icon: #c7dbff;
+  --side-hover: rgba(255, 255, 255, 0.1);
+  --side-active-bg: #ffffff;
+  --side-active-ink: #003fb3;
+  --side-active-shadow: inset 4px 0 0 #00c878;
+  --side-avatar-bg: rgba(255, 255, 255, 0.14);
+  --side-avatar-line: rgba(255, 255, 255, 0.28);
+  --side-card-bg: rgba(255, 255, 255, 0.08);
+  --side-card-line: rgba(255, 255, 255, 0.2);
+  --side-shadow: 6px 0 24px rgba(0, 87, 255, 0.18);
+
   /* ---- location map: drawn on the light map tiles in both themes, so the dark theme keeps these ---- */
   --map-trail: #1a3a7a; /* the path and its markers: 3:1 on every tile fill, dimmed too (mapContrast.test.ts) */
   --map-halo: #ffffff; /* the casing under the path and the markers' rings */
@@ -278,6 +306,17 @@
   --faint: #6c7480;
 
   --accent: #7fa2ea; /* 6.9:1 on --surface */
+
+  --tienda-blue: #1f63e6; /* primary fill with white label */
+  --tienda-blue-hover: #2f74f5;
+  --tienda-blue-pressed: #194fba;
+  --tienda-blue-strong: #8dbbff; /* text and links on dark surfaces */
+  --tienda-blue-soft: #0d1d3a;
+  --tienda-green: #37c98a;
+  --tienda-green-ink: #6fe0a9;
+  --tienda-green-soft: #102b20;
+  --tienda-green-wash: #0e2118;
+  --tienda-white: #ffffff;
 
   --online: #2bb979;
   --ok-ink: #4fd194;

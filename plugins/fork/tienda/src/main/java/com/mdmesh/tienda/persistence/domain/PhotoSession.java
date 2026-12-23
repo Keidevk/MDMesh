@@ -1,9 +1,12 @@
 package com.mdmesh.tienda.persistence.domain;
 
+import com.fasterxml.jackson.annotation.JsonIgnore;
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import com.fasterxml.jackson.annotation.JsonProperty;
 
 import java.io.Serializable;
+import java.util.List;
+import java.util.Map;
 
 /**
  * A short-lived hand-off between the console and a phone. The console creates it for one user, shows the phone a link
@@ -36,6 +39,16 @@ public class PhotoSession implements Serializable {
 
     /** Data URL of the back side of the identity document. */
     private String documentBackPhoto;
+
+    /** Dynamic slots (IMEI photos, reference cédula copies) when this session is not the fixed client session. */
+    private List<PhotoSlot> slots;
+    /** Photos uploaded for the dynamic slots, by slot key. */
+    private Map<String, String> photos;
+
+    @JsonIgnore
+    private String slotsJson;
+    @JsonIgnore
+    private String photosJson;
 
     public String getToken() {
         return token;
@@ -99,5 +112,37 @@ public class PhotoSession implements Serializable {
 
     public void setDocumentBackPhoto(String documentBackPhoto) {
         this.documentBackPhoto = documentBackPhoto;
+    }
+
+    public List<PhotoSlot> getSlots() {
+        return slots;
+    }
+
+    public void setSlots(List<PhotoSlot> slots) {
+        this.slots = slots;
+    }
+
+    public Map<String, String> getPhotos() {
+        return photos;
+    }
+
+    public void setPhotos(Map<String, String> photos) {
+        this.photos = photos;
+    }
+
+    public String getSlotsJson() {
+        return slotsJson;
+    }
+
+    public void setSlotsJson(String slotsJson) {
+        this.slotsJson = slotsJson;
+    }
+
+    public String getPhotosJson() {
+        return photosJson;
+    }
+
+    public void setPhotosJson(String photosJson) {
+        this.photosJson = photosJson;
     }
 }

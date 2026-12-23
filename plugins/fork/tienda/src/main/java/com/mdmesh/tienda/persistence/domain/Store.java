@@ -20,6 +20,15 @@ public class Store implements CustomerData, Serializable {
     private String name;
     private String address;
     private String phone;
+    /** Mobile payment details shown on the payment kiosk. */
+    private String paymentBank;
+    private String paymentPhone;
+    private String paymentId;
+    private String paymentHolder;
+    /** Company name shown on the kiosk, e.g. "Celluclock". */
+    private String kioskName;
+    /** Company contact phone shown on the kiosk. */
+    private String kioskPhone;
     private long createdAt;
 
     // Read-only summary, filled by the list query.
@@ -70,6 +79,54 @@ public class Store implements CustomerData, Serializable {
 
     public void setPhone(String phone) {
         this.phone = phone;
+    }
+
+    public String getPaymentBank() {
+        return paymentBank;
+    }
+
+    public void setPaymentBank(String paymentBank) {
+        this.paymentBank = paymentBank;
+    }
+
+    public String getPaymentPhone() {
+        return paymentPhone;
+    }
+
+    public void setPaymentPhone(String paymentPhone) {
+        this.paymentPhone = paymentPhone;
+    }
+
+    public String getPaymentId() {
+        return paymentId;
+    }
+
+    public void setPaymentId(String paymentId) {
+        this.paymentId = paymentId;
+    }
+
+    public String getPaymentHolder() {
+        return paymentHolder;
+    }
+
+    public void setPaymentHolder(String paymentHolder) {
+        this.paymentHolder = paymentHolder;
+    }
+
+    public String getKioskName() {
+        return kioskName;
+    }
+
+    public void setKioskName(String kioskName) {
+        this.kioskName = kioskName;
+    }
+
+    public String getKioskPhone() {
+        return kioskPhone;
+    }
+
+    public void setKioskPhone(String kioskPhone) {
+        this.kioskPhone = kioskPhone;
     }
 
     public long getCreatedAt() {

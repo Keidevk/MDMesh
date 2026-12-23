@@ -1,4 +1,9 @@
 /* Sidebar: --sidebar-w wide, --nav-item rows at the UI size with --icon-nav icons; footer = update card + account row. */
+.v2 .v2-shell__side {
+  border-right: var(--hairline) solid var(--side-border);
+  box-shadow: var(--side-shadow);
+}
+
 .v2 .v2-sidebar {
   height: 100%;
   min-height: 100%;
@@ -6,8 +11,8 @@
   display: flex;
   flex-direction: column;
   gap: var(--space-4);
-  background: var(--surface);
-  color: var(--text);
+  background: var(--side-bg);
+  color: var(--side-text);
 }
 
 .v2 .v2-sidebar__brand {
@@ -17,12 +22,12 @@
   padding: 0 var(--space-2);
   border-radius: var(--radius-control);
   text-decoration: none;
-  color: var(--ink);
+  color: var(--side-text);
 }
 /* Hover changes colour only, never layout (it outranks the global link hover). */
 .v2 .v2-sidebar__brand:hover {
   text-decoration: none;
-  color: var(--ink);
+  color: var(--side-text);
 }
 
 .v2 .v2-wordmark {
@@ -35,10 +40,16 @@
   line-height: var(--lh-title);
   letter-spacing: var(--track-tight);
 }
+.v2 .v2-sidebar .v2-wordmark {
+  color: var(--side-text);
+}
 .v2 .v2-wordmark__mark {
   width: var(--space-2);
   height: var(--space-2);
   background: var(--ink);
+}
+.v2 .v2-sidebar .v2-wordmark__mark {
+  background: var(--tienda-green);
 }
 .v2 .v2-wordmark--18 .v2-wordmark__mark {
   width: calc(var(--space-2) + var(--space-1) / 2);
@@ -47,6 +58,9 @@
 .v2 .v2-wordmark__esh {
   font-weight: var(--weight-regular);
   color: var(--secondary);
+}
+.v2 .v2-sidebar .v2-wordmark__esh {
+  color: var(--side-text-2);
 }
 
 .v2 .v2-sidebar__nav {
@@ -65,7 +79,7 @@
   line-height: var(--lh-ui);
   text-decoration: none;
   background: transparent;
-  color: var(--text-2);
+  color: var(--side-text-2);
   font-weight: var(--weight-regular);
   transition-property: background-color, color;
   transition-duration: var(--dur-micro);
@@ -75,26 +89,27 @@
 .v2 .v2-navitem:hover {
   text-decoration: none;
   background: transparent;
-  color: var(--text-2);
+  color: var(--side-text-2);
 }
 .v2 .v2-navitem > svg {
   flex: 0 0 auto;
   width: var(--icon-nav);
   height: var(--icon-nav);
-  color: var(--secondary);
+  color: var(--side-icon);
 }
 .v2 .v2-navitem:not(.is-active):hover {
-  background: var(--hover);
-  color: var(--ink);
+  background: var(--side-hover);
+  color: var(--side-text);
 }
-/* The current page: a fill, ink text and icon, and the medium weight (no outline). */
+/* The current page: a white fill, electric-blue ink, green side mark and medium weight. */
 .v2 .v2-navitem.is-active {
-  background: var(--surface-2);
-  color: var(--ink);
+  background: var(--side-active-bg);
+  color: var(--side-active-ink);
   font-weight: var(--weight-medium);
+  box-shadow: var(--side-active-shadow);
 }
 .v2 .v2-navitem.is-active > svg {
-  color: var(--ink);
+  color: var(--side-active-ink);
 }
 .v2 .v2-navitem__label {
   flex: 1 1 auto;
@@ -128,19 +143,19 @@
   padding: var(--space-3);
   border: var(--hairline) solid var(--border);
   border-radius: var(--radius-control);
-  background: var(--surface-sunken);
-  color: var(--text);
+  background: var(--side-card-bg);
+  color: var(--side-text);
   text-decoration: none;
   transition: border-color var(--dur-micro) var(--ease);
 }
 /* Hover changes colour only, never layout (it outranks the global link hover). */
 .v2 .v2-updcard:hover {
-  background: var(--surface-sunken);
-  color: var(--text);
+  background: var(--side-card-bg);
+  color: var(--side-text);
   text-decoration: none;
 }
 .v2 .v2-updcard:hover {
-  border-color: var(--border-strong);
+  border-color: var(--side-card-line);
 }
 .v2 .v2-updcard__title {
   display: flex;
@@ -164,7 +179,7 @@
 .v2 .v2-updcard__text {
   font-size: var(--text-meta);
   line-height: var(--lh-meta);
-  color: var(--secondary);
+  color: var(--side-text-2);
   text-wrap: pretty;
 }
 /* The card is the link; its action is drawn as a small secondary button. */
@@ -196,15 +211,15 @@
   border: 0;
   border-radius: var(--radius-control);
   background: transparent;
-  color: var(--text-2);
+  color: var(--side-text-2);
   text-align: left;
   cursor: pointer;
   transition: background-color var(--dur-micro) var(--ease);
 }
 .v2 .v2-account:hover,
 .v2 .v2-account[data-state='open'] {
-  background: var(--hover);
-  color: var(--ink);
+  background: var(--side-hover);
+  color: var(--side-text);
 }
 .v2 .v2-account__avatar {
   flex: 0 0 auto;
@@ -214,9 +229,9 @@
   width: var(--control-xs);
   height: var(--control-xs);
   border-radius: var(--radius-full);
-  background: var(--surface-2);
-  border: var(--hairline) solid var(--border);
-  color: var(--text-2);
+  background: var(--side-avatar-bg);
+  border: var(--hairline) solid var(--side-avatar-line);
+  color: var(--side-text);
   font-size: var(--text-caps);
   line-height: var(--lh-caps);
   font-weight: var(--weight-medium);
@@ -230,7 +245,7 @@
 }
 .v2 .v2-account > svg {
   flex: 0 0 auto;
-  color: var(--secondary);
+  color: var(--side-icon);
 }
 @media (max-width: 860px) {
   .v2 .v2-account {

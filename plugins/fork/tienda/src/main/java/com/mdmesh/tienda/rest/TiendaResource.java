@@ -6,9 +6,12 @@ import com.mdmesh.tienda.persistence.TiendaDAO;
 import com.mdmesh.tienda.persistence.domain.Client;
 import com.mdmesh.tienda.persistence.domain.ClientPhoto;
 import com.mdmesh.tienda.persistence.domain.PhotoSession;
+import com.mdmesh.tienda.persistence.domain.PhotoSlot;
 import com.mdmesh.tienda.persistence.domain.Product;
 import com.mdmesh.tienda.rest.json.CapturePhotoRequest;
+import com.mdmesh.tienda.rest.json.CreatePhotoSessionRequest;
 import com.mdmesh.tienda.rest.json.PaymentRequest;
+import com.mdmesh.tienda.rest.json.SaleDocumentRequest;
 import com.mdmesh.tienda.rest.json.SaleRequest;
 import com.mdmesh.tienda.rest.json.StoreAdminsRequest;
 import com.mdmesh.tienda.rest.json.StoreRequest;
@@ -32,6 +35,7 @@ import java.io.IOException;
 import java.io.InputStream;
 import java.util.Base64;
 import java.util.LinkedHashMap;
+import java.util.List;
 import java.util.Map;
 import java.util.Scanner;
 
@@ -237,6 +241,26 @@ public class TiendaResource {
         }
     }
 
+    /** The photo of the IMEI label of one unit. */
+    @GET
+    @Path("/private/units/{unitId}/imei-photo")
+    @Produces(MediaType.WILDCARD)
+    public javax.ws.rs.core.Response unitPhoto(@PathParam("unitId") int unitId,
+                                                @QueryParam("store") Integer storeId) {
+        if (!allowed(PERMISSION_VIEW)) {
+            return javax.ws.rs.core.Response.status(javax.ws.rs.core.Response.Status.FORBIDDEN).build();
+        }
+        try {
+            ClientPhoto photo = dao.getUnitPhoto(unitId, storeId);
+            return photoResponse(photo);
+        } catch (IllegalArgumentException e) {
+            return javax.ws.rs.core.Response.status(javax.ws.rs.core.Response.Status.NOT_FOUND).build();
+        } catch (Exception e) {
+            logger.error("Error reading an IMEI photo", e);
+            return javax.ws.rs.core.Response.serverError().build();
+        }
+    }
+
     // ----------------------------------------------------------------- clients
 
     @GET
@@ -358,13 +382,16 @@ public class TiendaResource {
 
     @POST
     @Path("/private/photo-sessions")
+    @Consumes(MediaType.APPLICATION_JSON)
     @Produces(MediaType.APPLICATION_JSON)
-    public Response createPhotoSession() {
+    public Response createPhotoSession(CreatePhotoSessionRequest request) {
         if (!allowed(PERMISSION_EDIT)) {
             return Response.PERMISSION_DENIED();
         }
         try {
-            return Response.OK(dao.createPhotoSession());
+            return Response.OK(dao.createPhotoSession(request == null ? null : request.getSlots()));
+        } catch (IllegalArgumentException e) {
+            return Response.ERROR(e.getMessage());
         } catch (Exception e) {
             logger.error("Error creating a photo session", e);
             return Response.INTERNAL_ERROR();
@@ -416,6 +443,26 @@ public class TiendaResource {
             state.put("client", session.getClientPhoto() != null);
             state.put("document", session.getDocumentPhoto() != null);
             state.put("documentBack", session.getDocumentBackPhoto() != null);
+            if (session.getSlots() != null) {
+                List<Map<String, Object>> slots = new java.util.ArrayList<>();
+                boolean complete = true;
+                for (PhotoSlot slot : session.getSlots()) {
+                    Map<String, Object> row = new LinkedHashMap<>();
+                    row.put("key", slot.getKey());
+                    row.put("title", slot.getTitle());
+                    row.put("hint", slot.getHint());
+                    row.put("facing", slot.getFacing());
+                    boolean done = session.getPhotos() != null
+                            && session.getPhotos().get(slot.getKey()) != null;
+                    row.put("done", done);
+                    if (!done) {
+                        complete = false;
+                    }
+                    slots.add(row);
+                }
+                state.put("slots", slots);
+                state.put("complete", complete);
+            }
             return Response.OK(state);
         } catch (Exception e) {
             logger.error("Error reading a capture link", e);
@@ -466,16 +513,42 @@ public class TiendaResource {
     @Path("/private/sales")
     @Produces(MediaType.APPLICATION_JSON)
     public Response listSales(@QueryParam("limit") @DefaultValue("50") int limit,
-                              @QueryParam("store") Integer storeId) {
+                              @QueryParam("store") Integer storeId,
+                              @QueryParam("fromDate") Long from,
+                              @QueryParam("toDate") Long to,
+                              @QueryParam("clientId") Integer clientId,
+                              @QueryParam("productId") Integer productId,
+                              @QueryParam("frequency") String frequency,
+                              @QueryParam("cash") Boolean cash,
+                              @QueryParam("withBalance") Boolean withBalance,
+                              @QueryParam("q") String query) {
         if (!allowed(PERMISSION_VIEW)) {
             return Response.PERMISSION_DENIED();
         }
         try {
-            return Response.OK(dao.listSales(limit, storeId));
+            return Response.OK(dao.listSales(limit, storeId, from, to, clientId, productId, frequency, cash,
+                    withBalance, query));
         } catch (IllegalArgumentException e) {
             return Response.ERROR(e.getMessage());
         } catch (Exception e) {
             logger.error("Error listing sales", e);
+            return Response.INTERNAL_ERROR();
+        }
+    }
+
+    @GET
+    @Path("/private/sales/{id}")
+    @Produces(MediaType.APPLICATION_JSON)
+    public Response saleDetails(@PathParam("id") int id, @QueryParam("store") Integer storeId) {
+        if (!allowed(PERMISSION_VIEW)) {
+            return Response.PERMISSION_DENIED();
+        }
+        try {
+            return Response.OK(dao.getSaleDetails(id, storeId));
+        } catch (IllegalArgumentException e) {
+            return Response.ERROR(e.getMessage());
+        } catch (Exception e) {
+            logger.error("Error reading sale details", e);
             return Response.INTERNAL_ERROR();
         }
     }
@@ -519,6 +592,79 @@ public class TiendaResource {
             logger.error("Error registering a payment", e);
             return Response.INTERNAL_ERROR();
         }
+    }
+
+    /** The signed sale document uploaded for a sale (a PDF or an image). */
+    @POST
+    @Path("/private/sales/{id}/document")
+    @Consumes(MediaType.APPLICATION_JSON)
+    @Produces(MediaType.APPLICATION_JSON)
+    public Response uploadSaleDocument(@PathParam("id") int id, @QueryParam("store") Integer storeId,
+                                       SaleDocumentRequest request) {
+        if (!allowed(PERMISSION_EDIT)) {
+            return Response.PERMISSION_DENIED();
+        }
+        try {
+            dao.uploadSaleDocument(id, request, storeId);
+            return Response.OK();
+        } catch (IllegalArgumentException e) {
+            return Response.ERROR(e.getMessage());
+        } catch (Exception e) {
+            logger.error("Error uploading a sale document", e);
+            return Response.INTERNAL_ERROR();
+        }
+    }
+
+    @GET
+    @Path("/private/sales/{id}/document")
+    @Produces(MediaType.WILDCARD)
+    public javax.ws.rs.core.Response saleDocument(@PathParam("id") int id, @QueryParam("store") Integer storeId) {
+        if (!allowed(PERMISSION_VIEW)) {
+            return javax.ws.rs.core.Response.status(javax.ws.rs.core.Response.Status.FORBIDDEN).build();
+        }
+        try {
+            return fileResponse(dao.getSaleDocument(id, storeId), "private, max-age=60");
+        } catch (IllegalArgumentException e) {
+            return javax.ws.rs.core.Response.status(javax.ws.rs.core.Response.Status.NOT_FOUND).build();
+        } catch (Exception e) {
+            logger.error("Error reading a sale document", e);
+            return javax.ws.rs.core.Response.serverError().build();
+        }
+    }
+
+    /** Copy of the identity document of one of the sale's personal references. */
+    @GET
+    @Path("/private/sales/{id}/references/{position}/photo")
+    @Produces(MediaType.WILDCARD)
+    public javax.ws.rs.core.Response saleReferencePhoto(@PathParam("id") int id,
+                                                        @PathParam("position") int position,
+                                                        @QueryParam("store") Integer storeId) {
+        if (!allowed(PERMISSION_VIEW)) {
+            return javax.ws.rs.core.Response.status(javax.ws.rs.core.Response.Status.FORBIDDEN).build();
+        }
+        try {
+            return photoResponse(dao.getSaleReferencePhoto(id, position, storeId));
+        } catch (IllegalArgumentException e) {
+            return javax.ws.rs.core.Response.status(javax.ws.rs.core.Response.Status.NOT_FOUND).build();
+        } catch (Exception e) {
+            logger.error("Error reading a reference photo", e);
+            return javax.ws.rs.core.Response.serverError().build();
+        }
+    }
+
+    private javax.ws.rs.core.Response photoResponse(ClientPhoto photo) {
+        return fileResponse(photo, "private, max-age=300");
+    }
+
+    private javax.ws.rs.core.Response fileResponse(ClientPhoto photo, String cacheControl) {
+        if (photo == null || photo.getData() == null) {
+            return javax.ws.rs.core.Response.status(javax.ws.rs.core.Response.Status.NOT_FOUND).build();
+        }
+        byte[] bytes = Base64.getDecoder().decode(photo.getData());
+        return javax.ws.rs.core.Response.ok(bytes)
+                .type(photo.getContentType())
+                .header("Cache-Control", cacheControl)
+                .build();
     }
 
     @GET

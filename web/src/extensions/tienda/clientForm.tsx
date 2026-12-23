@@ -1,30 +1,31 @@
 import { useEffect, useId, useRef, useState } from 'react';
-import { Button, ButtonAnchor, Callout, CopyField, Field, Input, Modal, QrCode, Textarea } from '@mdmesh/console';
-import {
-  createPhotoSession,
-  getPhotoSession,
-  photoCaptureUrl,
-  type ClientInput,
-} from './api';
+import { Button, Callout, Field, Input, Modal, Textarea } from '@mdmesh/console';
+import { type ClientInput } from './api';
+import { PhoneSlotsLink } from './phoneCapture';
 
 export interface ClientDraft {
   fullName: string;
   documentNumber: string;
   address: string;
+  email: string;
   photo: string | null;
-  /** Front side of the identity document. */
+  /** Front side of the identity document (cédula). */
   documentPhoto: string | null;
-  /** Back side of the identity document. */
+  /** Back side of the identity document (cédula). */
   documentBackPhoto: string | null;
+  /** Copy of the RIF. */
+  rifPhoto: string | null;
 }
 
 export const EMPTY_CLIENT: ClientDraft = {
   fullName: '',
   documentNumber: '',
   address: '',
+  email: '',
   photo: null,
   documentPhoto: null,
   documentBackPhoto: null,
+  rifPhoto: null,
 };
 
 const MAX_PHOTO_BYTES = 5 * 1024 * 1024;
@@ -95,9 +96,11 @@ export function draftToInput(draft: ClientDraft): ClientInput {
     fullName: draft.fullName,
     documentNumber: draft.documentNumber,
     address: draft.address,
+    email: draft.email.trim() || null,
     photo: draft.photo,
     documentPhoto: draft.documentPhoto,
     documentBackPhoto: draft.documentBackPhoto,
+    rifPhoto: draft.rifPhoto,
   };
 }
 
@@ -128,7 +131,7 @@ interface CameraCaptureProps {
  * the buyer's photo), the shot is processed in the browser and handed back as a data URL. When the browser cannot
  * use the camera, a file picker is offered so the form still works.
  */
-function CameraCapture({ title, hint, initialFacing = 'environment', onClose, onCapture }: CameraCaptureProps) {
+export function CameraCapture({ title, hint, initialFacing = 'environment', onClose, onCapture }: CameraCaptureProps) {
   const video = useRef<HTMLVideoElement>(null);
   const fallbackInput = useRef<HTMLInputElement>(null);
   const [facing, setFacing] = useState<Facing>(initialFacing);
@@ -276,8 +279,8 @@ interface PhotoInputProps {
   onError: (message: string) => void;
 }
 
-/** One photo of the client form: camera capture, file upload, a preview and the option to clear a new pick. */
-function PhotoInput({
+/** One photo of a form: camera capture, file upload, a preview and the option to clear a new pick. */
+export function PhotoInput({
   label,
   help,
   alt,
@@ -347,297 +350,6 @@ function PhotoInput({
   );
 }
 
-interface PhonePhotoState {
-  client: boolean;
-  document: boolean;
-  documentBack: boolean;
-}
-
-const EMPTY_PHONE_STATE: PhonePhotoState = { client: false, document: false, documentBack: false };
-
-function errorText(error: unknown): string {
-  return error instanceof Error && error.message ? error.message : 'Inténtalo de nuevo.';
-}
-
-const PHONE_BASE_KEY = 'tienda.phone.base';
-
-/** The address the phone should use: the saved LAN address, the deployment's VITE_PHONE_BASE_URL, or this origin. */
-function defaultPhoneBase(): string {
-  try {
-    const saved = localStorage.getItem(PHONE_BASE_KEY);
-    if (saved) return saved;
-  } catch {
-    /* storage may be unavailable; non-fatal */
-  }
-  const configured = (import.meta.env.VITE_PHONE_BASE_URL as string | undefined)?.trim();
-  return (configured || window.location.origin).replace(/\/$/, '');
-}
-
-/** A Docker/WSL/loopback address: a phone on the local network cannot usually open it. */
-function internalPhoneBase(value: string): boolean {
-  try {
-    const host = new URL(value).hostname;
-    return (
-      host === 'localhost' ||
-      host === '0.0.0.0' ||
-      host === '::1' ||
-      host === 'host.docker.internal' ||
-      /^127\./.test(host) ||
-      /^172\.(1[6-9]|2\d|3[01])\./.test(host)
-    );
-  } catch {
-    return false;
-  }
-}
-
-/**
- * Generates a link for the phone. The phone uploads photos to a short-lived server session; while this component is
- * mounted, it polls that session and copies each arriving photo into the client form.
- */
-function PhoneCaptureLink({
-  onPhotos,
-  onError,
-}: {
-  onPhotos: (photos: Partial<Pick<ClientDraft, 'photo' | 'documentPhoto' | 'documentBackPhoto'>>) => void;
-  onError: (message: string) => void;
-}) {
-  const [open, setOpen] = useState(false);
-  const [token, setToken] = useState<string | null>(null);
-  const [base, setBase] = useState(defaultPhoneBase);
-  const [baseInput, setBaseInput] = useState(defaultPhoneBase);
-  const [busy, setBusy] = useState(false);
-  const [expired, setExpired] = useState(false);
-  const [pollError, setPollError] = useState('');
-  const [received, setReceived] = useState<PhonePhotoState>(EMPTY_PHONE_STATE);
-  const applied = useRef<{
-    photo?: string | null;
-    documentPhoto?: string | null;
-    documentBackPhoto?: string | null;
-  }>({});
-  const onPhotosRef = useRef(onPhotos);
-  onPhotosRef.current = onPhotos;
-
-  const complete = received.client && received.document && received.documentBack;
-  const url = token ? photoCaptureUrl(token, base) : '';
-
-  const commitBase = () => {
-    const raw = baseInput.trim();
-    if (!raw) {
-      setBaseInput(base);
-      return;
-    }
-    const withScheme = /^https?:\/\//i.test(raw) ? raw : `http://${raw}`;
-    try {
-      const next = new URL(withScheme).origin;
-      setBase(next);
-      setBaseInput(next);
-      try {
-        localStorage.setItem(PHONE_BASE_KEY, next);
-      } catch {
-        /* storage may be unavailable; non-fatal */
-      }
-    } catch {
-      onError('La dirección para el celular no es válida.');
-      setBaseInput(base);
-    }
-  };
-
-  const start = async () => {
-    commitBase();
-    setBusy(true);
-    setPollError('');
-    try {
-      const session = await createPhotoSession();
-      applied.current = {};
-      setToken(session.token);
-      setReceived(EMPTY_PHONE_STATE);
-      setExpired(false);
-      setOpen(true);
-    } catch (e) {
-      onError(errorText(e));
-    } finally {
-      setBusy(false);
-    }
-  };
-
-  useEffect(() => {
-    if (!token) return;
-    let alive = true;
-    let timer = 0;
-
-    const poll = async () => {
-      try {
-        const session = await getPhotoSession(token);
-        if (!alive) return;
-        if (!session) {
-          setExpired(true);
-          window.clearInterval(timer);
-          return;
-        }
-        setPollError('');
-        setReceived({
-          client: !!session.clientPhoto,
-          document: !!session.documentPhoto,
-          documentBack: !!session.documentBackPhoto,
-        });
-
-        const patch: Partial<Pick<ClientDraft, 'photo' | 'documentPhoto' | 'documentBackPhoto'>> = {};
-        if (session.clientPhoto && session.clientPhoto !== applied.current.photo) {
-          applied.current.photo = session.clientPhoto;
-          patch.photo = session.clientPhoto;
-        }
-        if (session.documentPhoto && session.documentPhoto !== applied.current.documentPhoto) {
-          applied.current.documentPhoto = session.documentPhoto;
-          patch.documentPhoto = session.documentPhoto;
-        }
-        if (session.documentBackPhoto && session.documentBackPhoto !== applied.current.documentBackPhoto) {
-          applied.current.documentBackPhoto = session.documentBackPhoto;
-          patch.documentBackPhoto = session.documentBackPhoto;
-        }
-        if (Object.keys(patch).length > 0) {
-          onPhotosRef.current(patch);
-        }
-        if (session.clientPhoto && session.documentPhoto && session.documentBackPhoto) {
-          window.clearInterval(timer);
-        }
-      } catch (e) {
-        if (alive) setPollError(errorText(e));
-      }
-    };
-
-    void poll();
-    timer = window.setInterval(() => void poll(), 2000);
-    return () => {
-      alive = false;
-      window.clearInterval(timer);
-    };
-  }, [token]);
-
-  const label = !token || expired
-    ? 'Vincular celular'
-    : complete
-      ? 'Fotos del celular recibidas'
-      : 'Ver enlace del celular';
-
-  return (
-    <>
-      <div className="x-tienda-phonelink x-tienda-clientform__wide">
-        <div>
-          <p className="x-tienda-sectionlabel">Fotos desde el celular</p>
-          <p className="x-tienda-phonelink__hint">
-            Genera un enlace para abrirlo en el celular y tomar ahí las tres fotos. Aparecerán en este formulario
-            automáticamente.
-          </p>
-        </div>
-        <Button
-          variant={token && !expired ? 'secondary' : 'primary'}
-          onClick={() => {
-            if (token && !expired) setOpen(true);
-            else void start();
-          }}
-          disabled={busy}
-        >
-          {busy ? 'Generando enlace…' : label}
-        </Button>
-      </div>
-
-      <Modal
-        open={open}
-        onClose={() => setOpen(false)}
-        title="Tomar fotos desde el celular"
-        description="Abre el enlace en el teléfono y toma la foto del cliente, el frente y el reverso del documento."
-        dismissOnBackdrop={false}
-        footer={<Button onClick={() => setOpen(false)}>Cerrar</Button>}
-      >
-        <div className="x-tienda-phonelink__dialog">
-          {expired ? (
-            <Callout tone="alert" role="alert">
-              El enlace expiró. Genera uno nuevo para seguir tomando fotos desde el celular.
-            </Callout>
-          ) : (
-            <>
-              <p className="x-tienda-phonelink__text">
-                Abre este enlace en el celular. La computadora esperará las fotos y las colocará en el formulario.
-              </p>
-              <Field
-                label="Dirección para el celular"
-                help="Usa la IP de esta PC en tu red Wi-Fi, por ejemplo http://192.168.1.50:5173. El celular debe estar en la misma red."
-              >
-                <Input
-                  value={baseInput}
-                  onChange={(e) => setBaseInput(e.target.value)}
-                  onBlur={commitBase}
-                  onKeyDown={(e) => {
-                    if (e.key === 'Enter') {
-                      e.preventDefault();
-                      commitBase();
-                    }
-                  }}
-                  inputMode="url"
-                  autoComplete="off"
-                  spellCheck={false}
-                  mono
-                />
-              </Field>
-              {internalPhoneBase(base) ? (
-                <Callout tone="warn" role="alert">
-                  Esta dirección parece interna de Docker/WSL. El celular normalmente no puede abrirla. Cambia la
-                  dirección por la IP LAN de la PC, por ejemplo http://192.168.68.100:5173.
-                </Callout>
-              ) : null}
-              <CopyField value={url} aria-label="Enlace para tomar fotos en el celular" copyLabel="Copiar enlace" />
-              <div className="x-tienda-phonelink__qr" aria-label="Código QR del enlace para el celular">
-                <QrCode text={url} />
-              </div>
-              <p className="x-tienda-phonelink__text">
-                También puedes escanear este código QR con la cámara del celular.
-              </p>
-              <div className="x-tienda-phonelink__buttons">
-                <ButtonAnchor href={url} target="_blank" rel="noopener noreferrer" variant="primary">
-                  Abrir enlace
-                </ButtonAnchor>
-                <Button onClick={() => void start()} disabled={busy}>
-                  Generar otro enlace
-                </Button>
-              </div>
-
-              <ul className="x-tienda-phonelink__status" aria-label="Estado de las fotos del celular">
-                <PhoneStatus done={received.client} label="Foto del cliente" />
-                <PhoneStatus done={received.document} label="Documento - frente" />
-                <PhoneStatus done={received.documentBack} label="Documento - reverso" />
-              </ul>
-
-              {complete ? (
-                <Callout tone="ok">
-                  Las tres fotos ya llegaron. Revisa las vistas previas en el formulario y guarda el cliente.
-                </Callout>
-              ) : (
-                <p className="x-tienda-phonelink__waiting" role="status">
-                  Esperando fotos… Deja esta ventana abierta mientras las tomas en el celular.
-                </p>
-              )}
-              {pollError ? (
-                <Callout tone="alert" role="alert">
-                  {pollError}
-                </Callout>
-              ) : null}
-            </>
-          )}
-        </div>
-      </Modal>
-    </>
-  );
-}
-
-function PhoneStatus({ done, label }: { done: boolean; label: string }) {
-  return (
-    <li className={done ? 'is-done' : undefined}>
-      <span aria-hidden="true">{done ? '✓' : '○'}</span>
-      {label}
-    </li>
-  );
-}
-
 interface ClientFieldsProps {
   value: ClientDraft;
   onChange: (next: ClientDraft) => void;
@@ -645,6 +357,9 @@ interface ClientFieldsProps {
   existingPhotoUrl?: string;
   existingDocumentPhotoUrl?: string;
   existingDocumentBackPhotoUrl?: string;
+  existingRifPhotoUrl?: string;
+  /** The sale dialog shows one combined phone link for the client, RIF and references instead. */
+  showPhoneLink?: boolean;
   onError?: (message: string) => void;
 }
 
@@ -655,6 +370,8 @@ export function ClientFields({
   existingPhotoUrl,
   existingDocumentPhotoUrl,
   existingDocumentBackPhotoUrl,
+  existingRifPhotoUrl,
+  showPhoneLink = true,
   onError,
 }: ClientFieldsProps) {
   const update = (key: keyof ClientDraft, next: string | null) => onChange({ ...value, [key]: next });
@@ -673,6 +390,15 @@ export function ClientFields({
           mono
         />
       </Field>
+      <Field label="Correo electrónico" className="x-tienda-clientform__wide">
+        <Input
+          type="email"
+          value={value.email}
+          onChange={(e) => update('email', e.target.value)}
+          placeholder="cliente@correo.com"
+          autoComplete="off"
+        />
+      </Field>
       <Field label="Dirección de vivienda" className="x-tienda-clientform__wide">
         <Textarea
           value={value.address}
@@ -682,7 +408,48 @@ export function ClientFields({
         />
       </Field>
 
-      <PhoneCaptureLink onPhotos={(photos) => onChange({ ...value, ...photos })} onError={fail} />
+      {showPhoneLink ? (
+        <PhoneSlotsLink
+          title="Fotos desde el celular"
+          description="Genera un enlace para abrirlo en el celular y tomar ahí la foto del cliente, la cédula por ambos lados y la copia del RIF. Aparecerán en este formulario automáticamente."
+          slots={[
+            {
+              key: 'client',
+              title: 'Foto del cliente',
+              hint: 'Ubica el rostro del cliente dentro del recuadro, con buena luz y sin gorra.',
+              facing: 'user',
+            },
+            {
+              key: 'document',
+              title: 'Cédula · frente',
+              hint: 'Ubica la parte frontal de la cédula (foto y número) dentro del recuadro.',
+              facing: 'environment',
+            },
+            {
+              key: 'document_back',
+              title: 'Cédula · reverso',
+              hint: 'Gira la cédula y ubica la parte trasera dentro del recuadro.',
+              facing: 'environment',
+            },
+            {
+              key: 'rif',
+              title: 'Copia de RIF',
+              hint: 'Ubica el RIF del cliente dentro del recuadro.',
+              facing: 'environment',
+            },
+          ]}
+          onPhotos={(photos) =>
+            onChange({
+              ...value,
+              photo: photos.client ?? value.photo,
+              documentPhoto: photos.document ?? value.documentPhoto,
+              documentBackPhoto: photos['document_back'] ?? value.documentBackPhoto,
+              rifPhoto: photos.rif ?? value.rifPhoto,
+            })
+          }
+          onError={fail}
+        />
+      ) : null}
 
       <PhotoInput
         label="Foto del cliente"
@@ -697,33 +464,45 @@ export function ClientFields({
       />
 
       <PhotoInput
-        label="Documento - frente"
-        help="Obligatoria al registrar un cliente nuevo."
-        alt="Frente del documento de identidad"
+        label="Cédula - frente"
+        help="Copia de la cédula, lado frontal. Obligatoria al registrar un cliente nuevo."
+        alt="Frente de la cédula"
         value={value.documentPhoto}
         existingUrl={existingDocumentPhotoUrl}
         facing="environment"
-        hint="Ubica la parte frontal del documento (foto y número) dentro del recuadro."
+        hint="Ubica la parte frontal de la cédula (foto y número) dentro del recuadro."
         onChange={(next) => update('documentPhoto', next)}
         onError={fail}
       />
 
       <PhotoInput
-        label="Documento - reverso"
-        help="Obligatoria al registrar un cliente nuevo."
-        alt="Reverso del documento de identidad"
+        label="Cédula - reverso"
+        help="Copia de la cédula, lado trasero. Obligatoria al registrar un cliente nuevo."
+        alt="Reverso de la cédula"
         value={value.documentBackPhoto}
         existingUrl={existingDocumentBackPhotoUrl}
         facing="environment"
-        hint="Gira el documento y ubica la parte trasera dentro del recuadro."
+        hint="Gira la cédula y ubica la parte trasera dentro del recuadro."
         onChange={(next) => update('documentBackPhoto', next)}
+        onError={fail}
+      />
+
+      <PhotoInput
+        label="Copia de RIF"
+        help="Obligatoria al registrar un cliente nuevo."
+        alt="Copia del RIF"
+        value={value.rifPhoto}
+        existingUrl={existingRifPhotoUrl}
+        facing="environment"
+        hint="Ubica el RIF del cliente dentro del recuadro."
+        onChange={(next) => update('rifPhoto', next)}
         onError={fail}
       />
     </div>
   );
 }
 
-function PhotoPreview({ src, alt }: { src?: string | null; alt: string }) {
+export function PhotoPreview({ src, alt }: { src?: string | null; alt: string }) {
   if (!src) {
     return <span className="x-tienda-photo__empty">Sin foto</span>;
   }

@@ -2,13 +2,16 @@ package com.mdmesh.tienda;
 
 import com.google.inject.Module;
 import com.hmdm.plugin.PluginConfiguration;
+import com.hmdm.plugin.PluginTaskModule;
 import com.mdmesh.tienda.guice.TiendaLiquibaseModule;
+import com.mdmesh.tienda.guice.TiendaPaymentTaskModule;
 import com.mdmesh.tienda.guice.TiendaPersistenceModule;
 import com.mdmesh.tienda.guice.TiendaRestModule;
 
 import javax.servlet.ServletContext;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Optional;
 
 /**
  * Plugin configuration for the Tienda (phone store) plugin: stock, prices, sales and statistics.
@@ -39,5 +42,12 @@ public class TiendaPluginConfigurationImpl implements PluginConfiguration {
         modules.add(new TiendaRestModule());
 
         return modules;
+    }
+
+    @Override
+    public Optional<List<Class<? extends PluginTaskModule>>> getTaskModules(ServletContext context) {
+        List<Class<? extends PluginTaskModule>> modules = new ArrayList<>();
+        modules.add(TiendaPaymentTaskModule.class);
+        return Optional.of(modules);
     }
 }

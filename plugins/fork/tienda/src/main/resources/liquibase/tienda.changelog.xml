@@ -338,4 +338,184 @@
         </rollback>
     </changeSet>
 
+    <changeSet id="plugin-tienda-2026-12-22-01" author="mdmesh" context="common">
+        <comment>Stores, products, clients and sales: payment info, storage, initial payment, for-sale flag, email, cash sale</comment>
+        <sql>
+            ALTER TABLE plugin_tienda_stores ADD COLUMN paymentBank TEXT;
+            ALTER TABLE plugin_tienda_stores ADD COLUMN paymentPhone TEXT;
+            ALTER TABLE plugin_tienda_stores ADD COLUMN paymentId TEXT;
+            ALTER TABLE plugin_tienda_stores ADD COLUMN paymentHolder TEXT;
+            ALTER TABLE plugin_tienda_stores ADD COLUMN kioskName TEXT;
+
+            ALTER TABLE plugin_tienda_products ADD COLUMN storage TEXT;
+            ALTER TABLE plugin_tienda_products ADD COLUMN initialPayment NUMERIC(14, 2) NOT NULL DEFAULT 0;
+            ALTER TABLE plugin_tienda_products ADD COLUMN forSale BOOLEAN NOT NULL DEFAULT TRUE;
+
+            ALTER TABLE plugin_tienda_clients ADD COLUMN email TEXT;
+
+            ALTER TABLE plugin_tienda_sales ADD COLUMN cash BOOLEAN NOT NULL DEFAULT FALSE;
+            ALTER TABLE plugin_tienda_sales ADD COLUMN unitId INT;
+            ALTER TABLE plugin_tienda_sales ADD COLUMN unitImei TEXT;
+        </sql>
+        <rollback>
+            ALTER TABLE plugin_tienda_sales DROP COLUMN unitImei;
+            ALTER TABLE plugin_tienda_sales DROP COLUMN unitId;
+            ALTER TABLE plugin_tienda_sales DROP COLUMN cash;
+            ALTER TABLE plugin_tienda_clients DROP COLUMN email;
+            ALTER TABLE plugin_tienda_products DROP COLUMN forSale;
+            ALTER TABLE plugin_tienda_products DROP COLUMN initialPayment;
+            ALTER TABLE plugin_tienda_products DROP COLUMN storage;
+            ALTER TABLE plugin_tienda_stores DROP COLUMN kioskName;
+            ALTER TABLE plugin_tienda_stores DROP COLUMN paymentHolder;
+            ALTER TABLE plugin_tienda_stores DROP COLUMN paymentId;
+            ALTER TABLE plugin_tienda_stores DROP COLUMN paymentPhone;
+            ALTER TABLE plugin_tienda_stores DROP COLUMN paymentBank;
+        </rollback>
+    </changeSet>
+
+    <changeSet id="plugin-tienda-2026-12-22-02" author="mdmesh" context="common">
+        <comment>Individual phone units: one row per IMEI with its IMEI photo and available/sold state</comment>
+        <sql>
+            CREATE TABLE plugin_tienda_units (
+                id serial NOT NULL CONSTRAINT plugin_tienda_units_pr_key PRIMARY KEY,
+                customerId INT NOT NULL REFERENCES customers (id) ON DELETE CASCADE,
+                storeId INT NOT NULL REFERENCES plugin_tienda_stores (id) ON DELETE CASCADE,
+                productId INT NOT NULL REFERENCES plugin_tienda_products (id) ON DELETE CASCADE,
+                imei TEXT NOT NULL DEFAULT '',
+                imeiPhotoContentType TEXT,
+                imeiPhotoData TEXT,
+                status TEXT NOT NULL DEFAULT 'available',
+                saleId INT,
+                createdAt BIGINT NOT NULL DEFAULT 0,
+                soldAt BIGINT
+            );
+
+            CREATE INDEX plugin_tienda_units_store_idx ON plugin_tienda_units (storeId);
+            CREATE INDEX plugin_tienda_units_product_idx ON plugin_tienda_units (productId);
+            CREATE INDEX plugin_tienda_units_sale_idx ON plugin_tienda_units (saleId);
+            CREATE UNIQUE INDEX plugin_tienda_units_imei_idx
+                ON plugin_tienda_units (storeId, lower(imei)) WHERE imei != '';
+
+            -- Existing stock becomes individual units. A product's old imei goes to its first unit.
+            INSERT INTO plugin_tienda_units (customerId, storeId, productId, imei, status, createdAt)
+            SELECT p.customerId, p.storeId, p.id,
+                   CASE WHEN g.n = 1 THEN COALESCE(p.imei, '') ELSE '' END,
+                   'available', p.createdAt
+            FROM plugin_tienda_products p
+            CROSS JOIN LATERAL (SELECT generate_series(1, GREATEST(p.quantity, 0)) AS n) g;
+
+            ALTER TABLE plugin_tienda_sales
+                ADD CONSTRAINT plugin_tienda_sales_unit_fk
+                FOREIGN KEY (unitId) REFERENCES plugin_tienda_units (id) ON DELETE SET NULL;
+        </sql>
+        <rollback>
+            ALTER TABLE plugin_tienda_sales DROP CONSTRAINT plugin_tienda_sales_unit_fk;
+            DROP TABLE plugin_tienda_units;
+        </rollback>
+    </changeSet>
+
+    <changeSet id="plugin-tienda-2026-12-22-03" author="mdmesh" context="common">
+        <comment>Three personal references per sale, each with their identity document photo</comment>
+        <sql>
+            CREATE TABLE plugin_tienda_sale_references (
+                id serial NOT NULL CONSTRAINT plugin_tienda_sale_references_pr_key PRIMARY KEY,
+                customerId INT NOT NULL REFERENCES customers (id) ON DELETE CASCADE,
+                storeId INT NOT NULL REFERENCES plugin_tienda_stores (id) ON DELETE CASCADE,
+                saleId INT NOT NULL REFERENCES plugin_tienda_sales (id) ON DELETE CASCADE,
+                position INT NOT NULL,
+                fullName TEXT NOT NULL,
+                phone TEXT NOT NULL,
+                documentNumber TEXT NOT NULL,
+                relationship TEXT NOT NULL,
+                photoContentType TEXT,
+                photoData TEXT,
+                createdAt BIGINT NOT NULL DEFAULT 0,
+                CONSTRAINT plugin_tienda_sale_references_unique UNIQUE (saleId, position)
+            );
+
+            CREATE INDEX plugin_tienda_sale_references_sale_idx ON plugin_tienda_sale_references (saleId);
+        </sql>
+        <rollback>
+            DROP TABLE plugin_tienda_sale_references;
+        </rollback>
+    </changeSet>
+
+    <changeSet id="plugin-tienda-2026-12-22-04" author="mdmesh" context="common">
+        <comment>Signed sale document (scanned PDF) stored with the sale and client</comment>
+        <sql>
+            CREATE TABLE plugin_tienda_sale_documents (
+                saleId INT NOT NULL CONSTRAINT plugin_tienda_sale_documents_pr_key PRIMARY KEY
+                    REFERENCES plugin_tienda_sales (id) ON DELETE CASCADE,
+                customerId INT NOT NULL REFERENCES customers (id) ON DELETE CASCADE,
+                storeId INT NOT NULL REFERENCES plugin_tienda_stores (id) ON DELETE CASCADE,
+                clientId INT REFERENCES plugin_tienda_clients (id) ON DELETE SET NULL,
+                contentType TEXT NOT NULL,
+                data TEXT NOT NULL,
+                fileName TEXT,
+                createdAt BIGINT NOT NULL DEFAULT 0
+            );
+
+            CREATE INDEX plugin_tienda_sale_documents_client_idx ON plugin_tienda_sale_documents (clientId);
+            CREATE INDEX plugin_tienda_sale_documents_store_idx ON plugin_tienda_sale_documents (storeId);
+        </sql>
+        <rollback>
+            DROP TABLE plugin_tienda_sale_documents;
+        </rollback>
+    </changeSet>
+
+    <changeSet id="plugin-tienda-2026-12-23-01" author="mdmesh" context="common">
+        <comment>Kiosk contact phone and flexible phone photo sessions (IMEI and reference cédula photos)</comment>
+        <sql>
+            ALTER TABLE plugin_tienda_stores ADD COLUMN kioskPhone TEXT;
+            ALTER TABLE plugin_tienda_photo_sessions ADD COLUMN slots TEXT;
+            ALTER TABLE plugin_tienda_photo_sessions ADD COLUMN photos TEXT;
+        </sql>
+        <rollback>
+            ALTER TABLE plugin_tienda_photo_sessions DROP COLUMN photos;
+            ALTER TABLE plugin_tienda_photo_sessions DROP COLUMN slots;
+            ALTER TABLE plugin_tienda_stores DROP COLUMN kioskPhone;
+        </rollback>
+    </changeSet>
+
+    <changeSet id="plugin-tienda-2026-12-23-02" author="mdmesh" context="common">
+        <comment>Permission,new: plugin_tienda_initial (only admins and super-admins change the initial payment)</comment>
+        <sql>
+            INSERT INTO permissions (name, description)
+                VALUES ('plugin_tienda_initial', 'Puede cambiar el pago inicial de los celulares y de las ventas');
+            INSERT INTO userRolePermissions (roleId, permissionId)
+                SELECT r.id, p.id
+                FROM userroles r, permissions p
+                WHERE p.name = 'plugin_tienda_initial' AND r.id IN (1, 2);
+        </sql>
+        <rollback>
+            DELETE FROM userRolePermissions
+                WHERE permissionId IN (SELECT id FROM permissions WHERE name = 'plugin_tienda_initial');
+            DELETE FROM permissions WHERE name = 'plugin_tienda_initial';
+        </rollback>
+    </changeSet>
+
+    <changeSet id="plugin-tienda-2026-12-24-01" author="mdmesh" context="common">
+        <comment>Payment automation: reminders sent and devices blocked once per sale installment</comment>
+        <sql>
+            CREATE TABLE plugin_tienda_payment_actions (
+                id serial NOT NULL CONSTRAINT plugin_tienda_payment_actions_pr_key PRIMARY KEY,
+                customerId INT NOT NULL REFERENCES customers (id) ON DELETE CASCADE,
+                storeId INT NOT NULL REFERENCES plugin_tienda_stores (id) ON DELETE CASCADE,
+                saleId INT NOT NULL REFERENCES plugin_tienda_sales (id) ON DELETE CASCADE,
+                installmentNumber INT NOT NULL,
+                action TEXT NOT NULL,
+                deviceNumber TEXT,
+                commandId INT,
+                sentAt BIGINT NOT NULL DEFAULT 0,
+                CONSTRAINT plugin_tienda_payment_actions_unique UNIQUE (saleId, installmentNumber, action)
+            );
+
+            CREATE INDEX plugin_tienda_payment_actions_sale_idx ON plugin_tienda_payment_actions (saleId);
+            CREATE INDEX plugin_tienda_payment_actions_customer_idx ON plugin_tienda_payment_actions (customerId);
+        </sql>
+        <rollback>
+            DROP TABLE plugin_tienda_payment_actions;
+        </rollback>
+    </changeSet>
+
 </databaseChangeLog>

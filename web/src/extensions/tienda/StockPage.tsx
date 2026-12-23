@@ -2,10 +2,12 @@ import { useCallback, useEffect, useState } from 'react';
 import {
   Badge,
   Button,
+  ButtonAnchor,
   ButtonLink,
   Callout,
   Card,
   CardHeader,
+  Checkbox,
   EmptyState,
   Field,
   IconAlert,
@@ -18,7 +20,6 @@ import {
   Modal,
   PageHeader,
   SearchInput,
-  Checkbox,
   Segmented,
   Select,
   SkeletonRows,
@@ -36,38 +37,71 @@ import {
   listClients,
   listProducts,
   messageOf,
+  PLAN_DESCRIPTION,
+  PLAN_INSTALLMENTS,
   registerSale,
+  unitPhotoUrl,
   updateProduct,
   type Client,
   type Frequency,
   type Product,
+  type ProductUnit,
+  type Sale,
   type SaleInput,
+  type SaleReferenceInput,
 } from './api';
-import { ClientFields, EMPTY_CLIENT, draftToInput, type ClientDraft } from './clientForm';
+import {
+  ClientFields,
+  EMPTY_CLIENT,
+  draftToInput,
+  PhotoInput,
+  type ClientDraft,
+} from './clientForm';
 import { formatMoney, formatNumber } from './money';
+import { PhoneSlotsLink } from './phoneCapture';
+import { SaleDocumentModal } from './SaleDocumentModal';
 import { StorePicker } from './StorePicker';
 import { useStores } from './useStores';
 import './tienda.css';
+
+interface UnitDraft {
+  key: string;
+  imei: string;
+  imeiPhoto: string | null;
+}
 
 interface FormState {
   id: number | null;
   name: string;
   brand: string;
+  storage: string;
   imei: string;
   quantity: string;
   purchasePrice: string;
   salePrice: string;
-  installments: string;
+  initialPayment: string;
+  forSale: boolean;
   frequency: Frequency;
+  units: UnitDraft[];
+  existingUnits: ProductUnit[];
+}
+
+interface ReferenceDraft {
+  fullName: string;
+  phone: string;
+  documentNumber: string;
+  relationship: string;
+  photo: string | null;
 }
 
 interface SellState {
   product: Product;
+  unitId: string;
   quantity: string;
   unitSalePrice: string;
-  installments: string;
   frequency: Frequency;
   soldAt: string;
+  saleMode: 'installments' | 'cash';
   initialPayment: string;
   initialPaid: boolean;
   initialReference: string;
@@ -75,23 +109,44 @@ interface SellState {
   clientMode: 'existing' | 'new';
   clientId: string;
   draft: ClientDraft;
+  references: ReferenceDraft[];
 }
+
+let unitSeq = 0;
+const newUnitDraft = (): UnitDraft => ({ key: `unit-${++unitSeq}`, imei: '', imeiPhoto: null });
+const emptyReference = (): ReferenceDraft => ({
+  fullName: '',
+  phone: '',
+  documentNumber: '',
+  relationship: '',
+  photo: null,
+});
+const emptyReferences = (): ReferenceDraft[] => [emptyReference(), emptyReference(), emptyReference()];
 
 const EMPTY_FORM: FormState = {
   id: null,
   name: '',
   brand: '',
+  storage: '',
   imei: '',
-  quantity: '1',
+  quantity: '0',
   purchasePrice: '',
   salePrice: '',
-  installments: '1',
+  initialPayment: '0',
+  forSale: true,
   frequency: 'monthly',
+  units: [],
+  existingUnits: [],
 };
 
 const CLIENT_MODES = [
   { value: 'existing' as const, label: 'Cliente existente' },
   { value: 'new' as const, label: 'Cliente nuevo' },
+];
+
+const SALE_MODES = [
+  { value: 'installments' as const, label: 'En cuotas' },
+  { value: 'cash' as const, label: 'Al contado' },
 ];
 
 function toNumber(value: string, fallback = 0): number {
@@ -116,6 +171,7 @@ export function StockPage() {
   const selection = useStores();
   const storeId = selection.storeId;
   const canEdit = usePermission({ permission: 'plugin_tienda_edit' });
+  const canChangeInitial = usePermission({ permission: 'plugin_tienda_initial' });
   const canManage = usePermission({
     permission: 'plugin_tienda_manage',
     when: ({ user }) => user.superAdmin,
@@ -128,6 +184,7 @@ export function StockPage() {
   const [form, setForm] = useState<FormState | null>(null);
   const [sell, setSell] = useState<SellState | null>(null);
   const [confirmDelete, setConfirmDelete] = useState<Product | null>(null);
+  const [documentSale, setDocumentSale] = useState<Sale | null>(null);
   const [saving, setSaving] = useState(false);
   const [query, setQuery] = useState('');
 
@@ -164,9 +221,12 @@ export function StockPage() {
   const buyers = clients ?? [];
   const needle = query.trim().toLowerCase();
   const visible = needle
-    ? list.filter((product) =>
-        `${product.name} ${product.brand ?? ''} ${product.imei ?? ''}`.toLowerCase().includes(needle),
-      )
+    ? list.filter((product) => {
+        const unitsText = (product.units ?? []).map((unit) => unit.imei).join(' ');
+        return `${product.name} ${product.brand ?? ''} ${product.storage ?? ''} ${product.imei ?? ''} ${unitsText}`
+          .toLowerCase()
+          .includes(needle);
+      })
     : list;
   const summary = list.reduce(
     (acc, product) => {
@@ -181,37 +241,68 @@ export function StockPage() {
   const update = <K extends keyof FormState>(key: K, value: FormState[K]) =>
     setForm((current) => (current ? { ...current, [key]: value } : current));
 
-  const openCreate = () => setForm({ ...EMPTY_FORM });
+  const updateUnit = (key: string, patch: Partial<UnitDraft>) =>
+    setForm((current) =>
+      current
+        ? {
+            ...current,
+            units: current.units.map((unit) => (unit.key === key ? { ...unit, ...patch } : unit)),
+          }
+        : current,
+    );
+
+  const addUnit = () =>
+    setForm((current) => (current ? { ...current, units: [...current.units, newUnitDraft()] } : current));
+
+  const removeUnit = (key: string) =>
+    setForm((current) =>
+      current ? { ...current, units: current.units.filter((unit) => unit.key !== key) } : current,
+    );
+
+  const openCreate = () =>
+    setForm({
+      ...EMPTY_FORM,
+      units: [newUnitDraft()],
+      existingUnits: [],
+    });
 
   const openEdit = (product: Product) =>
     setForm({
       id: product.id,
       name: product.name,
       brand: product.brand ?? '',
+      storage: product.storage ?? '',
       imei: product.imei ?? '',
       quantity: String(product.quantity),
       purchasePrice: String(product.purchasePrice),
       salePrice: String(product.salePrice),
-      installments: String(product.installments),
+      initialPayment: String(product.initialPayment ?? 0),
+      forSale: product.forSale !== false,
       frequency: product.frequency,
+      units: [],
+      existingUnits: product.units ?? [],
     });
 
-  const openSell = (product: Product) =>
+  const openSell = (product: Product) => {
+    const availableUnits = (product.units ?? []).filter((unit) => unit.status === 'available');
     setSell({
       product,
+      unitId: availableUnits[0] ? String(availableUnits[0].id) : '',
       quantity: '1',
       unitSalePrice: String(product.salePrice),
-      installments: String(product.installments),
       frequency: product.frequency,
       soldAt: todayInput(),
-      initialPayment: '0',
+      saleMode: 'installments',
+      initialPayment: String(product.initialPayment ?? 0),
       initialPaid: false,
       initialReference: '',
       initialPaidAt: todayInput(),
       clientMode: buyers.length > 0 ? 'existing' : 'new',
       clientId: buyers.length > 0 ? String(buyers[0].id) : '',
       draft: { ...EMPTY_CLIENT },
+      references: emptyReferences(),
     });
+  };
 
   const save = async () => {
     if (!form || storeId == null) return;
@@ -220,21 +311,48 @@ export function StockPage() {
       toast.push('err', 'Falta el modelo', 'Escribe el nombre del celular antes de guardar.');
       return;
     }
+    const draftUnits = form.units.filter((unit) => unit.imei.trim() !== '' || unit.imeiPhoto !== null);
+    if (form.id === null && draftUnits.length === 0) {
+      toast.push('err', 'Falta el IMEI', 'Agrega al menos un celular con su IMEI y la foto del IMEI.');
+      return;
+    }
+    for (const unit of draftUnits) {
+      if (!unit.imei.trim()) {
+        toast.push('err', 'Falta el IMEI', 'Escribe el IMEI de cada celular que estás agregando.');
+        return;
+      }
+      if (!unit.imeiPhoto) {
+        toast.push(
+          'err',
+          'Falta la foto del IMEI',
+          `Toma o sube la foto del IMEI ${unit.imei.trim()} para identificarlo.`,
+        );
+        return;
+      }
+    }
+    const quantity = form.id === null ? draftUnits.length : Math.max(0, Math.trunc(toNumber(form.quantity)));
     const payload = {
       name,
       brand: form.brand.trim(),
-      imei: form.imei.trim(),
-      quantity: Math.max(0, Math.trunc(toNumber(form.quantity))),
+      storage: form.storage.trim(),
+      imei: draftUnits[0]?.imei.trim() || form.imei.trim(),
+      quantity,
       purchasePrice: Math.max(0, toNumber(form.purchasePrice)),
       salePrice: Math.max(0, toNumber(form.salePrice)),
-      installments: Math.max(1, Math.trunc(toNumber(form.installments, 1))),
+      initialPayment: Math.max(0, toNumber(form.initialPayment)),
+      forSale: form.forSale,
+      installments: PLAN_INSTALLMENTS[form.frequency],
       frequency: form.frequency,
+      units: draftUnits.map((unit) => ({
+        imei: unit.imei.trim(),
+        imeiPhoto: unit.imeiPhoto,
+      })),
     };
     setSaving(true);
     try {
       if (form.id === null) {
         await createProduct(payload, storeId);
-        toast.push('ok', 'Celular agregado', name);
+        toast.push('ok', 'Celular agregado', `${name} · ${draftUnits.length} ${draftUnits.length === 1 ? 'unidad' : 'unidades'}`);
       } else {
         await updateProduct({ ...payload, id: form.id }, storeId);
         toast.push('ok', 'Celular actualizado', name);
@@ -248,46 +366,110 @@ export function StockPage() {
     }
   };
 
-  const sellQuantity = sell ? Math.max(1, Math.trunc(toNumber(sell.quantity, 1))) : 1;
+  const sellUnits = sell ? (sell.product.units ?? []).filter((unit) => unit.status === 'available') : [];
+  const sellUnitManaged = sell ? (sell.product.units ?? []).length > 0 : false;
+  const sellCash = sell?.saleMode === 'cash';
+  const sellQuantity = sell
+    ? sellUnitManaged
+      ? 1
+      : Math.max(1, Math.trunc(toNumber(sell.quantity, 1)))
+    : 1;
   const sellTotal = sell ? Math.max(0, toNumber(sell.unitSalePrice)) * sellQuantity : 0;
-  const sellInstallments = sell ? Math.max(1, Math.trunc(toNumber(sell.installments, 1))) : 1;
+  const sellInstallments = sell && !sellCash ? PLAN_INSTALLMENTS[sell.frequency] : 0;
   const sellInitial = sell
-    ? Math.min(sellTotal, Math.max(0, toNumber(sell.initialPayment)))
+    ? sellCash
+      ? sellTotal
+      : Math.min(sellTotal, Math.max(0, toNumber(sell.initialPayment)))
     : 0;
-  const sellFinanced = Math.max(0, sellTotal - sellInitial);
-  const sellInstallmentAmount = sellFinanced / sellInstallments;
+  const sellFinanced = sellCash ? 0 : Math.max(0, sellTotal - sellInitial);
+  const sellInstallmentAmount = sellInstallments > 0 ? sellFinanced / sellInstallments : 0;
   const sellTwentyPercent = sellTotal * 0.2;
+
+  const setReference = (index: number, patch: Partial<ReferenceDraft>) =>
+    setSell((current) =>
+      current
+        ? {
+            ...current,
+            references: current.references.map((reference, i) =>
+              i === index ? { ...reference, ...patch } : reference,
+            ),
+          }
+        : current,
+    );
 
   const confirmSell = async () => {
     if (!sell || storeId == null) return;
-    const quantity = Math.max(1, Math.trunc(toNumber(sell.quantity, 1)));
-    if (quantity > sell.product.quantity) {
+    const quantity = sellQuantity;
+    let unitId: number | null = null;
+    if (sellUnitManaged) {
+      const selected = sellUnits.find((unit) => String(unit.id) === sell.unitId);
+      if (!selected) {
+        toast.push('err', 'Falta el IMEI', 'Selecciona el celular (IMEI) que se está vendiendo.');
+        return;
+      }
+      unitId = selected.id;
+    } else if (quantity > sell.product.quantity) {
       toast.push('err', 'Stock insuficiente', `Solo hay ${sell.product.quantity} de este modelo.`);
       return;
     }
     const unitSalePrice = Math.max(0, toNumber(sell.unitSalePrice));
-    const installments = Math.max(1, Math.trunc(toNumber(sell.installments, sell.product.installments)));
+    const total = unitSalePrice * quantity;
     const soldAt = inputToEpoch(sell.soldAt) ?? Date.now();
-    const initialPayment = Math.min(
-      Math.max(0, toNumber(sell.initialPayment)),
-      Math.max(0, unitSalePrice * quantity),
-    );
-    const initialPaid = initialPayment > 0 && sell.initialPaid;
-    if (initialPaid && !sell.initialReference.trim()) {
+    const references: SaleReferenceInput[] = [];
+    for (let index = 0; index < 3; index++) {
+      const reference = sell.references[index];
+      if (
+        !reference.fullName.trim() ||
+        !reference.phone.trim() ||
+        !reference.documentNumber.trim() ||
+        !reference.relationship.trim()
+      ) {
+        toast.push(
+          'err',
+          `Falta la referencia ${index + 1}`,
+          'Completa nombre, teléfono, cédula y parentesco de las 3 referencias personales.',
+        );
+        return;
+      }
+      if (!reference.photo) {
+        toast.push(
+          'err',
+          'Falta la copia de cédula',
+          `Toma o sube la copia de cédula de la referencia ${index + 1}.`,
+        );
+        return;
+      }
+      references.push({
+        fullName: reference.fullName.trim(),
+        phone: reference.phone.trim(),
+        documentNumber: reference.documentNumber.trim(),
+        relationship: reference.relationship.trim(),
+        photo: reference.photo,
+      });
+    }
+    const initialPayment = sellCash
+      ? total
+      : Math.min(Math.max(0, toNumber(sell.initialPayment)), Math.max(0, total));
+    const initialPaid = sellCash || (initialPayment > 0 && sell.initialPaid);
+    const initialReference = sellCash ? sell.initialReference.trim() || 'Contado' : sell.initialReference.trim();
+    if (!sellCash && initialPaid && !initialReference) {
       toast.push('err', 'Falta la referencia', 'Escribe el número de referencia del pago inicial.');
       return;
     }
     const common = {
       productId: sell.product.id,
+      unitId,
       quantity,
       unitSalePrice,
-      installments,
+      installments: sellCash ? 0 : PLAN_INSTALLMENTS[sell.frequency],
       frequency: sell.frequency,
       soldAt,
+      cash: sellCash,
       initialPayment,
       initialPaid,
-      initialPaymentReference: initialPaid ? sell.initialReference.trim() : undefined,
+      initialPaymentReference: initialPaid ? initialReference : undefined,
       initialPaidAt: initialPaid ? inputToEpoch(sell.initialPaidAt) ?? soldAt : undefined,
+      references,
     };
 
     let input: SaleInput;
@@ -304,11 +486,11 @@ export function StockPage() {
         toast.push('err', 'Faltan datos del cliente', 'Completa el nombre, el documento y la dirección.');
         return;
       }
-      if (!draft.photo || !draft.documentPhoto || !draft.documentBackPhoto) {
+      if (!draft.photo || !draft.documentPhoto || !draft.documentBackPhoto || !draft.rifPhoto) {
         toast.push(
           'err',
           'Faltan las fotos',
-          'Sube la foto del cliente, el frente y el reverso del documento de identidad.',
+          'Sube la foto del cliente, la cédula por ambos lados y la copia del RIF.',
         );
         return;
       }
@@ -324,12 +506,13 @@ export function StockPage() {
       toast.push(
         'ok',
         'Venta registrada',
-        `${quantity} × ${sell.product.name} · ${formatMoney(sale.total)} · ${sale.installments} ${
-          sale.installments === 1 ? 'cuota' : 'cuotas'
-        } ${FREQUENCY_LABEL[sale.frequency].toLowerCase()}`,
+        `${quantity} × ${sell.product.name} · ${formatMoney(sale.total)} · ${
+          sale.cash ? 'contado' : `${sale.installments} cuotas ${FREQUENCY_LABEL[sale.frequency].toLowerCase()}`
+        }`,
       );
       setSell(null);
       reload();
+      setDocumentSale(sale);
     } catch (e) {
       toast.push('err', 'No se pudo registrar la venta', messageOf(e));
     } finally {
@@ -359,11 +542,30 @@ export function StockPage() {
       cell: (product) => (
         <div className="x-tienda-model">
           <span className="x-tienda-model__name">{product.name}</span>
-          {product.brand ? <span className="x-tienda-model__brand">{product.brand}</span> : null}
+          <span className="x-tienda-model__brand">
+            {[product.brand, product.storage].filter(Boolean).join(' · ')}
+          </span>
+          {product.forSale === false ? <Badge tone="warn">No disponible para venta</Badge> : null}
         </div>
       ),
     },
-    { key: 'imei', header: 'IMEI', mono: true, cell: (product) => product.imei || '—' },
+    {
+      key: 'imei',
+      header: 'IMEI',
+      mono: true,
+      cell: (product) => {
+        const units = product.units ?? [];
+        const available = units.filter((unit) => unit.status === 'available');
+        return (
+          <div className="x-tienda-model">
+            <span>{product.imei || available[0]?.imei || '—'}</span>
+            {units.length > 1 ? (
+              <span className="x-tienda-model__brand">{available.length} disponibles · {units.length} en total</span>
+            ) : null}
+          </div>
+        );
+      },
+    },
     {
       key: 'quantity',
       header: 'Stock',
@@ -372,6 +574,13 @@ export function StockPage() {
     },
     { key: 'purchasePrice', header: 'Compra', align: 'right', mono: true, cell: (product) => formatMoney(product.purchasePrice) },
     { key: 'salePrice', header: 'Venta', align: 'right', mono: true, cell: (product) => formatMoney(product.salePrice) },
+    {
+      key: 'initialPayment',
+      header: 'Inicial',
+      align: 'right',
+      mono: true,
+      cell: (product) => formatMoney(product.initialPayment ?? 0),
+    },
     {
       key: 'plan',
       header: 'Plan de cuotas',
@@ -399,7 +608,11 @@ export function StockPage() {
       cell: (product) =>
         canEdit ? (
           <div className="x-tienda-actions">
-            <Button size="sm" onClick={() => openSell(product)} disabled={product.quantity <= 0}>
+            <Button
+              size="sm"
+              onClick={() => openSell(product)}
+              disabled={product.quantity <= 0 || product.forSale === false}
+            >
               Vender
             </Button>
             <IconButton label={`Editar ${product.name}`} size="xs" onClick={() => openEdit(product)}>
@@ -423,8 +636,8 @@ export function StockPage() {
         title="Celulares"
         subtitle={
           selection.selected
-            ? `Inventario de ${selection.selected.name}: precios, cuotas y ganancia.`
-            : 'Inventario, precios de compra y venta, y ganancia por equipo.'
+            ? `Inventario de ${selection.selected.name}: precios, cuotas, IMEI y ganancia.`
+            : 'Inventario, precios de compra y venta, IMEI individuales y ganancia por equipo.'
         }
         actions={
           <div className="x-tienda-pageactions">
@@ -500,7 +713,7 @@ export function StockPage() {
                 <SearchInput
                   value={query}
                   onChange={setQuery}
-                  placeholder="Buscar por modelo, marca o IMEI"
+                  placeholder="Buscar por modelo, marca, almacenamiento o IMEI"
                   aria-label="Buscar celulares"
                 />
               }
@@ -517,7 +730,7 @@ export function StockPage() {
                   title={needle ? 'Sin coincidencias' : 'Sin celulares en stock'}
                 >
                   {needle
-                    ? 'Prueba con otro modelo, marca o IMEI.'
+                    ? 'Prueba con otro modelo, marca, almacenamiento o IMEI.'
                     : 'Agrega tu primer celular para empezar a vender.'}
                 </EmptyState>
               }
@@ -530,7 +743,7 @@ export function StockPage() {
         open={form !== null}
         onClose={() => setForm(null)}
         title={form?.id == null ? 'Agregar celular' : 'Editar celular'}
-        description="Precio de compra, precio de venta, stock y plan de cuotas del equipo."
+        description="Datos del equipo, IMEI individual con su foto, pago inicial y plan de cuotas."
         size="lg"
         dismissOnBackdrop={false}
         footer={
@@ -543,73 +756,194 @@ export function StockPage() {
         }
       >
         {form ? (
-          <div className="x-tienda-form">
-            <Field label="Modelo">
-              <Input
-                value={form.name}
-                onChange={(e) => update('name', e.target.value)}
-                autoFocus
-                placeholder="Samsung Galaxy A15"
-              />
-            </Field>
-            <Field label="Marca">
-              <Input value={form.brand} onChange={(e) => update('brand', e.target.value)} placeholder="Samsung" />
-            </Field>
-            <Field label="IMEI">
-              <Input value={form.imei} onChange={(e) => update('imei', e.target.value)} mono placeholder="Opcional" />
-            </Field>
-            <Field label="Cantidad en stock">
-              <Input
-                type="number"
-                min="0"
-                step="1"
-                inputMode="numeric"
-                value={form.quantity}
-                onChange={(e) => update('quantity', e.target.value)}
-              />
-            </Field>
-            <Field label="Precio de compra">
-              <Input
-                type="number"
-                min="0"
-                step="0.01"
-                inputMode="decimal"
-                value={form.purchasePrice}
-                onChange={(e) => update('purchasePrice', e.target.value)}
-              />
-            </Field>
-            <Field label="Precio de venta">
-              <Input
-                type="number"
-                min="0"
-                step="0.01"
-                inputMode="decimal"
-                value={form.salePrice}
-                onChange={(e) => update('salePrice', e.target.value)}
-              />
-            </Field>
-            <Field label="Número de cuotas" help="Cuotas con las que se ofrece este celular.">
-              <Input
-                type="number"
-                min="1"
-                step="1"
-                inputMode="numeric"
-                value={form.installments}
-                onChange={(e) => update('installments', e.target.value)}
-              />
-            </Field>
-            <Field label="Frecuencia de las cuotas">
-              <Select
-                value={form.frequency}
-                onChange={(e) => update('frequency', e.target.value as Frequency)}
+          <div className="x-tienda-sell">
+            <div className="x-tienda-form">
+              <Field label="Modelo">
+                <Input
+                  value={form.name}
+                  onChange={(e) => update('name', e.target.value)}
+                  autoFocus
+                  placeholder="Samsung Galaxy A15"
+                />
+              </Field>
+              <Field label="Marca">
+                <Input value={form.brand} onChange={(e) => update('brand', e.target.value)} placeholder="Samsung" />
+              </Field>
+              <Field label="Almacenamiento" help="Espacio del celular, por ejemplo 64 GB o 128 GB.">
+                <Input
+                  value={form.storage}
+                  onChange={(e) => update('storage', e.target.value)}
+                  placeholder="128 GB"
+                />
+              </Field>
+              <Field label="Precio de compra">
+                <Input
+                  type="number"
+                  min="0"
+                  step="0.01"
+                  inputMode="decimal"
+                  value={form.purchasePrice}
+                  onChange={(e) => update('purchasePrice', e.target.value)}
+                />
+              </Field>
+              <Field label="Precio de venta">
+                <Input
+                  type="number"
+                  min="0"
+                  step="0.01"
+                  inputMode="decimal"
+                  value={form.salePrice}
+                  onChange={(e) => update('salePrice', e.target.value)}
+                />
+              </Field>
+              <Field
+                label="Pago inicial"
+                help={
+                  canChangeInitial
+                    ? 'Se propone al vender el celular, aparte de las cuotas.'
+                    : 'Solo un administrador o super administrador puede cambiar este valor.'
+                }
               >
-                {FREQUENCY_OPTIONS.map((option) => (
-                  <option key={option.value} value={option.value}>
-                    {option.label}
-                  </option>
-                ))}
-              </Select>
-            </Field>
+                <Input
+                  type="number"
+                  min="0"
+                  step="0.01"
+                  inputMode="decimal"
+                  value={form.initialPayment}
+                  onChange={(e) => update('initialPayment', e.target.value)}
+                  readOnly={!canChangeInitial}
+                />
+              </Field>
+              <Field label="Frecuencia de las cuotas" help={PLAN_DESCRIPTION[form.frequency]}>
+                <Select
+                  value={form.frequency}
+                  onChange={(e) => update('frequency', e.target.value as Frequency)}
+                >
+                  {FREQUENCY_OPTIONS.map((option) => (
+                    <option key={option.value} value={option.value}>
+                      {option.label}
+                    </option>
+                  ))}
+                </Select>
+              </Field>
+              <Field label="Número de cuotas" help="Definido por la frecuencia, aparte de la inicial.">
+                <Input value={String(PLAN_INSTALLMENTS[form.frequency])} readOnly />
+              </Field>
+              <Checkbox
+                className="x-tienda-clientform__wide"
+                checked={form.forSale}
+                onChange={(e) => update('forSale', e.target.checked)}
+                label="Disponible para venta"
+              />
+            </div>
+
+            {form.existingUnits.length > 0 ? (
+              <div className="x-tienda-sell">
+                <p className="x-tienda-sectionlabel">Unidades registradas</p>
+                <ul className="x-tienda-unitlist">
+                  {form.existingUnits.map((unit) => (
+                    <li key={unit.id} className="x-tienda-unitlist__item">
+                      <span className="x-tienda-unitlist__imei">{unit.imei || 'Sin IMEI'}</span>
+                      <Badge tone={unit.status === 'available' ? 'neutral' : 'alert'}>
+                        {unit.status === 'available' ? 'Disponible' : 'Vendido'}
+                      </Badge>
+                      {unit.hasImeiPhoto && storeId != null ? (
+                        <ButtonAnchor
+                          href={unitPhotoUrl(unit.id, storeId)}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          size="sm"
+                        >
+                          Ver foto IMEI
+                        </ButtonAnchor>
+                      ) : null}
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            ) : null}
+
+            <div className="x-tienda-sell">
+              <p className="x-tienda-sectionlabel">
+                {form.id == null ? 'Unidades / IMEI' : 'Agregar unidades'}
+              </p>
+              <p className="x-tienda-phonelink__hint">
+                Cada celular del mismo modelo es una unidad distinta: registra su IMEI y la foto del IMEI. Al vender
+                uno, solo esa unidad pasa a vendida.
+              </p>
+              <PhoneSlotsLink
+                title="Fotos del IMEI desde el celular"
+                description="Genera un enlace para abrirlo en el celular y tomar ahí la foto de cada IMEI. Aparecerán en este formulario automáticamente."
+                idleLabel="Vincular celular"
+                slots={form.units.map((unit, index) => ({
+                  key: unit.key,
+                  title: `Foto del IMEI ${index + 1}${unit.imei.trim() ? ` · ${unit.imei.trim()}` : ''}`,
+                  hint: 'Ubica la etiqueta del IMEI o la pantalla con el número dentro del recuadro.',
+                  facing: 'environment',
+                }))}
+                onPhotos={(photos) =>
+                  setForm((current) =>
+                    current
+                      ? {
+                          ...current,
+                          units: current.units.map((unit) =>
+                            photos[unit.key] ? { ...unit, imeiPhoto: photos[unit.key] } : unit,
+                          ),
+                        }
+                      : current,
+                  )
+                }
+                onError={(message) => toast.push('err', 'Imagen no válida', message)}
+              />
+              {form.units.map((unit, index) => (
+                <div key={unit.key} className="x-tienda-unitrow">
+                  <Field label={`IMEI ${form.id == null ? `del celular ${index + 1}` : `nuevo ${index + 1}`}`}>
+                    <Input
+                      value={unit.imei}
+                      onChange={(e) => updateUnit(unit.key, { imei: e.target.value })}
+                      placeholder="356789012345678"
+                      mono
+                    />
+                  </Field>
+                  <PhotoInput
+                    label={`Foto del IMEI ${index + 1}`}
+                    help="Foto de la etiqueta o pantalla donde se lee el IMEI."
+                    alt={`Foto del IMEI ${index + 1}`}
+                    value={unit.imeiPhoto}
+                    facing="environment"
+                    hint="Ubica la etiqueta del IMEI o la pantalla con el número dentro del recuadro."
+                    onChange={(next) => updateUnit(unit.key, { imeiPhoto: next })}
+                    onError={(message) => toast.push('err', 'Imagen no válida', message)}
+                  />
+                  {form.id == null ? (
+                    form.units.length > 1 ? (
+                      <Button
+                        size="sm"
+                        variant="ghost"
+                        onClick={() => removeUnit(unit.key)}
+                        aria-label={`Quitar IMEI ${index + 1}`}
+                      >
+                        Quitar
+                      </Button>
+                    ) : null
+                  ) : (
+                    <Button
+                      size="sm"
+                      variant="ghost"
+                      onClick={() => removeUnit(unit.key)}
+                      aria-label={`Quitar IMEI nuevo ${index + 1}`}
+                    >
+                      Quitar
+                    </Button>
+                  )}
+                </div>
+              ))}
+              <div>
+                <Button size="sm" icon={<IconPlus />} onClick={addUnit}>
+                  Agregar {form.id == null ? 'otro celular' : 'otra unidad'}
+                </Button>
+              </div>
+            </div>
           </div>
         ) : null}
       </Modal>
@@ -620,7 +954,7 @@ export function StockPage() {
         title="Registrar venta"
         description={
           sell
-            ? `${sell.product.name} · ${sell.product.quantity} en stock · plan ${FREQUENCY_LABEL[sell.product.frequency]}`
+            ? `${sell.product.name}${sell.product.storage ? ` · ${sell.product.storage}` : ''} · ${sell.product.quantity} disponibles`
             : undefined
         }
         size="lg"
@@ -636,19 +970,105 @@ export function StockPage() {
       >
         {sell ? (
           <div className="x-tienda-sell">
+            <PhoneSlotsLink
+              title="Fotos de la venta desde el celular"
+              description={
+                sell.clientMode === 'new'
+                  ? 'Genera un enlace para abrirlo en el celular y tomar ahí la foto del cliente, la cédula por ambos lados, la copia del RIF y las copias de cédula de las 3 referencias personales.'
+                  : 'Genera un enlace para abrirlo en el celular y tomar ahí las copias de cédula de las 3 referencias personales.'
+              }
+              idleLabel="Vincular celular"
+              slots={[
+                ...(sell.clientMode === 'new'
+                  ? [
+                      {
+                        key: 'client',
+                        title: 'Foto del cliente',
+                        hint: 'Ubica el rostro del cliente dentro del recuadro, con buena luz y sin gorra.',
+                        facing: 'user' as const,
+                      },
+                      {
+                        key: 'document',
+                        title: 'Cédula · frente',
+                        hint: 'Ubica la parte frontal de la cédula (foto y número) dentro del recuadro.',
+                        facing: 'environment' as const,
+                      },
+                      {
+                        key: 'document_back',
+                        title: 'Cédula · reverso',
+                        hint: 'Gira la cédula y ubica la parte trasera dentro del recuadro.',
+                        facing: 'environment' as const,
+                      },
+                      {
+                        key: 'rif',
+                        title: 'Copia de RIF',
+                        hint: 'Ubica el RIF del cliente dentro del recuadro.',
+                        facing: 'environment' as const,
+                      },
+                    ]
+                  : []),
+                ...[0, 1, 2].map((index) => ({
+                  key: `ref-${index + 1}`,
+                  title: `Copia de cédula · referencia ${index + 1}`,
+                  hint: 'Ubica la cédula de la referencia dentro del recuadro.',
+                  facing: 'environment' as const,
+                })),
+              ]}
+              onPhotos={(photos) =>
+                setSell((current) => {
+                  if (!current) return current;
+                  const draft: ClientDraft = {
+                    ...current.draft,
+                    photo: photos.client ?? current.draft.photo,
+                    documentPhoto: photos.document ?? current.draft.documentPhoto,
+                    documentBackPhoto: photos.document_back ?? current.draft.documentBackPhoto,
+                    rifPhoto: photos.rif ?? current.draft.rifPhoto,
+                  };
+                  const references = current.references.map((reference, index) => {
+                    const photo = photos[`ref-${index + 1}`];
+                    return photo ? { ...reference, photo } : reference;
+                  });
+                  return { ...current, draft, references };
+                })
+              }
+              onError={(message) => toast.push('err', 'Imagen no válida', message)}
+            />
             <div className="x-tienda-form">
-              <Field label="Cantidad">
-                <Input
-                  type="number"
-                  min="1"
-                  max={sell.product.quantity}
-                  step="1"
-                  inputMode="numeric"
-                  value={sell.quantity}
-                  onChange={(e) => setSell((current) => (current ? { ...current, quantity: e.target.value } : current))}
-                  autoFocus
-                />
-              </Field>
+              {sellUnitManaged ? (
+                <Field
+                  label="Celular / IMEI"
+                  className="x-tienda-clientform__wide"
+                  help="Selecciona la unidad exacta que se vende; las demás quedan disponibles."
+                >
+                  <Select
+                    value={sell.unitId}
+                    onChange={(e) =>
+                      setSell((current) => (current ? { ...current, unitId: e.target.value } : current))
+                    }
+                  >
+                    {sellUnits.length === 0 ? <option value="">Sin unidades disponibles</option> : null}
+                    {sellUnits.map((unit) => (
+                      <option key={unit.id} value={unit.id}>
+                        {unit.imei || `Unidad #${unit.id}`}
+                      </option>
+                    ))}
+                  </Select>
+                </Field>
+              ) : (
+                <Field label="Cantidad">
+                  <Input
+                    type="number"
+                    min="1"
+                    max={sell.product.quantity}
+                    step="1"
+                    inputMode="numeric"
+                    value={sell.quantity}
+                    onChange={(e) =>
+                      setSell((current) => (current ? { ...current, quantity: e.target.value } : current))
+                    }
+                  />
+                </Field>
+              )}
               <Field label="Precio de venta unitario" help={`Sugerido: ${formatMoney(sell.product.salePrice)}`}>
                 <Input
                   type="number"
@@ -670,59 +1090,89 @@ export function StockPage() {
                   }
                 />
               </Field>
-              <Field label="Cuotas" help="Cuántas cuotas pagará el cliente sobre el saldo financiado.">
-                <Input
-                  type="number"
-                  min="1"
-                  step="1"
-                  inputMode="numeric"
-                  value={sell.installments}
-                  onChange={(e) =>
-                    setSell((current) => (current ? { ...current, installments: e.target.value } : current))
+              <Field label="Tipo de venta" className="x-tienda-clientform__wide">
+                <Segmented
+                  aria-label="Tipo de venta"
+                  options={SALE_MODES}
+                  value={sell.saleMode}
+                  onChange={(mode) =>
+                    setSell((current) => (current ? { ...current, saleMode: mode } : current))
                   }
                 />
               </Field>
-              <Field label="Frecuencia de pago">
-                <Select
-                  value={sell.frequency}
-                  onChange={(e) =>
-                    setSell((current) =>
-                      current ? { ...current, frequency: e.target.value as Frequency } : current,
-                    )
-                  }
-                >
-                  {FREQUENCY_OPTIONS.map((option) => (
-                    <option key={option.value} value={option.value}>
-                      {option.label}
-                    </option>
-                  ))}
-                </Select>
-              </Field>
-              <Field label="Pago inicial" help={`20% sugerido: ${formatMoney(sellTwentyPercent)}`}>
-                <Input
-                  type="number"
-                  min="0"
-                  max={sellTotal}
-                  step="0.01"
-                  inputMode="decimal"
-                  value={sell.initialPayment}
-                  onChange={(e) =>
-                    setSell((current) => (current ? { ...current, initialPayment: e.target.value } : current))
-                  }
-                />
-              </Field>
+              {sellCash ? (
+                <Field label="Referencia del pago (opcional)" help="Si queda vacía se registra como Contado.">
+                  <Input
+                    value={sell.initialReference}
+                    onChange={(e) =>
+                      setSell((current) =>
+                        current ? { ...current, initialReference: e.target.value } : current,
+                      )
+                    }
+                    placeholder="Contado"
+                    mono
+                  />
+                </Field>
+              ) : (
+                <>
+                  <Field label="Frecuencia de pago" help={PLAN_DESCRIPTION[sell.frequency]}>
+                    <Select
+                      value={sell.frequency}
+                      onChange={(e) =>
+                        setSell((current) =>
+                          current ? { ...current, frequency: e.target.value as Frequency } : current,
+                        )
+                      }
+                    >
+                      {FREQUENCY_OPTIONS.map((option) => (
+                        <option key={option.value} value={option.value}>
+                          {option.label}
+                        </option>
+                      ))}
+                    </Select>
+                  </Field>
+                  <Field label="Cuotas" help="Siempre aparte del pago inicial.">
+                    <Input value={String(PLAN_INSTALLMENTS[sell.frequency])} readOnly />
+                  </Field>
+                  <Field
+                    label="Pago inicial"
+                    help={
+                      canChangeInitial
+                        ? `20% sugerido: ${formatMoney(sellTwentyPercent)}`
+                        : 'Definido al registrar el celular. Solo un administrador o super administrador puede cambiarlo.'
+                    }
+                  >
+                    <Input
+                      type="number"
+                      min="0"
+                      max={sellTotal}
+                      step="0.01"
+                      inputMode="decimal"
+                      value={sell.initialPayment}
+                      onChange={(e) =>
+                        setSell((current) =>
+                          current ? { ...current, initialPayment: e.target.value } : current,
+                        )
+                      }
+                      readOnly={!canChangeInitial}
+                    />
+                  </Field>
+                </>
+              )}
               <Field label="Total">
                 <Input value={formatMoney(sellTotal)} readOnly />
               </Field>
-              <Field label="Saldo financiado">
-                <Input value={formatMoney(sellFinanced)} readOnly />
+              <Field label={sellCash ? 'Pago recibido' : 'Saldo financiado'}>
+                <Input value={formatMoney(sellCash ? sellTotal : sellFinanced)} readOnly />
               </Field>
-              <Field label="Valor por cuota">
-                <Input value={formatMoney(sellInstallmentAmount)} readOnly />
-              </Field>
+              {!sellCash ? (
+                <Field label="Valor por cuota">
+                  <Input value={formatMoney(sellInstallmentAmount)} readOnly />
+                </Field>
+              ) : null}
             </div>
 
-            {sellInitial > 0 ? (
+            {!sellCash && sellInitial > 0 ? (
               <div className="x-tienda-form">
                 <Checkbox
                   className="x-tienda-clientform__wide"
@@ -761,6 +1211,60 @@ export function StockPage() {
                 ) : null}
               </div>
             ) : null}
+
+            <div className="x-tienda-buyer">
+              <p className="x-tienda-sectionlabel">Referencias personales</p>
+              <p className="x-tienda-phonelink__hint">
+                Se requieren 3 referencias, cada una con su copia de cédula.
+              </p>
+              {sell.references.map((reference, index) => (
+                <div key={index} className="x-tienda-reference">
+                  <p className="x-tienda-sectionlabel">Referencia personal {index + 1}</p>
+                  <div className="x-tienda-form">
+                    <Field label="Nombre completo">
+                      <Input
+                        value={reference.fullName}
+                        onChange={(e) => setReference(index, { fullName: e.target.value })}
+                      />
+                    </Field>
+                    <Field label="Número de teléfono">
+                      <Input
+                        value={reference.phone}
+                        onChange={(e) => setReference(index, { phone: e.target.value })}
+                        inputMode="tel"
+                        mono
+                      />
+                    </Field>
+                    <Field label="Cédula">
+                      <Input
+                        value={reference.documentNumber}
+                        onChange={(e) => setReference(index, { documentNumber: e.target.value })}
+                        mono
+                      />
+                    </Field>
+                    <Field label="Parentesco">
+                      <Input
+                        value={reference.relationship}
+                        onChange={(e) => setReference(index, { relationship: e.target.value })}
+                        placeholder="Familiar, amigo, vecino…"
+                      />
+                    </Field>
+                    <div className="x-tienda-clientform__wide">
+                      <PhotoInput
+                        label={`Copia de cédula - referencia ${index + 1}`}
+                        help="Obligatoria para registrar la venta."
+                        alt={`Copia de cédula de la referencia ${index + 1}`}
+                        value={reference.photo}
+                        facing="environment"
+                        hint="Ubica la cédula de la referencia dentro del recuadro."
+                        onChange={(next) => setReference(index, { photo: next })}
+                        onError={(message) => toast.push('err', 'Imagen no válida', message)}
+                      />
+                    </div>
+                  </div>
+                </div>
+              ))}
+            </div>
 
             <div className="x-tienda-buyer">
               <p className="x-tienda-sectionlabel">Cliente</p>
@@ -805,6 +1309,7 @@ export function StockPage() {
                 <ClientFields
                   value={sell.draft}
                   onChange={(draft) => setSell((current) => (current ? { ...current, draft } : current))}
+                  showPhoneLink={false}
                   onError={(message) => toast.push('err', 'Imagen no válida', message)}
                 />
               )}
@@ -813,6 +1318,19 @@ export function StockPage() {
         ) : null}
       </Modal>
 
+      <SaleDocumentModal
+        open={documentSale !== null}
+        saleId={documentSale?.id ?? null}
+        saleLabel={
+          documentSale
+            ? `${documentSale.productName}${documentSale.unitImei ? ` · ${documentSale.unitImei}` : ''}`
+            : undefined
+        }
+        storeId={storeId}
+        onClose={() => setDocumentSale(null)}
+        onUploaded={reload}
+      />
+
       <Modal
         open={confirmDelete !== null}
         onClose={() => setConfirmDelete(null)}
@@ -820,7 +1338,7 @@ export function StockPage() {
         role="alertdialog"
         description={
           confirmDelete
-            ? `Se eliminará "${confirmDelete.name}" del inventario. Las ventas ya registradas se conservan.`
+            ? `Se eliminará "${confirmDelete.name}" del inventario con sus unidades. Las ventas ya registradas se conservan.`
             : undefined
         }
         footer={
