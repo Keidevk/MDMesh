@@ -2,7 +2,7 @@ import { useEffect, useMemo, useState, type ReactNode } from 'react';
 import { Link } from 'react-router';
 import { forceSync } from '../api/commands';
 import type { ConfigSyncSummary } from '../api/configSync';
-import type { ConfigurationLookup, DeviceView } from '../api/devices';
+import { deviceDisplayId, type ConfigurationLookup, type DeviceView } from '../api/devices';
 import type { ActiveRollout } from '../api/rollout';
 import { isOnline, notConnected } from '../data/presence';
 import { LOAD_DEVICES_FAILED } from '../data/useDevices';
@@ -402,8 +402,8 @@ function NeedsAttention({
     setBusy((b) => ({ ...b, [d.number]: true }));
     try {
       const { connected } = await forceSync(d.number);
-      if (connected === false) toast.push('warn', ...notConnected(d.number, 'sync'));
-      else toast.push('ok', 'Sync requested', `${d.number} checks in now and picks up its configuration.`);
+      if (connected === false) toast.push('warn', ...notConnected(deviceDisplayId(d), 'sync'));
+      else toast.push('ok', 'Sync requested', `${deviceDisplayId(d)} checks in now and picks up its configuration.`);
     } catch (e) {
       toast.push('err', 'Sync failed', e instanceof Error ? e.message : '');
     } finally {
@@ -416,7 +416,7 @@ function NeedsAttention({
     const issue = isOnline(d.lastUpdate, now) ? issues[d.id] : undefined;
     const r = reasonFor(issue);
     const to = paths.device(d.number);
-    const name = d.description || d.number;
+    const name = d.description || deviceDisplayId(d);
     let action: ReactNode;
     if (r.action === 'sync' && canEdit) {
       action = (
@@ -438,7 +438,7 @@ function NeedsAttention({
           variant="attention"
           to={to}
           name={name}
-          number={d.number}
+          number={deviceDisplayId(d)}
           kind={deriveDeviceKind({ kioskMode: d.kioskMode, name: d.description })}
         />
       ),
@@ -679,7 +679,7 @@ function RecentActivity({
               key={a.key}
               icon={v.icon}
               tone={v.tone}
-              who={a.device.number}
+              who={deviceDisplayId(a.device)}
               whoTo={paths.device(a.device.number)}
               what={v.what}
               detail={v.detail}

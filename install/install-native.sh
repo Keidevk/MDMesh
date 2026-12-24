@@ -1038,15 +1038,20 @@ if [ ! -x "$CATALINA/bin/catalina.sh" ]; then
 else
   info "Apache Tomcat already present at $CATALINA"
 fi
-# Point Tomcat's HTTP connector at the chosen port. Idempotent across re-runs: rewrite whatever numeric
-# port currently sits on the HTTP/1.1 connector (leaves the shutdown/AJP ports untouched).
+# Point Tomcat's HTTP connector at the chosen port, and raise its POST-body cap. Idempotent across re-runs: rewrite
+# whatever numeric port sits on the HTTP/1.1 connector (leaves the shutdown/AJP ports untouched). Sales POST several
+# phone photos in one JSON body; Tomcat's 2 MB default maxPostSize answered HTTP 413. maxSwallowSize=-1 drains the
+# rest of a refused/over-limit body instead of dropping the connection.
 # The file is read first, as $SVC_USER (svc_cat: root never opens a file in that account's tree), unless root unpacked
 # this Tomcat just above (then the file is root's own, mode 600, and no $SVC_USER process has run since). tc_write then
 # refuses a link there and replaces the file without following one.
 if [ "$TC_FRESH" = 1 ]; then _server_xml=$(cat -- "$CATALINA/conf/server.xml")
 else _server_xml=$(svc_cat "$CATALINA/conf/server.xml" 2>>"$LOGFILE"); fi \
   || _fail "Could not read $CATALINA/conf/server.xml as $SVC_USER: if it is a symbolic link, remove it; if root owns it (a run that stopped before handing the tree over), run chown -R $SVC_USER:$SVC_USER $CATALINA. Then re-run."
-tc_write conf/server.xml sed -E "s#(<Connector port=\")[0-9]+(\" protocol=\"HTTP/1.1\")#\1${HTTP_PORT}\2#" <<< "$_server_xml"
+tc_write conf/server.xml sed -E \
+  -e 's/ maxPostSize="[^"]*"//g' \
+  -e 's/ maxSwallowSize="[^"]*"//g' \
+  -e "s#(<Connector port=\")[0-9]+(\" protocol=\"HTTP/1\.1\")#\1${HTTP_PORT}\2 maxPostSize=\"67108864\" maxSwallowSize=\"-1\"#" <<< "$_server_xml"
 info "HTTP port set to ${HTTP_PORT}"
 # bin/setenv.sh, as in the Docker image: catalina.sh adds its JVM flags (-XX:-UseBASE64Intrinsics) however Tomcat is
 # started, the unit's CATALINA_OPTS or a catalina.sh run by hand. Written when there is none and rewritten when it is

@@ -27,8 +27,11 @@ describe('arrivalsSince', () => {
     expect(arrivalsSince([dev('a', NOW, NOW)], NOW, NOW + SETTING_UP_MS + 1)[0].state).toBe('silent');
   });
 
-  it('names a device by its description, else its number', () => {
+  it('names a device by its description, else its IMEI, else its number', () => {
     expect(arrivalsSince([dev('n1', NOW, NOW, ' Front desk ')], NOW)[0].name).toBe('Front desk');
+    expect(arrivalsSince([{ ...dev('n1', NOW, NOW, '  '), imei: '356789012345678' }], NOW)[0].name).toBe(
+      '356789012345678',
+    );
     expect(arrivalsSince([dev('n1', NOW, NOW, '  ')], NOW)[0].name).toBe('n1');
   });
 

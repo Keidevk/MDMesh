@@ -1,6 +1,20 @@
 import { describe, expect, it } from 'vitest';
 import { ApiError } from './client';
-import { BULK_DELETE_PARTIAL, bulkDeletePartial, bulkErrorText } from './devices';
+import { BULK_DELETE_PARTIAL, bulkDeletePartial, bulkErrorText, deviceDisplayId } from './devices';
+
+describe('deviceDisplayId', () => {
+  it('shows the IMEI where the assigned device id goes, and falls back to the id without one', () => {
+    expect(deviceDisplayId({ number: 'a948d20d-7230-44e3-b429-1dd1dbfd601f', imei: ' 356789012345678 ' })).toBe(
+      '356789012345678',
+    );
+    expect(deviceDisplayId({ number: 'a948d20d-7230-44e3-b429-1dd1dbfd601f' })).toBe(
+      'a948d20d-7230-44e3-b429-1dd1dbfd601f',
+    );
+    expect(deviceDisplayId({ number: 'a948d20d-7230-44e3-b429-1dd1dbfd601f', imei: '  ' })).toBe(
+      'a948d20d-7230-44e3-b429-1dd1dbfd601f',
+    );
+  });
+});
 
 describe('bulkDeletePartial', () => {
   it('lists what a partial bulk delete deleted and left', () => {

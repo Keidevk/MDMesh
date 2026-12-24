@@ -2,7 +2,7 @@ import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } fro
 import { useNavigate, useSearchParams } from 'react-router';
 import { forceSync } from '../api/commands';
 import { listConfigurations, type ConfigurationSummary } from '../api/configurations';
-import type { DeviceView } from '../api/devices';
+import { deviceDisplayId, type DeviceView } from '../api/devices';
 import { LOAD_DEVICES_FAILED, useDevices } from '../data/useDevices';
 import { CORE_ACTION_ACCESS } from '../ext/core/access';
 import { withCoreDevicesParts } from '../ext/core/lists';
@@ -126,7 +126,7 @@ function writeStorage(key: string, value: string) {
   }
 }
 
-const deviceName = (d: DeviceView) => d.description?.trim() || d.number;
+const deviceName = (d: DeviceView) => d.description?.trim() || deviceDisplayId(d);
 const compareText = (a: string, b: string) => a.localeCompare(b, undefined, { numeric: true, sensitivity: 'base' });
 const errText = (e: unknown) => (e instanceof Error ? e.message : '');
 
@@ -519,8 +519,8 @@ export function DevicesPage() {
     setSyncing((s) => new Set(s).add(d.id));
     try {
       const { connected } = await forceSync(d.number);
-      if (connected === false) toast.push('warn', ...notConnected(d.number, 'sync'));
-      else toast.push('ok', 'Sync requested', d.number);
+      if (connected === false) toast.push('warn', ...notConnected(deviceDisplayId(d), 'sync'));
+      else toast.push('ok', 'Sync requested', deviceDisplayId(d));
       refresh(d);
     } catch (e) {
       toast.push('err', 'Sync failed', errText(e));
@@ -540,13 +540,13 @@ export function DevicesPage() {
       move: (d) => ({
         key: 'move',
         label: 'Change configuration',
-        onSelect: () => setDialog({ kind: 'move', ids: [d.id], label: d.number, fromSelection: false }),
+        onSelect: () => setDialog({ kind: 'move', ids: [d.id], label: deviceDisplayId(d), fromSelection: false }),
       }),
       delete: (d) => ({
         key: 'delete',
         label: 'Delete',
         danger: true,
-        onSelect: () => setDialog({ kind: 'delete', ids: [d.id], label: d.number, fromSelection: false }),
+        onSelect: () => setDialog({ kind: 'delete', ids: [d.id], label: deviceDisplayId(d), fromSelection: false }),
       }),
     },
     bulk: {
@@ -567,7 +567,7 @@ export function DevicesPage() {
         {canEdit ? (
           <Tooltip content="Sync now">
             <IconButton
-              label={`Sync now: ${d.number}`}
+              label={`Sync now: ${deviceDisplayId(d)}`}
               size={size === 'sm' ? 'sm' : 'xs'}
               disabled={syncing.has(d.id) || wiped}
               onClick={() => void syncNow(d)}
@@ -576,7 +576,7 @@ export function DevicesPage() {
             </IconButton>
           </Tooltip>
         ) : null}
-        {items.length ? <Menu label={`More actions for ${d.number}`} iconSize={size === 'sm' ? 'sm' : 'xs'} items={items} /> : null}
+        {items.length ? <Menu label={`More actions for ${deviceDisplayId(d)}`} iconSize={size === 'sm' ? 'sm' : 'xs'} items={items} /> : null}
       </div>
     );
   };
@@ -614,7 +614,7 @@ export function DevicesPage() {
       variant={variant}
       to={paths.device(d.number)}
       name={deviceName(d)}
-      number={d.number}
+      number={deviceDisplayId(d)}
       kind={kind(d)}
       dupCount={dupOf(d)}
     />
@@ -805,7 +805,7 @@ export function DevicesPage() {
             }
             return next;
           }),
-        rowLabel: (d) => `Select ${d.number}`,
+        rowLabel: (d) => `Select ${deviceDisplayId(d)}`,
         allLabel: 'Select all on this page',
       }
     : undefined;
@@ -865,7 +865,7 @@ export function DevicesPage() {
                     {canSelect ? (
                       <Checkbox
                         className="v2-devices-card__check"
-                        aria-label={`Select ${d.number}`}
+                        aria-label={`Select ${deviceDisplayId(d)}`}
                         checked={on}
                         onChange={(e) => pick(d, shiftOf(e.nativeEvent))}
                         onKeyDown={(e) => shiftSpace(e, () => pick(d, true))}

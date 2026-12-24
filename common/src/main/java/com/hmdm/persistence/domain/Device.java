@@ -107,6 +107,9 @@ public class Device implements CustomerData, Serializable {
     private String serial;
     @ApiModelProperty("Stable per-device hardware id (enrollment-specific id / ANDROID_ID)")
     private String hardwareId;
+    /** Opaque agent capability matrix JSON (includes the agent's package name), stored at enrollment. */
+    @ApiModelProperty(hidden = true)
+    private String agentCapabilities;
 
     public Device() {
     }
@@ -117,6 +120,14 @@ public class Device implements CustomerData, Serializable {
 
     public void setHardwareId(String hardwareId) {
         this.hardwareId = hardwareId;
+    }
+
+    public String getAgentCapabilities() {
+        return this.agentCapabilities;
+    }
+
+    public void setAgentCapabilities(String agentCapabilities) {
+        this.agentCapabilities = agentCapabilities;
     }
 
     public Integer getId() {

@@ -6,6 +6,7 @@ import com.mdmesh.core.net.MdmApi
 import com.mdmesh.core.store.DeviceIdentity
 import com.mdmesh.core.store.EnrollTokenProvider
 import com.mdmesh.core.telemetry.EventSink
+import com.mdmesh.core.telemetry.IdentityCollector
 import com.mdmesh.proto.AgentEnrollRequest
 import com.mdmesh.proto.AgentEnrollResponse
 import com.mdmesh.proto.EventType
@@ -202,6 +203,7 @@ class EnrollmentManager @Inject constructor(
             device = matrix.device,
             capabilities = matrix.capabilities,
             hardwareId = runCatching { environment.hardwareIdSource.get() }.getOrNull(),
+            imei = runCatching { environment.imeiProvider() }.getOrNull()?.trim()?.takeIf { it.isNotEmpty() },
             enrollAttempt = attempt,
             resumeOnly = resumeOnly.takeIf { it },
         )
@@ -240,17 +242,28 @@ class EnrollmentEnvironment(
     val serverAddress: ServerAddress,
     val syncStatus: SyncStatus,
     val log: EnrollmentLog,
+    val imeiProvider: () -> String? = { null },
 ) {
     @Inject
-    constructor(hardwareIdSource: HardwareIdSource, serverAddress: ServerAddress, syncStatus: SyncStatus) :
-        this(hardwareIdSource, serverAddress, syncStatus, AndroidEnrollmentLog)
+    constructor(
+        hardwareIdSource: HardwareIdSource,
+        serverAddress: ServerAddress,
+        syncStatus: SyncStatus,
+        identity: IdentityCollector,
+    ) : this(
+        hardwareIdSource,
+        serverAddress,
+        syncStatus,
+        AndroidEnrollmentLog,
+        { identity.collect().imei.firstOrNull() },
+    )
 
     /** Tests: no hardware id; the address, the sync status and the log only when a test needs them. */
     constructor(
         serverAddress: ServerAddress = ServerAddress { "" },
         syncStatus: SyncStatus = SyncStatus(),
         log: EnrollmentLog = EnrollmentLog { _, _ -> },
-    ) : this(HardwareIdSource { null }, serverAddress, syncStatus, log)
+    ) : this(HardwareIdSource { null }, serverAddress, syncStatus, log, { null })
 }
 
 /**

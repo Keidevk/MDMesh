@@ -59,6 +59,9 @@ public class DeviceView {
      */
     private final DeviceInfoView deviceInfo;
 
+    /** Agent package name from the stored capability matrix (com.mdmesh.agent or .debug), when reported. */
+    private final String agentPackage;
+
     /**
      * <p>Constructs new <code>DeviceView</code> instance. This implementation does nothing.</p>
      */
@@ -83,6 +86,21 @@ public class DeviceView {
         } else {
             this.deviceInfo = null;
         }
+
+        String agentPkg = null;
+        String capabilities = device.getAgentCapabilities();
+        if (capabilities != null && !capabilities.trim().isEmpty()) {
+            try {
+                com.fasterxml.jackson.databind.JsonNode pkg = new ObjectMapper().readTree(capabilities)
+                        .path("agent").path("package");
+                if (pkg.isTextual() && !pkg.asText().trim().isEmpty()) {
+                    agentPkg = pkg.asText().trim();
+                }
+            } catch (IOException e) {
+                logger.debug("Failed to parse device capabilities JSON", e);
+            }
+        }
+        this.agentPackage = agentPkg;
     }
 
     @ApiModelProperty("An ID of device")
@@ -199,6 +217,11 @@ public class DeviceView {
     @ApiModelProperty("Stable per-device hardware id; shared values across devices flag duplicate enrollments")
     public String getHardwareId() {
         return device.getHardwareId();
+    }
+
+    @ApiModelProperty("Android agent package reported in the capability matrix (release or debug)")
+    public String getAgentPackage() {
+        return agentPackage;
     }
 
     @ApiModelProperty("An info on device state submitted by device to MDM server")

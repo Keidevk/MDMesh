@@ -48,6 +48,7 @@ import {
 } from '../ui';
 import { capitalise, commandStatus, configNeedsPanel, fmtWhen, isoTime, shortRevision } from './deviceDetailFormat';
 import type { DeviceView } from '../api/devices';
+import { deviceDisplayId } from '../api/devices';
 import { classifyOutcome, outcomeSummary, unsupportedOutcomeReason, type Outcome } from '../data/configOutcomes';
 import { commandDetail, commandName, commandTime } from '../data/deviceActivity';
 import { parseOutcomes } from '../api/configSync';
@@ -634,10 +635,10 @@ export function RemoteActions({
    =============================================================================================================== */
 
 /** "WH-SCAN-07 · Warehouse scanner": which device a dialog acts on. */
-export function DialogTarget({ device }: { device: Pick<DeviceView, 'number' | 'description'> }) {
+export function DialogTarget({ device }: { device: Pick<DeviceView, 'number' | 'description' | 'imei'> }) {
   return (
     <p className="v2-device-target">
-      Device <strong>{device.number}</strong>
+      Device <strong>{deviceDisplayId(device)}</strong>
       {device.description ? ` · ${device.description}` : null}
     </p>
   );

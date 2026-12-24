@@ -59,13 +59,15 @@ public interface AgentDeviceMapper {
      * @return rows updated: 1, or 0 when the device row is gone
      */
     @Update({"UPDATE devices SET agentSecretHash = #{secretHash}, agentCapabilities = #{capabilitiesJson}, " +
-            "hardwareid = COALESCE(#{hardwareId}, hardwareid), lastUpdate = #{ts}, " +
+            "hardwareid = COALESCE(#{hardwareId}, hardwareid), " +
+            "imei = COALESCE(NULLIF(#{imei}, ''), imei), lastUpdate = #{ts}, " +
             "enrollTime = COALESCE(enrollTime, #{ts}), agentEnrollAttemptHash = #{attemptHash} " +
             "WHERE number = #{deviceNumber}"})
     int completeEnrollment(@Param("deviceNumber") String deviceNumber,
                            @Param("secretHash") String secretHash,
                            @Param("capabilitiesJson") String capabilitiesJson,
                            @Param("hardwareId") String hardwareId,
+                           @Param("imei") String imei,
                            @Param("attemptHash") String attemptHash,
                            @Param("ts") long ts);
 
@@ -112,8 +114,8 @@ public interface AgentDeviceMapper {
      * {@code limit} (the Enroll page). Access is filtered here, before the LIMIT, with the console's rule
      * ({@link DeviceMapper#USER_DEVICE_ACCESS}; a super admin sees all). Uses the (customerId, enrollTime) index.
      */
-    @Select({"SELECT devices.id, devices.number, devices.description, devices.customerId, devices.enrollTime, " +
-            "devices.lastUpdate FROM devices INNER JOIN users ON users.id = #{userId} " +
+    @Select({"SELECT devices.id, devices.number, devices.description, devices.imei, devices.customerId, " +
+            "devices.enrollTime, devices.lastUpdate FROM devices INNER JOIN users ON users.id = #{userId} " +
             "WHERE devices.customerId = #{customerId} AND devices.enrollTime >= #{since} " +
             "AND (#{superAdmin} OR " + DeviceMapper.USER_DEVICE_ACCESS + ") " +
             "ORDER BY devices.enrollTime DESC LIMIT #{limit}"})
@@ -154,6 +156,10 @@ public interface AgentDeviceMapper {
     @Update({"UPDATE devices SET hardwareid = #{hardwareId} WHERE number = #{deviceNumber}"})
     void updateHardwareId(@Param("deviceNumber") String deviceNumber,
                           @Param("hardwareId") String hardwareId);
+
+    /** The phone's hardware IMEI, reported by the agent at enrollment and check-in. */
+    @Update({"UPDATE devices SET imei = #{imei} WHERE number = #{deviceNumber}"})
+    void updateImei(@Param("deviceNumber") String deviceNumber, @Param("imei") String imei);
 
     /**
      * Store the Android version into infojson (the device list reads

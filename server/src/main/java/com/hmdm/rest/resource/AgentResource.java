@@ -109,6 +109,7 @@ public class AgentResource {
     private static final Pattern EVENT_TYPE = Pattern.compile("^[A-Za-z0-9._-]{1,64}$");
     /** devices.hardwareid is VARCHAR(128). */
     private static final int MAX_HARDWARE_ID_CHARS = 128;
+    private static final int MAX_IMEI_CHARS = 64;
     /** device_state's androidRelease, agentVersion and powerMode columns. */
     private static final int MAX_ANDROID_RELEASE_CHARS = 32;
     private static final int MAX_AGENT_VERSION_CHARS = 64;
@@ -232,8 +233,9 @@ public class AgentResource {
         try {
             // One transaction (AgentEnrollmentDAO): all of it or nothing, enrolls of this token one after another.
             // The device's secret is the DAO's: returned once, below, and only its hash is stored.
+            String imei = storable("Enroll with token " + token.getId(), "imei", request.getImei(), MAX_IMEI_CHARS);
             outcome = enrollments.enroll(token.getId(), token.getCustomerId(), token.getConfigurationId(),
-                    UUID.randomUUID().toString(), capabilitiesJson(request.getCapabilities()), hardwareId,
+                    UUID.randomUUID().toString(), capabilitiesJson(request.getCapabilities()), hardwareId, imei,
                     request.getEnrollAttempt(), Boolean.TRUE.equals(request.getResumeOnly()));
         } catch (AgentEnrollmentDAO.CreationRefusedException e) {
             // Named error (not a generic internal one) — this exact failure cost a debugging
@@ -480,6 +482,14 @@ public class AgentResource {
             }
             // Append the reported location (dynamic.location) to the device's breadcrumb trail.
             recordLocation(deviceNumber, tel);
+        }
+
+        // Mirror the hardware IMEI reported in telemetry into the device row, so the console shows the IMEI where the
+        // opaque device number would be (and falls back to the number when the device reports none).
+        String reportedImei = firstTelemetryImei(request.getTelemetry());
+        String storedImei = storable("Device " + deviceNumber, "imei", reportedImei, MAX_IMEI_CHARS);
+        if (storedImei != null && !storedImei.equals(device.getImei())) {
+            commandDAO.updateImei(deviceNumber, storedImei);
         }
 
         int eventsAccepted = ingestEvents(device, request.getEvents(),
@@ -848,6 +858,26 @@ public class AgentResource {
         } catch (Exception e) {
             return null;
         }
+    }
+
+    /** The first non-blank IMEI in telemetry.identity.imei, or null. */
+    static String firstTelemetryImei(JsonNode telemetry) {
+        if (telemetry == null) {
+            return null;
+        }
+        JsonNode imeis = telemetry.path("identity").path("imei");
+        if (!imeis.isArray()) {
+            return null;
+        }
+        for (JsonNode item : imeis) {
+            if (item != null && item.isTextual()) {
+                String value = item.asText().trim();
+                if (!value.isEmpty()) {
+                    return value;
+                }
+            }
+        }
+        return null;
     }
 
     /** The capability tree to store, or null when absent or over {@link AgentCapabilityTokens#boundedJson} limits. */

@@ -228,6 +228,14 @@ public class AgentEnrollmentDAO {
     @Transactional
     public Outcome enroll(int tokenId, int customerId, Integer configurationId, String deviceNumber,
                           String capabilitiesJson, String hardwareId, String attempt, boolean resumeOnly) {
+        return enroll(tokenId, customerId, configurationId, deviceNumber, capabilitiesJson, hardwareId, null,
+                attempt, resumeOnly);
+    }
+
+    @Transactional
+    public Outcome enroll(int tokenId, int customerId, Integer configurationId, String deviceNumber,
+                          String capabilitiesJson, String hardwareId, String imei, String attempt,
+                          boolean resumeOnly) {
         long now = System.currentTimeMillis();
         String attemptHash = attemptHash(tokenId, attempt);
         // Before any lock: on first use the key is made on a connection of its own, which must not be awaited while
@@ -271,7 +279,7 @@ public class AgentEnrollmentDAO {
         // Derived from the attempt when there is one, so every answer to this attempt carries the same secret.
         String secret = attemptHash == null ? randomSecret() : deriveSecret(key, deviceNumber, validAttempt(attempt));
         if (deviceMapper.completeEnrollment(deviceNumber, CryptoUtil.getSHA256String(secret), capabilitiesJson,
-                hardwareId, attemptHash, now) != 1) {
+                hardwareId, imei, attemptHash, now) != 1) {
             throw new IllegalStateException("device " + deviceNumber + " not found to complete its enrollment");
         }
         return Outcome.created(device, secret);

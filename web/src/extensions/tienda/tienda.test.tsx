@@ -124,7 +124,7 @@ const history = {
 const storeAdmins = [2];
 const users = [{ id: 2, login: 'admin', name: 'Administrador' }];
 
-function stubServer() {
+function stubServer(agentPackage: string | undefined = 'com.mdmesh.agent.debug') {
   let slotKeys: string[] = [];
   return stubApi((path, init) => {
     if (path.endsWith('/plugin/main/private/available')) return [{ identifier: 'tienda' }];
@@ -179,8 +179,14 @@ function stubServer() {
         schedule: [{ number: 0, dueAt: 1730000000000, amount: 100000, paid: 100000, balance: 0, status: 'paid' }],
       };
     }
+    if (path.includes('/plugins/tienda/private/units/11')) return null;
     if (path.includes('/private/devices/search')) {
-      return { devices: { items: [{ id: 1, number: 'WH-1', imei: '356789012345678' }], totalItemsCount: 1 } };
+      return {
+        devices: {
+          items: [{ id: 1, number: 'WH-1', imei: '356789012345678', agentPackage }],
+          totalItemsCount: 1,
+        },
+      };
     }
     if (path.includes('/private/agent/v1/devices/WH-1/commands')) return { id: 1 };
     if (path.includes('/plugins/tienda/private/stores')) return stores;
@@ -275,8 +281,8 @@ describe('the tienda extension', () => {
     expect(initial.readOnly).toBe(true);
   });
 
-  it('lists the filtered sales page and blocks the sold device with the payment kiosk', async () => {
-    stubServer();
+  it('lists the filtered sales page and blocks the sold device with a Custom Kiosk pinned to the MDMesh agent', async () => {
+    const fetch = stubServer();
     renderConsole({ extensions: [tienda], path: '/tienda/ventas?store=1' });
 
     expect(await screen.findByRole('heading', { name: 'Ventas' })).toBeTruthy();
@@ -284,6 +290,110 @@ describe('the tienda extension', () => {
     expect(screen.getByText('Solo ventas con saldo pendiente')).toBeTruthy();
     fireEvent.click(screen.getByRole('button', { name: 'Bloquear dispositivo' }));
     expect(await screen.findByText('Dispositivo bloqueado')).toBeTruthy();
+
+    const post = fetch.mock.calls.find(([input, init]) => {
+      const path = String(input);
+      return init?.method === 'POST' && path.endsWith('/private/agent/v1/devices/WH-1/commands');
+    });
+    expect(post).toBeTruthy();
+    const body = JSON.parse(String(post?.[1]?.body)) as { type: string; payload: string };
+    expect(body.type).toBe('kiosk.enter');
+    const payload = JSON.parse(body.payload) as {
+      mode: string;
+      pinPackage: string;
+      allowedPackages: string[];
+      exitMode: string;
+      password?: string;
+      paymentCompany?: string;
+    };
+    expect(payload.mode).toBe('single');
+    expect(payload.pinPackage).toBe('com.mdmesh.agent.debug');
+    expect(payload.allowedPackages).toEqual(['com.mdmesh.agent.debug']);
+    expect(payload.exitMode).toBe('remote');
+    expect(payload.paymentCompany).toBeUndefined();
+  });
+
+  it('blocks an installment sale from the client history with the MDMesh Custom Kiosk', async () => {
+    const fetch = stubServer();
+    renderConsole({ extensions: [tienda], path: '/tienda/clientes?store=1' });
+
+    expect(await screen.findByText('Ana Pérez')).toBeTruthy();
+    fireEvent.click(screen.getByRole('button', { name: 'Historial' }));
+    expect(await screen.findByText('Total comprado')).toBeTruthy();
+    fireEvent.click(screen.getByRole('button', { name: 'Bloquear dispositivo' }));
+    expect(await screen.findByText('Dispositivo bloqueado')).toBeTruthy();
+
+    const post = fetch.mock.calls.find(([input, init]) => {
+      const path = String(input);
+      return init?.method === 'POST' && path.endsWith('/private/agent/v1/devices/WH-1/commands');
+    });
+    expect(post).toBeTruthy();
+    const body = JSON.parse(String(post?.[1]?.body)) as { type: string; payload: string };
+    expect(body.type).toBe('kiosk.enter');
+    const payload = JSON.parse(body.payload) as { mode: string; pinPackage: string };
+    expect(payload.mode).toBe('single');
+    expect(payload.pinPackage).toBe('com.mdmesh.agent.debug');
+  });
+
+  it('pins the release MDMesh agent too when the device reports it', async () => {
+    const fetch = stubServer('com.mdmesh.agent');
+    renderConsole({ extensions: [tienda], path: '/tienda/ventas?store=1' });
+
+    expect(await screen.findByText('Ana Pérez')).toBeTruthy();
+    fireEvent.click(screen.getByRole('button', { name: 'Bloquear dispositivo' }));
+    expect(await screen.findByText('Dispositivo bloqueado')).toBeTruthy();
+
+    const post = fetch.mock.calls.find(
+      ([input, init]) =>
+        init?.method === 'POST' && String(input).endsWith('/private/agent/v1/devices/WH-1/commands'),
+    );
+    const payload = JSON.parse(
+      (JSON.parse(String(post?.[1]?.body)) as { payload: string }).payload,
+    ) as { mode: string; pinPackage: string; allowedPackages: string[] };
+    expect(payload.mode).toBe('single');
+    expect(payload.pinPackage).toBe('com.mdmesh.agent');
+    expect(payload.allowedPackages).toEqual(['com.mdmesh.agent']);
+  });
+
+  it('deletes a registered unit from the phone editor for an admin', async () => {
+    const fetch = stubServer();
+    renderConsole({ extensions: [tienda], path: '/tienda/stock?store=1' });
+
+    expect(await screen.findByText('Galaxy A15')).toBeTruthy();
+    fireEvent.click(screen.getByRole('button', { name: 'Editar Galaxy A15' }));
+    expect(await screen.findByText('Unidades registradas')).toBeTruthy();
+    fireEvent.click(screen.getByRole('button', { name: 'Eliminar unidad 356789012345678' }));
+    expect(await screen.findByText('Eliminar unidad')).toBeTruthy();
+    fireEvent.click(screen.getByRole('button', { name: 'Eliminar' }));
+    expect(await screen.findByText('Unidad eliminada')).toBeTruthy();
+
+    expect(
+      fetch.mock.calls.some(
+        ([input, init]) =>
+          init?.method === 'DELETE' && String(input).includes('/plugins/tienda/private/units/11'),
+      ),
+    ).toBe(true);
+  });
+
+  it('hides unit deletion from a seller without the admin permission', async () => {
+    stubServer();
+    renderConsole({
+      extensions: [tienda],
+      path: '/tienda/stock?store=1',
+      user: {
+        id: 98,
+        login: 'seller',
+        userRole: {
+          id: 3,
+          permissions: [{ name: 'plugin_tienda_view' }, { name: 'plugin_tienda_edit' }],
+        },
+      },
+    });
+
+    expect(await screen.findByText('Galaxy A15')).toBeTruthy();
+    fireEvent.click(screen.getByRole('button', { name: 'Editar Galaxy A15' }));
+    expect(await screen.findByText('Unidades registradas')).toBeTruthy();
+    expect(screen.queryByRole('button', { name: 'Eliminar unidad 356789012345678' })).toBeNull();
   });
 
   it('configures the mobile payment details shown on the kiosk', async () => {

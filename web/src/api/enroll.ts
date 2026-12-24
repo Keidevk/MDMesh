@@ -47,6 +47,7 @@ export async function revokeAllEnrollTokens(): Promise<{ revoked?: number }> {
 export interface EnrolledDevice {
   number: string;
   description?: string;
+  imei?: string;
   /** Server time, ms. */
   enrollTime: number;
   /** Server time, ms: equal to enrollTime until the device's first check-in. */

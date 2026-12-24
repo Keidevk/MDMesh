@@ -11,7 +11,7 @@ import java.util.concurrent.TimeUnit;
 
 /**
  * Background task for the shop's payment automation: checks unpaid installments and sends payment reminders one day
- * before they are due and blocks the sold device with the payment kiosk once an installment is overdue.
+ * before they are due and blocks the sold device with the MDMesh-agent Custom Kiosk once an installment is overdue.
  */
 public class TiendaPaymentTaskModule implements PluginTaskModule {
 

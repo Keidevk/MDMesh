@@ -51,6 +51,7 @@ public class TiendaResource {
 
     private static final String PERMISSION_VIEW = "plugin_tienda_view";
     private static final String PERMISSION_EDIT = "plugin_tienda_edit";
+    private static final String PERMISSION_DELETE_UNIT = "plugin_tienda_delete_unit";
 
     private final TiendaDAO dao;
 
@@ -237,6 +238,25 @@ public class TiendaResource {
             return Response.ERROR(e.getMessage());
         } catch (Exception e) {
             logger.error("Error deleting product", e);
+            return Response.INTERNAL_ERROR();
+        }
+    }
+
+    /** Removes one registered phone unit (admin and super-admin only). */
+    @DELETE
+    @Path("/private/units/{unitId}")
+    @Produces(MediaType.APPLICATION_JSON)
+    public Response deleteUnit(@PathParam("unitId") int unitId, @QueryParam("store") Integer storeId) {
+        if (!allowed(PERMISSION_DELETE_UNIT)) {
+            return Response.PERMISSION_DENIED();
+        }
+        try {
+            dao.deleteUnit(unitId, storeId);
+            return Response.OK();
+        } catch (IllegalArgumentException e) {
+            return Response.ERROR(e.getMessage());
+        } catch (Exception e) {
+            logger.error("Error deleting a phone unit", e);
             return Response.INTERNAL_ERROR();
         }
     }

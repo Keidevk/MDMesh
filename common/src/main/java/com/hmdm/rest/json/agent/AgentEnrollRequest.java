@@ -42,6 +42,9 @@ public class AgentEnrollRequest {
     /** Stable, permission-free device identifier (enrollment-specific id / ANDROID_ID). */
     private String hardwareId;
 
+    /** The device's IMEI reported at enrollment (when readable). */
+    private String imei;
+
     /**
      * Optional (agents from 0.5): a random id the agent keeps until its first check-in succeeds, sent again on every
      * retry of the same enrollment. A retry whose response was lost gets the device the first request created.

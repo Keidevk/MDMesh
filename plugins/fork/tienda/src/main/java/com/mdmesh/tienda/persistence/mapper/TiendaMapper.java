@@ -168,12 +168,29 @@ public interface TiendaMapper {
     int markUnitSold(@Param("id") int id, @Param("customerId") int customerId, @Param("storeId") int storeId,
                      @Param("saleId") int saleId, @Param("soldAt") long soldAt);
 
+    @Delete("DELETE FROM plugin_tienda_units " +
+            "WHERE id = #{id} AND customerId = #{customerId} AND storeId = #{storeId}")
+    int deleteUnit(@Param("id") int id, @Param("customerId") int customerId, @Param("storeId") int storeId);
+
+    /** A unit-managed product with no units left: empty stock and no representative IMEI. */
+    @Update("UPDATE plugin_tienda_products SET quantity = 0, imei = NULL " +
+            "WHERE id = #{id} AND customerId = #{customerId} AND storeId = #{storeId}")
+    int clearProductUnits(@Param("id") int id, @Param("customerId") int customerId, @Param("storeId") int storeId);
+
     @Update("UPDATE plugin_tienda_products p SET quantity = (" +
             "SELECT COUNT(*) FROM plugin_tienda_units u WHERE u.productId = p.id AND u.status = 'available') " +
             "WHERE p.id = #{id} AND p.customerId = #{customerId} AND p.storeId = #{storeId} " +
             "AND EXISTS (SELECT 1 FROM plugin_tienda_units u WHERE u.productId = p.id)")
     int syncProductQuantityFromUnits(@Param("id") int id, @Param("customerId") int customerId,
                                      @Param("storeId") int storeId);
+
+    @Update("UPDATE plugin_tienda_products p SET imei = (" +
+            "SELECT u.imei FROM plugin_tienda_units u WHERE u.productId = p.id AND u.customerId = #{customerId} " +
+            "AND u.storeId = #{storeId} AND u.status = 'available' ORDER BY u.id LIMIT 1) " +
+            "WHERE p.id = #{id} AND p.customerId = #{customerId} AND p.storeId = #{storeId} " +
+            "AND EXISTS (SELECT 1 FROM plugin_tienda_units u WHERE u.productId = p.id)")
+    int syncProductImeiFromUnits(@Param("id") int id, @Param("customerId") int customerId,
+                                 @Param("storeId") int storeId);
 
     @Select("SELECT COUNT(*) FROM plugin_tienda_units " +
             "WHERE customerId = #{customerId} AND storeId = #{storeId} AND lower(imei) = lower(#{imei}) " +

@@ -518,4 +518,21 @@
         </rollback>
     </changeSet>
 
+    <changeSet id="plugin-tienda-2026-12-23-03" author="mdmesh" context="common">
+        <comment>Permission,new: plugin_tienda_delete_unit (only admins and super-admins delete registered units)</comment>
+        <sql>
+            INSERT INTO permissions (name, description)
+                VALUES ('plugin_tienda_delete_unit', 'Puede eliminar unidades registradas de los celulares');
+            INSERT INTO userRolePermissions (roleId, permissionId)
+                SELECT r.id, p.id
+                FROM userroles r, permissions p
+                WHERE p.name = 'plugin_tienda_delete_unit' AND r.id IN (1, 2);
+        </sql>
+        <rollback>
+            DELETE FROM userRolePermissions
+                WHERE permissionId IN (SELECT id FROM permissions WHERE name = 'plugin_tienda_delete_unit');
+            DELETE FROM permissions WHERE name = 'plugin_tienda_delete_unit';
+        </rollback>
+    </changeSet>
+
 </databaseChangeLog>

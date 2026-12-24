@@ -26,6 +26,12 @@ COPY --from=build /src/server/target/launcher.war /usr/local/tomcat/webapps/ROOT
 # so uploaded files + the hosted agent APK survive container recreation.
 RUN mkdir -p /opt/mdmesh/files /opt/mdmesh/plugins \
  && groupadd -r mdmesh && useradd -r -g mdmesh -d /opt/mdmesh -s /usr/sbin/nologin mdmesh
+# Sales send several phone photos as one JSON body; Tomcat's 2 MB default POST cap returns HTTP 413.
+RUN sed -E -i \
+    -e 's/ maxPostSize="[^"]*"//g' \
+    -e 's/ maxSwallowSize="[^"]*"//g' \
+    -e 's#(<Connector port="8080" protocol="HTTP/1\.1")#\1 maxPostSize="67108864" maxSwallowSize="-1"#' \
+    /usr/local/tomcat/conf/server.xml
 COPY install/emails /opt/mdmesh/emails
 COPY docker/entrypoint.sh /entrypoint.sh
 COPY install/tomcat-setenv.sh /usr/local/tomcat/bin/setenv.sh

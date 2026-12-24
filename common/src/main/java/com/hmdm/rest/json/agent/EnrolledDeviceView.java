@@ -14,6 +14,7 @@ import lombok.Getter;
 public class EnrolledDeviceView {
     private final String number;
     private final String description;
+    private final String imei;
     /** Server time, ms. */
     private final Long enrollTime;
     /** Server time, ms: equal to enrollTime until the device's first check-in. */
@@ -22,6 +23,7 @@ public class EnrolledDeviceView {
     public EnrolledDeviceView(Device d) {
         this.number = d.getNumber();
         this.description = d.getDescription();
+        this.imei = d.getImei();
         this.enrollTime = d.getEnrollTime();
         this.lastUpdate = d.getLastUpdate();
     }

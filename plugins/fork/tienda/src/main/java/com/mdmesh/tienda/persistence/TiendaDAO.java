@@ -68,6 +68,7 @@ public class TiendaDAO {
     private static final int PHOTO_SESSION_TOKEN_BYTES = 32;
     private static final int MAX_PHOTO_SLOTS = 40;
     private static final String PERMISSION_INITIAL = "plugin_tienda_initial";
+    private static final String PERMISSION_DELETE_UNIT = "plugin_tienda_delete_unit";
     private static final ObjectMapper MAPPER = new ObjectMapper();
     private static final SecureRandom RANDOM = new SecureRandom();
 
@@ -345,6 +346,30 @@ public class TiendaDAO {
     public void deleteProduct(int id, Integer requestedStore) {
         int customerId = customerId();
         mapper.deleteProduct(id, customerId, resolveStoreId(requestedStore, customerId));
+    }
+
+    /** Removes one registered phone unit. Only admins and super-admins hold the permission; sales keep their IMEI. */
+    @Transactional
+    public void deleteUnit(int unitId, Integer requestedStore) {
+        SecurityContext context = SecurityContext.get();
+        if (context == null || !context.hasPermission(PERMISSION_DELETE_UNIT)) {
+            throw new IllegalArgumentException("No tienes permiso para eliminar unidades");
+        }
+        int customerId = customerId();
+        int storeId = resolveStoreId(requestedStore, customerId);
+        ProductUnit unit = mapper.getUnit(unitId, customerId, storeId);
+        if (unit == null) {
+            throw new IllegalArgumentException("La unidad no existe");
+        }
+        if (mapper.deleteUnit(unitId, customerId, storeId) == 0) {
+            throw new IllegalArgumentException("La unidad no existe");
+        }
+        if (mapper.listUnits(unit.getProductId(), customerId, storeId).isEmpty()) {
+            mapper.clearProductUnits(unit.getProductId(), customerId, storeId);
+        } else {
+            mapper.syncProductQuantityFromUnits(unit.getProductId(), customerId, storeId);
+            mapper.syncProductImeiFromUnits(unit.getProductId(), customerId, storeId);
+        }
     }
 
     /** Validates and prepares the new units of a product (those without an id). */
@@ -1080,7 +1105,7 @@ public class TiendaDAO {
     }
 
     /**
-     * After a payment, if the sale had an automatic payment-kiosk block and no overdue installment remains unpaid,
+     * After a payment, if the sale had an automatic lock-kiosk block and no overdue installment remains unpaid,
      * sends kiosk.exit so the phone goes back to its normal state automatically.
      */
     private void maybeUnlockAfterPayment(Sale sale, int customerId, int storeId, long now) {
@@ -1246,8 +1271,8 @@ public class TiendaDAO {
 
     /**
      * Background job: the day before an unpaid installment is due, sends a reminder alert to the sold phone and rings
-     * it; from the day after the due date, if the installment is still unpaid, puts the phone into the strict payment
-     * kiosk with the client's outstanding balance. Each action is recorded so it is sent once per installment.
+     * it; from the day after the due date, if the installment is still unpaid, puts the phone into the Custom Kiosk
+     * pinned to the MDMesh agent. Each action is recorded so it is sent once per installment.
      */
     public void runPaymentAutomation() {
         long now = System.currentTimeMillis();
@@ -1337,20 +1362,11 @@ public class TiendaDAO {
                 return;
             }
         }
-        BigDecimal amountDue;
-        if (sale.getClientId() == null) {
-            amountDue = money(sale.getTotal()).subtract(money(sale.getPaid()));
-        } else {
-            amountDue = mapper.sumClientDue(sale.getCustomerId(), sale.getStoreId(), sale.getClientId());
-        }
-        if (amountDue == null || amountDue.signum() <= 0) {
-            amountDue = installment.getBalance();
-        }
         String payload;
         try {
-            payload = paymentKioskPayload(store, money(amountDue));
+            payload = lockKioskPayload(agentPackageFor(deviceNumber));
         } catch (Exception e) {
-            logger.warn("Could not build payment kiosk payload for sale {}", sale.getId(), e);
+            logger.warn("Could not build lock kiosk payload for sale {}", sale.getId(), e);
             return;
         }
         int commandId = queueCommand(deviceNumber, "kiosk.enter", payload, null, now);
@@ -1373,7 +1389,31 @@ public class TiendaDAO {
         return dueDate.minusDays(1).atTime(9, 0).atZone(zone).toInstant().toEpochMilli();
     }
 
-    private String paymentKioskPayload(Store store, BigDecimal amountDue) throws Exception {
+    /** The MDMesh agent package of the device: debug and release are both valid kiosk targets. */
+    private String agentPackageFor(String deviceNumber) {
+        String capabilities = agentCommandDAO.getDeviceCapabilities(deviceNumber);
+        if (capabilities != null) {
+            try {
+                com.fasterxml.jackson.databind.JsonNode pkg = MAPPER.readTree(capabilities)
+                        .path("agent").path("package");
+                if (pkg.isTextual()) {
+                    String value = pkg.asText().trim();
+                    if ("com.mdmesh.agent".equals(value) || "com.mdmesh.agent.debug".equals(value)) {
+                        return value;
+                    }
+                }
+            } catch (Exception e) {
+                logger.debug("Could not parse capabilities of device {}", deviceNumber, e);
+            }
+        }
+        return "com.mdmesh.agent";
+    }
+
+    /**
+     * A one-time Custom Kiosk pinned (single app) to the MDMesh agent itself, all system buttons locked and no
+     * on-device exit (the console unblocks it with kiosk.exit).
+     */
+    private String lockKioskPayload(String agentPackage) throws Exception {
         Map<String, Object> features = new LinkedHashMap<>();
         features.put("home", false);
         features.put("recents", false);
@@ -1386,22 +1426,12 @@ public class TiendaDAO {
         theme.put("backgroundColor", "#FFFFFF");
         theme.put("textColor", "#0B3D91");
         Map<String, Object> payload = new LinkedHashMap<>();
-        payload.put("mode", "payment");
-        payload.put("allowedPackages", Collections.emptyList());
+        payload.put("mode", "single");
+        payload.put("pinPackage", agentPackage);
+        payload.put("allowedPackages", Collections.singletonList(agentPackage));
         payload.put("exitMode", "remote");
         payload.put("features", features);
         payload.put("theme", theme);
-        payload.put("paymentCompany", companyName(store));
-        payload.put("paymentBank", nullToEmpty(store == null ? null : store.getPaymentBank()));
-        payload.put("paymentPhone", nullToEmpty(store == null ? null : store.getPaymentPhone()));
-        payload.put("paymentId", nullToEmpty(store == null ? null : store.getPaymentId()));
-        payload.put("paymentHolder", nullToEmpty(store == null ? null : store.getPaymentHolder()));
-        String contact = store == null ? null : store.getKioskPhone();
-        if (trimmed(contact) == null && store != null) {
-            contact = store.getPhone();
-        }
-        payload.put("paymentContactPhone", nullToEmpty(contact));
-        payload.put("paymentAmount", formatMoney(amountDue));
         return MAPPER.writeValueAsString(payload);
     }
 

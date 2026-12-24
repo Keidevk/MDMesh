@@ -224,6 +224,11 @@ public class AgentCommandDAO {
         deviceMapper.updateHardwareId(deviceNumber, hardwareId);
     }
 
+    /** Persist the hardware IMEI reported by the agent so the console can show it instead of the opaque device id. */
+    public void updateImei(String deviceNumber, String imei) {
+        deviceMapper.updateImei(deviceNumber, imei);
+    }
+
     /** The customer's devices the user may see, enrolled since {@code since}, newest first, at most {@code limit}. */
     public List<com.hmdm.persistence.domain.Device> listEnrolledSince(int customerId, int userId, boolean superAdmin,
                                                                       long since, int limit) {

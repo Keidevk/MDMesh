@@ -44,7 +44,7 @@ import {
   type Sale,
 } from './api';
 import { ClientFields, EMPTY_CLIENT, draftToInput, type ClientDraft } from './clientForm';
-import { sendPaymentKiosk } from './kiosk';
+import { blockSoldDevice } from './kiosk';
 import { formatDate, formatMoney, formatNumber } from './money';
 import { SaleDocumentModal } from './SaleDocumentModal';
 import { StorePicker } from './StorePicker';
@@ -286,8 +286,8 @@ export function ClientsPage() {
     if (!selection.selected) return;
     setLockingSaleId(sale.id);
     try {
-      const device = await sendPaymentKiosk(sale.unitImei, selection.selected, sale.balance ?? 0);
-      toast.push('ok', 'Dispositivo bloqueado', `Kiosko de pago activado en ${device}.`);
+      const device = await blockSoldDevice(sale.unitImei);
+      toast.push('ok', 'Dispositivo bloqueado', `Kiosko de MDMesh activado en ${device}.`);
     } catch (e) {
       toast.push('err', 'No se pudo bloquear el dispositivo', messageOf(e));
     } finally {

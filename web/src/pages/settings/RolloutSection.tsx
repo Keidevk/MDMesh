@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { searchDevices, type DeviceView } from '../../api/devices';
+import { deviceDisplayId, searchDevices, type DeviceView } from '../../api/devices';
 import {
   cancelRollout,
   createRollout,
@@ -248,7 +248,7 @@ function CanaryPicker({
                 onChange={() => toggle(d)}
                 label={
                   <span className="v2-settings-picker__dev">
-                    <span className="v2-mono">{d.number}</span>
+                    <span className="v2-mono">{deviceDisplayId(d)}</span>
                     {d.description ? <span className="v2-settings-picker__desc">{d.description}</span> : null}
                     {d.lastUpdate ? (
                       <RelativeTime value={d.lastUpdate} prefix="seen " className="v2-settings-picker__seen" />

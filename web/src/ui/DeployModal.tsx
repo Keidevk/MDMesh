@@ -1,5 +1,5 @@
 import { useEffect, useId, useMemo, useState } from 'react';
-import { searchDevices, type DeviceView } from '../api/devices';
+import { deviceDisplayId, searchDevices, type DeviceView } from '../api/devices';
 import { listConfigurationNames, type ConfigurationSummary } from '../api/configurations';
 import { getAppConfigLinks, updateAppConfigLinks, type AppConfigLink } from '../api/applications';
 import { installApp } from '../api/commands';
@@ -82,7 +82,7 @@ export function DeployModal({
     const q = filter.trim().toLowerCase();
     const list = devices ?? [];
     if (!q) return list;
-    return list.filter((d) => `${d.number ?? ''} ${d.description ?? ''}`.toLowerCase().includes(q));
+    return list.filter((d) => `${deviceDisplayId(d)} ${d.description ?? ''}`.toLowerCase().includes(q));
   }, [devices, filter]);
 
   const allShownPicked = shown.length > 0 && shown.every((d) => picked.has(d.number));
@@ -262,7 +262,7 @@ export function DeployModal({
                           <Checkbox checked={picked.has(d.number)} onChange={() => toggle(d.number)} />
                           <StatusDot tone={p.tone} />
                           <span className="v2-visually-hidden">{p.label}, </span>
-                          <span className="v2-deploy__num">{d.number || '—'}</span>
+                          <span className="v2-deploy__num">{deviceDisplayId(d) || '—'}</span>
                           <span className="v2-deploy__desc">{d.description}</span>
                           <RelativeTime className="v2-deploy__seen" value={d.lastUpdate} />
                         </label>

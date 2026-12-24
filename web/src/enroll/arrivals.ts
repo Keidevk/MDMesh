@@ -38,7 +38,7 @@ export function arrivalsSince(devices: EnrolledDevice[] | null | undefined, sinc
       let state: ArrivalState;
       if (!checkedIn) state = now - d.enrollTime > SETTING_UP_MS ? 'silent' : 'settingUp';
       else state = isOnline(d.lastUpdate, now) ? 'online' : 'offline';
-      return { number: d.number, name: d.description?.trim() || d.number, enrollTime: d.enrollTime, state };
+      return { number: d.number, name: d.description?.trim() || d.imei?.trim() || d.number, enrollTime: d.enrollTime, state };
     });
 }
 

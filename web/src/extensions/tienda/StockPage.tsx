@@ -32,6 +32,7 @@ import {
 import {
   createProduct,
   deleteProduct,
+  deleteUnit,
   FREQUENCY_LABEL,
   FREQUENCY_OPTIONS,
   listClients,
@@ -172,6 +173,7 @@ export function StockPage() {
   const storeId = selection.storeId;
   const canEdit = usePermission({ permission: 'plugin_tienda_edit' });
   const canChangeInitial = usePermission({ permission: 'plugin_tienda_initial' });
+  const canDeleteUnit = usePermission({ permission: 'plugin_tienda_delete_unit' });
   const canManage = usePermission({
     permission: 'plugin_tienda_manage',
     when: ({ user }) => user.superAdmin,
@@ -184,6 +186,8 @@ export function StockPage() {
   const [form, setForm] = useState<FormState | null>(null);
   const [sell, setSell] = useState<SellState | null>(null);
   const [confirmDelete, setConfirmDelete] = useState<Product | null>(null);
+  const [confirmDeleteUnit, setConfirmDeleteUnit] = useState<ProductUnit | null>(null);
+  const [deletingUnit, setDeletingUnit] = useState(false);
   const [documentSale, setDocumentSale] = useState<Sale | null>(null);
   const [saving, setSaving] = useState(false);
   const [query, setQuery] = useState('');
@@ -517,6 +521,26 @@ export function StockPage() {
       toast.push('err', 'No se pudo registrar la venta', messageOf(e));
     } finally {
       setSaving(false);
+    }
+  };
+
+  const deleteExistingUnit = async () => {
+    if (!confirmDeleteUnit || storeId == null) return;
+    setDeletingUnit(true);
+    try {
+      await deleteUnit(confirmDeleteUnit.id, storeId);
+      toast.push('ok', 'Unidad eliminada', confirmDeleteUnit.imei || `Unidad #${confirmDeleteUnit.id}`);
+      setForm((current) =>
+        current
+          ? { ...current, existingUnits: current.existingUnits.filter((unit) => unit.id !== confirmDeleteUnit.id) }
+          : current,
+      );
+      setConfirmDeleteUnit(null);
+      reload();
+    } catch (e) {
+      toast.push('err', 'No se pudo eliminar la unidad', messageOf(e));
+    } finally {
+      setDeletingUnit(false);
     }
   };
 
@@ -856,6 +880,15 @@ export function StockPage() {
                         >
                           Ver foto IMEI
                         </ButtonAnchor>
+                      ) : null}
+                      {canDeleteUnit ? (
+                        <IconButton
+                          label={`Eliminar unidad ${unit.imei || unit.id}`}
+                          size="xs"
+                          onClick={() => setConfirmDeleteUnit(unit)}
+                        >
+                          <IconTrash />
+                        </IconButton>
                       ) : null}
                     </li>
                   ))}
@@ -1329,6 +1362,30 @@ export function StockPage() {
         storeId={storeId}
         onClose={() => setDocumentSale(null)}
         onUploaded={reload}
+      />
+
+      <Modal
+        open={confirmDeleteUnit !== null}
+        onClose={() => setConfirmDeleteUnit(null)}
+        title="Eliminar unidad"
+        role="alertdialog"
+        description={
+          confirmDeleteUnit
+            ? `Se eliminará la unidad ${confirmDeleteUnit.imei || `#${confirmDeleteUnit.id}`} del inventario. Las ventas ya registradas se conservan.`
+            : undefined
+        }
+        footer={
+          <>
+            <Button onClick={() => setConfirmDeleteUnit(null)}>Cancelar</Button>
+            <Button
+              variant="danger-primary"
+              onClick={() => void deleteExistingUnit()}
+              disabled={deletingUnit}
+            >
+              {deletingUnit ? 'Eliminando…' : 'Eliminar'}
+            </Button>
+          </>
+        }
       />
 
       <Modal

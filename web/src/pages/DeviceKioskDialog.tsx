@@ -70,7 +70,7 @@ export function DeviceKioskDialog({
 }: {
   /** Kept mounted while closed (with a fresh `key` per opening) so it animates out. */
   open?: boolean;
-  device: { number: string; configurationId?: number; description?: string };
+  device: { number: string; configurationId?: number; description?: string; imei?: string };
   /** The device's configuration, named in the description; undefined when it has none (or it isn't loaded). */
   configName?: string;
   onClose: () => void;

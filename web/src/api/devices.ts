@@ -20,6 +20,12 @@ export interface DeviceSearchRequest {
   fastSearch?: boolean;
 }
 
+/** What the console shows where the device's assigned id goes: the hardware IMEI, falling back to the id. */
+export function deviceDisplayId(d: Pick<DeviceView, 'imei' | 'number'>): string {
+  const imei = typeof d.imei === 'string' ? d.imei.trim() : '';
+  return imei || d.number;
+}
+
 /**
  * A single device row — see com.hmdm.rest.json.view.devicelist.DeviceView.
  * The server uses JsonInclude.NON_NULL, so most fields are optional.
@@ -45,6 +51,8 @@ export interface DeviceView {
   /** Stable per-device hardware id (enrollment-specific id / ANDROID_ID). Shared
    *  values across rows indicate the same physical device enrolled more than once. */
   hardwareId?: string;
+  /** Android agent package from its capability matrix (com.mdmesh.agent or com.mdmesh.agent.debug). */
+  agentPackage?: string;
   custom1?: string;
   custom2?: string;
   custom3?: string;

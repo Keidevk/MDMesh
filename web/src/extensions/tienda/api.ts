@@ -314,6 +314,9 @@ export const updateProduct = (product: ProductInput & { id: number }, storeId?: 
 export const deleteProduct = (id: number, storeId?: number | null) =>
   apiClient.del<void>(withStore(`${BASE}/products/${id}`, storeId));
 
+export const deleteUnit = (unitId: number, storeId?: number | null) =>
+  apiClient.del<void>(withStore(`${BASE}/units/${unitId}`, storeId));
+
 export const unitPhotoUrl = (unitId: number, storeId?: number | null) =>
   `${API_BASE}${withStore(`${BASE}/units/${unitId}/imei-photo`, storeId)}`;
 

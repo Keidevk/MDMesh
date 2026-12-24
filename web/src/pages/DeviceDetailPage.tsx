@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useId, useMemo, useRef, useState } from 'react';
 import { Link, useLocation, useNavigate, useParams } from 'react-router';
 import {
+  deviceDisplayId,
   getDeviceByNumber,
   searchDevices,
   updateDeviceDescription,
@@ -217,7 +218,7 @@ function DeviceName({
   const named = !!device.description;
   return (
     <div className="v2-device-name">
-      <h1 className="v2-device-name__h">{named ? device.description : device.number}</h1>
+      <h1 className="v2-device-name__h">{named ? device.description : deviceDisplayId(device)}</h1>
       {canRename ? (
         <IconButton
           ref={pencilRef}
@@ -620,7 +621,7 @@ export function DeviceDetailPage() {
 
   /* ---- document title ---- */
   // A device that can't be shown still names the page (2.4.2).
-  const docName = device ? device.description || device.number : error ? `Device ${id}` : null;
+  const docName = device ? device.description || deviceDisplayId(device) : error ? `Device ${id}` : null;
   useEffect(() => {
     if (!docName) return;
     const prev = document.title;
@@ -1112,7 +1113,7 @@ export function DeviceDetailPage() {
 
   return (
     <DeviceProvider value={deviceValue}>
-      <Breadcrumb items={[{ label: 'Devices', to: paths.devices }, { label: device.number, mono: true }]} />
+      <Breadcrumb items={[{ label: 'Devices', to: paths.devices }, { label: deviceDisplayId(device), mono: true }]} />
 
       {device.wipedAt != null ? (
         <Callout tone="info">
@@ -1158,7 +1159,7 @@ export function DeviceDetailPage() {
               {/* The number is always here: the name above replaces it once the device has one. */}
               {device.description ? (
                 <>
-                  <span className="v2-device-id__num">{device.number}</span>
+                  <span className="v2-device-id__num">{deviceDisplayId(device)}</span>
                   {subline ? <span aria-hidden="true"> · </span> : null}
                 </>
               ) : null}
