@@ -257,6 +257,27 @@ public class AgentCommandDAO {
         return deviceMapper.clearWipedBefore(deviceNumber, cutoff) > 0;
     }
 
+    /** Mark the device unenrolled (the console's "Unenrolled") at {@code at}: the delivery time of device.unenroll. */
+    public void markUnenrolled(String deviceNumber, long at) {
+        if (deviceMapper == null) return;
+        deviceMapper.markUnenrolled(deviceNumber, at);
+    }
+
+    /** Unmark a device whose device.unenroll {@code commandId} just came back failed or unsupported. */
+    public boolean clearUnenrolledForCommand(String deviceNumber, Integer commandId) {
+        return deviceMapper != null && deviceMapper.clearUnenrolledForCommand(deviceNumber, commandId) > 0;
+    }
+
+    /** A done device.unenroll was reported: mark the device and void the device secret. */
+    public boolean completeUnenroll(String deviceNumber, Integer commandId, long ts) {
+        return deviceMapper != null && deviceMapper.completeUnenroll(deviceNumber, commandId, ts) > 0;
+    }
+
+    /** Clear "Unenrolled" set before {@code cutoff}: the delivered unenroll never confirmed. */
+    public boolean clearUnenrolledBefore(String deviceNumber, long cutoff) {
+        return deviceMapper != null && deviceMapper.clearUnenrolledBefore(deviceNumber, cutoff) > 0;
+    }
+
     /** Persist the reported Android version into infojson so the device list can show it. */
     public void updateAndroidVersion(String deviceNumber, String androidVersion) {
         deviceMapper.updateAndroidVersion(deviceNumber, androidVersion);

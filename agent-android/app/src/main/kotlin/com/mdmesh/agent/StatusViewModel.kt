@@ -14,6 +14,8 @@ import com.mdmesh.core.store.ConfigStateStore
 import com.mdmesh.core.store.DeviceIdStore
 import com.mdmesh.core.store.EnrollTokenStore
 import com.mdmesh.core.store.KioskStateStore
+import com.mdmesh.core.store.UnenrollState
+import com.mdmesh.core.store.UnenrollStateStore
 import com.mdmesh.core.store.configuredKiosk
 import com.mdmesh.core.sync.CheckInWorker
 import com.mdmesh.core.sync.SyncStatus
@@ -107,7 +109,11 @@ class StatusViewModel @Inject constructor(
         ).onStart { emit(StatusUiState.DeviceIdUi.Loading) }, // the id may wait for storage; the screen doesn't
         returning,
         copied,
-    ) { f, id, r, c -> stateOf(f, id, r).copy(copied = c) }
+        sources.unenrollStore.stateFlow().onStart { emit(sources.unenrollStore.state) },
+    ) { f, id, r, c, unenrollState ->
+        val shownId = if (unenrollState == UnenrollState.COMPLETED) StatusUiState.DeviceIdUi.Unenrolled else id
+        stateOf(f, shownId, r).copy(copied = c)
+    }
         // The first frame is drawn from the facts read now, as before; the device id follows from storage.
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(STOP_TIMEOUT_MS), stateOf(readFacts()))
 
@@ -202,6 +208,7 @@ class StatusViewModel @Inject constructor(
     }
 
     /** Where the status screen reads from. */
+    @Suppress("LongParameterList") // The screen's stores, injected as one bundle.
     class StatusSources @Inject constructor(
         val deviceIdStore: DeviceIdStore,
         val serverConfig: ServerConfigStore,
@@ -209,6 +216,7 @@ class StatusViewModel @Inject constructor(
         val configStore: ConfigStateStore,
         val kioskStore: KioskStateStore,
         val enrollTokens: EnrollTokenStore,
+        val unenrollStore: UnenrollStateStore,
     )
 
     companion object {

@@ -9,6 +9,7 @@ import android.os.UserManager
 import android.util.Log
 import com.mdmesh.agent.BuildConfig
 import com.mdmesh.agent.admin.AdminReceiver
+import com.mdmesh.agent.unenroll.AppUnenrollCleanup
 import com.mdmesh.core.capability.CapabilityCollector
 import com.mdmesh.core.capability.CapabilitySource
 import com.mdmesh.core.command.CommandDispatcher
@@ -33,6 +34,8 @@ import com.mdmesh.core.command.handlers.DevicePowerModeHandler
 import com.mdmesh.core.command.handlers.DeviceRingStopHandler
 import com.mdmesh.core.command.handlers.DeviceWipeHandler
 import com.mdmesh.core.command.handlers.DpmWipeTarget
+import com.mdmesh.core.command.handlers.DeviceUnenrollHandler
+import com.mdmesh.core.command.handlers.DpmUnenrollTarget
 import com.mdmesh.core.config.ConfigApplier
 import com.mdmesh.core.location.LocationModeStore
 import com.mdmesh.core.power.PowerModeStore
@@ -58,6 +61,14 @@ import com.mdmesh.core.store.ConfigStateStore
 import com.mdmesh.core.store.configuredKiosk
 import com.mdmesh.core.store.KioskStateStore
 import com.mdmesh.core.store.SharedPrefsConfigStateStore
+import com.mdmesh.core.store.UnenrollState
+import com.mdmesh.core.store.UnenrollStateStore
+import com.mdmesh.core.sync.CheckInWorker
+import com.mdmesh.core.unenroll.UnenrollCleanup
+import com.mdmesh.core.unenroll.UnenrollCoordinator
+import com.mdmesh.core.unenroll.UnenrollScheduler
+import com.mdmesh.core.unenroll.UnenrollSync
+import com.mdmesh.core.unenroll.UnenrollTarget
 import com.mdmesh.core.telemetry.EventLog
 import com.mdmesh.core.telemetry.EventSink
 import com.mdmesh.core.telemetry.DeviceInfoCollector
@@ -249,7 +260,12 @@ object AgentModule {
     fun provideCommandDispatcher(
         handlers: Set<@JvmSuppressWildcards CommandHandler>,
         wipeHold: FactoryResetWipeHold,
-    ): CommandDispatcher = CommandDispatcher(handlers.toList(), wiping = { wipeHold.held })
+        unenrollStore: UnenrollStateStore,
+    ): CommandDispatcher = CommandDispatcher(
+        handlers.toList(),
+        wiping = { wipeHold.held },
+        unenrolling = { unenrollStore.state != UnenrollState.NONE },
+    )
 
     // --- Kiosk (lock-task) ---
 
@@ -402,6 +418,27 @@ object AgentModule {
         ) { wipe -> applier.exclusive(wipe) }
 
     @Provides
+    @Singleton
+    fun provideUnenrollTarget(handle: DpmHandle): UnenrollTarget = DpmUnenrollTarget(handle)
+
+    @Provides
+    @Singleton
+    fun provideUnenrollCleanup(cleanup: AppUnenrollCleanup): UnenrollCleanup = cleanup
+
+    @Provides
+    @Singleton
+    fun provideUnenrollScheduler(@ApplicationContext context: Context): UnenrollScheduler =
+        UnenrollScheduler { CheckInWorker.scheduleAfterCurrent(context) }
+
+    @Provides
+    fun provideUnenrollSync(coordinator: UnenrollCoordinator): UnenrollSync = coordinator
+
+    @Provides
+    @IntoSet
+    fun provideDeviceUnenrollHandler(coordinator: UnenrollCoordinator): CommandHandler =
+        DeviceUnenrollHandler(coordinator)
+
+    @Provides
     @IntoSet
     fun providePowerModeHandler(store: PowerModeStore): CommandHandler =
         DevicePowerModeHandler(store)
@@ -432,6 +469,7 @@ object AgentModule {
         store: ConfigStateStore,
         power: PowerModeStore,
         appPermissions: AppRuntimePermissions,
+        unenrollStore: UnenrollStateStore,
     ): ConfigApplier = ConfigApplier(
         registry::togglePolicies,
         kiosk,
@@ -440,6 +478,7 @@ object AgentModule {
         setPowerMode = power::set,
         appPermissions = appPermissions,
         factoryResetProtection = registry.factoryResetProtection(),
+        isUnenrolled = { unenrollStore.state != UnenrollState.NONE },
     )
 
     @Provides

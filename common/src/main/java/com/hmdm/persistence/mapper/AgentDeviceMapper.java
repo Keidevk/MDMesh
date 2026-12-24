@@ -151,6 +151,39 @@ public interface AgentDeviceMapper {
     @Update({"UPDATE devices SET wipedAt = NULL WHERE number = #{deviceNumber} AND wipedAt < #{cutoff}"})
     int clearWipedBefore(@Param("deviceNumber") String deviceNumber, @Param("cutoff") long cutoff);
 
+    /**
+     * The console's "Unenrolled": when the latest device.unenroll was delivered. {@code ts} is also that command's
+     * deliveredAt, which is how {@link #clearUnenrolledForCommand} tells this unenroll from an earlier one.
+     */
+    @Update({"UPDATE devices SET unenrolledAt = #{ts} WHERE number = #{deviceNumber}"})
+    void markUnenrolled(@Param("deviceNumber") String deviceNumber, @Param("ts") long ts);
+
+    /**
+     * Clears "Unenrolled" when the result just reported for {@code commandId} is a failed/unsupported result of the
+     * device.unenroll that set the mark: the device is still managed and the server resumes reconciliation.
+     */
+    @Update({"UPDATE devices SET unenrolledAt = NULL WHERE number = #{deviceNumber} AND unenrolledAt IS NOT NULL " +
+            "AND EXISTS (SELECT 1 FROM agentCommand c WHERE c.id = #{commandId} AND c.deviceNumber = #{deviceNumber} " +
+            "AND c.type = 'device.unenroll' AND c.deliveredAt >= devices.unenrolledAt)"})
+    int clearUnenrolledForCommand(@Param("deviceNumber") String deviceNumber, @Param("commandId") Integer commandId);
+
+    /**
+     * A done device.unenroll was reported: set the mark if it isn't already (for the result arriving after a lost
+     * acknowledgement) and void the device credential so this identity can't check in again (the server has taken
+     * the result; the agent erases its copy after receiving this check-in's answer). Scoped to the command being an
+     * unenroll of this device, so no other done result touches the device.
+     */
+    @Update({"UPDATE devices SET unenrolledAt = COALESCE(unenrolledAt, #{ts}), agentSecretHash = NULL " +
+            "WHERE number = #{deviceNumber} " +
+            "AND EXISTS (SELECT 1 FROM agentCommand c WHERE c.id = #{commandId} AND c.deviceNumber = #{deviceNumber} " +
+            "AND c.type = 'device.unenroll')"})
+    int completeUnenroll(@Param("deviceNumber") String deviceNumber, @Param("commandId") Integer commandId,
+                         @Param("ts") long ts);
+
+    /** Clears "Unenrolled" set before {@code cutoff}: the delivered unenroll never reported a result. */
+    @Update({"UPDATE devices SET unenrolledAt = NULL WHERE number = #{deviceNumber} AND unenrolledAt < #{cutoff}"})
+    int clearUnenrolledBefore(@Param("deviceNumber") String deviceNumber, @Param("cutoff") long cutoff);
+
     @Update({"UPDATE devices SET hardwareid = #{hardwareId} WHERE number = #{deviceNumber}"})
     void updateHardwareId(@Param("deviceNumber") String deviceNumber,
                           @Param("hardwareId") String hardwareId);
@@ -194,6 +227,7 @@ public interface AgentDeviceMapper {
      */
     @Select({"SELECT d.number AS deviceNumber, d.configurationId AS configurationId, d.agentCapabilities AS capabilitiesJson, " +
             "s.appliedConfigRevision AS appliedConfigRevision, d.wipedAt IS NOT NULL AS wiped, " +
+            "d.unenrolledAt IS NOT NULL AS unenrolled, " +
             "COALESCE((SELECT c.detail LIKE '%\"deferred:%' FROM agentCommand c " +
             "          WHERE c.deviceNumber = d.number AND c.type = 'config.apply' ORDER BY c.id DESC LIMIT 1), false) " +
             "AS lastApplyDeferred " +

@@ -773,9 +773,16 @@ export function DeviceDetailPage() {
   // Last contact: the device row's lastUpdate (loaded once) or the polled state report, whichever is newer, so a
   // device that keeps reporting doesn't turn Offline while the page stays open.
   const lastSeen = Math.max(validTime(device?.lastUpdate) ?? 0, validTime(ds?.updatedAt) ?? 0) || undefined;
-  const presence = device ? presenceOf(lastSeen, issue !== null, now, device.wipedAt) : 'offline';
+  // Unenrolled: it left management and takes no more commands either (it is no longer reporting).
+  const unenrolled = device?.unenrolledAt != null;
+  const presence = device
+    ? device.wipedAt == null && unenrolled
+      ? 'offline'
+      : presenceOf(lastSeen, issue !== null, now, device.wipedAt)
+    : 'offline';
   // It erased itself, so no command reaches it: the page's own ones are greyed out (extensions' tabs decide theirs).
   const wiped = presence === 'wiped';
+  const inactive = wiped || unenrolled;
 
   const kind = deriveDeviceKind({
     ...kindInputFromTelemetry(tele),
@@ -1045,7 +1052,7 @@ export function DeviceDetailPage() {
                 isDeviceOwner={deviceOwner}
                 androidSdkInt={teleNum(hw.sdkInt)}
                 busy={busy}
-                onRetry={canEdit && !wiped ? () => void retryApply() : undefined}
+                onRetry={canEdit && !inactive ? () => void retryApply() : undefined}
                 now={now}
                 events={events}
               />
@@ -1059,7 +1066,7 @@ export function DeviceDetailPage() {
             ) : null}
             {canEdit ? (
               <RemoteActions
-                busy={busy || wiped}
+                busy={busy || inactive}
                 onAction={runAction}
                 onEnterKiosk={openKiosk}
                 kioskReturn={kioskReturn}
@@ -1083,7 +1090,7 @@ export function DeviceDetailPage() {
           </>
         ),
         telemetry: <TelemetryTab telemetry={tele} loaded={teleLoaded} reportedAt={ds?.updatedAt} />,
-        apps: <AppsTab number={device.number} history={history} loaded={historyLoaded} scan={canEdit && !wiped ? appScan : undefined} />,
+        apps: <AppsTab number={device.number} history={history} loaded={historyLoaded} scan={canEdit && !inactive ? appScan : undefined} />,
         activity: (
           <ActivityTab events={events} eventsLoaded={eventsLoaded} commands={history} commandsLoaded={historyLoaded} now={now} />
         ),
@@ -1119,6 +1126,12 @@ export function DeviceDetailPage() {
           Wiped <time dateTime={isoTime(device.wipedAt)}>{fmtDateTime(device.wipedAt)}</time>. The device erased itself, so
           it no longer reports. Delete it from <Link to={`${paths.devices}?status=wiped`}>Devices</Link>, or keep it for its
           history.
+        </Callout>
+      ) : device.unenrolledAt != null ? (
+        <Callout tone="info">
+          Unenrolled <time dateTime={isoTime(device.unenrolledAt)}>{fmtDateTime(device.unenrolledAt)}</time>. The device
+          left MDMesh management; its apps and data remain. To manage it again, factory reset it and enroll it with a new
+          QR code. Delete it from <Link to={paths.devices}>Devices</Link>, or keep it for its history.
         </Callout>
       ) : null}
 
@@ -1171,13 +1184,13 @@ export function DeviceDetailPage() {
                 variant="primary"
                 icon={<IconSync />}
                 className="v2-device-id__sync"
-                disabled={busy || wiped}
+                disabled={busy || inactive}
                 onClick={() => void syncNow()}
               >
                 Sync now
               </Button>
               <Tooltip content={TEMPLATE.lock.description}>
-                <Button icon={<IconLock />} disabled={busy || wiped} onClick={() => runAction(TEMPLATE.lock)}>
+                <Button icon={<IconLock />} disabled={busy || inactive} onClick={() => runAction(TEMPLATE.lock)}>
                   Lock
                 </Button>
               </Tooltip>
@@ -1185,7 +1198,7 @@ export function DeviceDetailPage() {
               <Menu
                 label="More actions"
                 iconSize="md"
-                disabled={wiped}
+                disabled={inactive}
                 items={[
                   // While a command is sending, only the commands wait: All actions is navigation.
                   {

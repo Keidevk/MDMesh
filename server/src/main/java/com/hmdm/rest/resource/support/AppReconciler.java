@@ -76,6 +76,7 @@ public class AppReconciler {
             // An agent that can't install silently pays nothing, and is never sent an install.
             if (!AgentCapabilityTokens.isAllowed(RolloutProgress.INSTALL_CAPABILITY, deviceTokens)) return 0;
             if (device == null || device.getConfigurationId() == null) return 0;
+            if (device.getUnenrolledAt() != null) return 0;
             String number = device.getNumber();
             Integer cfgId = device.getConfigurationId();
             List<Integer> ids = unsecureDAO.getConfigurationInstallVersionIds(cfgId);

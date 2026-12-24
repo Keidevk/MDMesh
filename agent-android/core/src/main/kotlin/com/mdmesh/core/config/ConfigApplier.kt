@@ -55,6 +55,11 @@ class ConfigApplier(
      * [TogglePolicy]: its desired state carries the account allow-list too, so it is applied by its own section.
      */
     private val factoryResetProtection: FactoryResetProtectionPolicy? = null,
+    /**
+     * True once `device.unenroll` has started (or finished): no document is applied or re-applied after that, nor a
+     * kiosk returned to. The default keeps the Android-free tests that predate unenroll unchanged.
+     */
+    private val isUnenrolled: () -> Boolean = { false },
 ) {
     private val mutex = Mutex()
 
@@ -65,6 +70,7 @@ class ConfigApplier(
      * since is refused rather than entered unseen.
      */
     suspend fun returnToConfiguredKiosk(expected: KioskApplyPayload? = null): KioskResult = mutex.withLock {
+        if (isUnenrolled()) return@withLock KioskResult.Failed("The device is unenrolled.")
         val payload = store.configuredKiosk()
             ?: return@withLock KioskResult.Failed("The device configuration does not enable kiosk.")
         if (expected != null && payload != expected) {
@@ -73,7 +79,13 @@ class ConfigApplier(
         kiosk.enter(payload)
     }
 
-    suspend fun apply(doc: ConfigApplyPayload): ConfigApplyResult = mutex.withLock { applyDeliveredLocked(doc) }
+    suspend fun apply(doc: ConfigApplyPayload): ConfigApplyResult = mutex.withLock {
+        if (isUnenrolled()) {
+            ConfigApplyResult(doc.revision, mapOf("device" to ConfigOutcome.failed("the device is unenrolled")))
+        } else {
+            applyDeliveredLocked(doc)
+        }
+    }
 
     /**
      * Runs [block] with no apply in progress and none able to start. `device.wipe` lifts Factory reset: Block
@@ -104,6 +116,7 @@ class ConfigApplier(
      * fails, the revision is marked stale so the server re-sends the document. Null when no rule names the app.
      */
     suspend fun applyAfterInstall(packageName: String): ConfigApplyResult? = mutex.withLock {
+        if (isUnenrolled()) return@withLock null
         val doc = store.delivered ?: store.load() ?: return@withLock null
         val rules = doc.appPermissions.orEmpty().filter { it.packageName == packageName }.flatMap { entry ->
             entry.permissions.map { (permission, state) -> AppPermissionRule(packageName, permission, state) }
@@ -365,6 +378,7 @@ class ConfigApplier(
      * reports it stale anyway (`reportedRevision`).
      */
     suspend fun reapplyPersisted(): ConfigApplyResult? = mutex.withLock {
+        if (isUnenrolled()) return@withLock null
         val saved = store.load()
         val doc = store.delivered ?: saved ?: return@withLock null
         applyLocked(doc, toggles(), listOfNotNull(saved, doc).distinct(), persist = false)
@@ -379,12 +393,65 @@ class ConfigApplier(
      * @param lastCheckInOkMs when a check-in last reached the server (wall clock), null when never.
      */
     suspend fun selfHealWifiRadio(lastCheckInOkMs: () -> Long?): Boolean = mutex.withLock {
+        if (isUnenrolled()) return@withLock false
         // Null also when its check threw: this heartbeat is skipped and the next one checks again.
         val radio = toggles().wifiRadio() ?: return@withLock false
         // Read under the lock, not before waiting for it.
         if (!radio.selfHeal(lastCheckInOkMs())) return@withLock false
         store.markStale()
         true
+    }
+
+    /**
+     * Lifts every piece of management this agent applied, for `device.unenroll`: exits kiosk (including an ad-hoc
+     * one), sets every supported toggle to its unrestricted value (or releases it), releases every explicit app
+     * permission rule and Enhanced Factory Reset Protection, and clears the stored configuration.
+     *
+     * Caller must hold [exclusive] so no `config.apply`/boot re-apply can interleave while the Device Owner is being
+     * cleared. Best effort: every section is tried even when an earlier one fails, and failures come back as notes.
+     */
+    suspend fun releaseAllLocked(): List<String> {
+        val notes = mutableListOf<String>()
+        // First: leave the kiosk. `KioskApplier.exit` also sets Safe Mode from the stored document, which may still
+        // say Block; releasing the safeBoot toggle below then clears that block. A failure here must not keep the
+        // remaining release (and the Device Owner clear) from being attempted.
+        val kioskExit = runCatching { kiosk.exit(handBackHome = true, force = true) }
+        kioskExit.exceptionOrNull()?.let { notes += "kiosk: ${it.message ?: it.javaClass.simpleName}" }
+        (kioskExit.getOrNull() as? KioskResult.Failed)?.let { notes += "kiosk: ${it.reason}" }
+        val policies = toggles()
+        for ((key, policy) in policies.policies) {
+            val outcome = runCatching {
+                if (policy is ReleasablePolicy) policy.release() else policy.setEnabled(true)
+            }.getOrElse { PolicyOutcome.Failed(it.message ?: it.javaClass.simpleName) }
+            if (outcome is PolicyOutcome.Failed) notes += "policy $key: ${outcome.reason}"
+        }
+        for ((key, error) in policies.errors) notes += "policy $key: ${error.reason}"
+        releaseAppPermissionsLocked(notes)
+        factoryResetProtection?.let { frp ->
+            val outcome = runCatching { frp.release() }
+                .getOrElse { PolicyOutcome.Failed(it.message ?: it.javaClass.simpleName) }
+            if (outcome is PolicyOutcome.Failed) notes += "factoryResetProtection: ${outcome.reason}"
+        }
+        store.clear()
+        // Now the configuration says nothing: make sure no Safe Mode block is left behind either.
+        runCatching { kiosk.syncSafeMode() }
+            .onFailure { notes += "safe mode: ${it.message ?: it.javaClass.simpleName}" }
+        return notes
+    }
+
+    private fun releaseAppPermissionsLocked(notes: MutableList<String>) {
+        val documents = listOfNotNull(store.load(), store.delivered)
+        val rules = (store.activeAppPermissions + documents.flatMap { it.appPermissions.orEmpty() })
+            .flatMap { entry -> entry.permissions.keys.map { permission -> entry.packageName to permission } }
+            .distinct()
+        for ((packageName, permission) in rules) {
+            val outcome = runCatching { appPermissions.release(packageName, permission) }
+                .getOrElse { AppPermissionOutcome.Failed(it.message ?: it.javaClass.simpleName) }
+            if (outcome is AppPermissionOutcome.Failed) {
+                notes += "appPermissions.$packageName.$permission: ${outcome.reason}"
+            }
+        }
+        store.activeAppPermissions = emptyList()
     }
 
     companion object {

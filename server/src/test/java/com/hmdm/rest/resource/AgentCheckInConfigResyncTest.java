@@ -136,6 +136,7 @@ public class AgentCheckInConfigResyncTest {
 
         @Override public String getDeviceSecretHash(String n) { return CryptoUtil.getSHA256String(SECRET); }
         @Override public void touchLastUpdate(String n) { }
+        @Override public boolean completeUnenroll(String n, Integer id, long ts) { return false; }
         @Override public void updateHardwareId(String n, String h) { }
         @Override public void updateDeviceCapabilities(String n, String json) { caps = json; }
         @Override public String getDeviceCapabilities(String n) { return caps; }

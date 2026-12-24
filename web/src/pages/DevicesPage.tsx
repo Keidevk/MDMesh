@@ -560,8 +560,9 @@ export function DevicesPage() {
 
   const rowActions = (d: DeviceView, size: 'sm' | 'md') => {
     const items = rowMenu.items(d);
-    // A wiped device erased itself: there is nothing to wake (core's Lock and Ring are greyed out too).
-    const wiped = presence(d) === 'wiped';
+    // A wiped device erased itself: there is nothing to wake (core's Lock and Ring are greyed out too). An
+    // unenrolled device left management and takes no more commands either.
+    const inactive = presence(d) === 'wiped' || d.unenrolledAt != null;
     return (
       <div className={cx('v2-rowactions', size === 'sm' && 'v2-devices-actions--card')}>
         {canEdit ? (
@@ -569,7 +570,7 @@ export function DevicesPage() {
             <IconButton
               label={`Sync now: ${d.number}`}
               size={size === 'sm' ? 'sm' : 'xs'}
-              disabled={syncing.has(d.id) || wiped}
+              disabled={syncing.has(d.id) || inactive}
               onClick={() => void syncNow(d)}
             >
               <IconSync size={14} />
@@ -589,6 +590,7 @@ export function DevicesPage() {
     if (p === 'attention' && k) reason = ISSUE_REASON[k];
     else if (p === 'offline' && !d.lastUpdate) reason = 'Never checked in';
     else if (p === 'wiped') reason = <RelativeTime value={d.wipedAt} prefix="Wiped " />;
+    else if (d.unenrolledAt != null) reason = <RelativeTime value={d.unenrolledAt} prefix="Unenrolled " />;
     return { p, reason };
   };
 

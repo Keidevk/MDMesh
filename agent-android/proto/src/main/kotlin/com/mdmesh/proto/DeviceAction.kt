@@ -18,6 +18,13 @@ object DeviceAction {
     const val PASSCODE_RESET = "device.passcodeReset"
     const val WIPE = "device.wipe"
 
+    /**
+     * Release the device from management without a factory reset: ends kiosk, lifts policies and clears Device
+     * Owner. Advertised as device key [UNENROLL_KEY], flattened by the server to `device.unenroll`.
+     */
+    const val UNENROLL = "device.unenroll"
+    const val UNENROLL_KEY = "unenroll"
+
     /** Set the agent's connectivity power mode. Payload: `{ "mode": "adaptive" | "alwaysOn" }`. */
     const val POWER_MODE = "device.powerMode"
 
@@ -54,7 +61,7 @@ object DeviceAction {
     /** Keys (after the `device.` prefix) advertised in `capabilities.device`. */
     val ADVERTISED_KEYS: List<String> = listOf(
         "lock", "reboot", "lockscreenMessage", "alert", "ring", "ringStop",
-        "passcodeReset", "wipe", "powerMode", "locationMode", "configApply", LOCATION_OFF_KEY,
+        "passcodeReset", "wipe", "unenroll", "powerMode", "locationMode", "configApply", LOCATION_OFF_KEY,
         KIOSK_CLEAR_PIN_LOCKOUT_KEY,
     )
 }

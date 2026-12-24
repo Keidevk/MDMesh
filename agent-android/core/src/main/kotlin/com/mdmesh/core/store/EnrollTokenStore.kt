@@ -121,6 +121,11 @@ class EnrollTokenStore(private val store: DataStore<Preferences>) : EnrollTokenP
         }
     }
 
+    /** Forget the enrollment token and every piece of enrollment state (an unenroll completed). */
+    suspend fun clearAll() {
+        store.edit { it.clear() }
+    }
+
     private companion object {
         val KEY_TOKEN = stringPreferencesKey("enroll_token")
         val KEY_ATTEMPT = stringPreferencesKey("enroll_attempt")

@@ -140,8 +140,8 @@ public class AgentAdminResource {
 
     /**
      * Why this user may not queue anything for {@code device}, or null when they may: outside their devices, or refused
-     * by {@link AdminCommandPolicy#refusalFor} (marked wiped). Every route here that queues for a device asks; bulk skips
-     * such a device.
+     * by {@link AdminCommandPolicy#refusalFor} (marked wiped or unenrolled). Every route here that queues for a device
+     * asks; bulk skips such a device.
      */
     private Response queueRefusal(Device device) {
         if (!deviceDAO.isAccessibleToUser(device)) {
@@ -269,8 +269,8 @@ public class AgentAdminResource {
     }
 
     // =================================================================================================================
-    @ApiOperation(value = "Queue agent command", notes = "Queues an opaque command for a device. A device marked wiped is "
-            + "refused (error.agent.command.wiped).")
+    @ApiOperation(value = "Queue agent command", notes = "Queues an opaque command for a device. A device marked wiped "
+            + "or unenrolled is refused (error.agent.command.wiped / error.agent.command.unenrolled).")
     @POST
     @Path("/devices/{deviceId}/commands")
     @Consumes(MediaType.APPLICATION_JSON)
@@ -405,7 +405,7 @@ public class AgentAdminResource {
     // =================================================================================================================
     @ApiOperation(value = "Queue agent command for many devices",
             notes = "Fans one opaque command out to a list of device ids. Destructive types are rejected; "
-                    + "devices the user can't reach, or marked wiped, are skipped.")
+                    + "devices the user can't reach, or marked wiped or unenrolled, are skipped.")
     @POST
     @Path("/bulk/commands")
     @Consumes(MediaType.APPLICATION_JSON)
@@ -568,8 +568,8 @@ public class AgentAdminResource {
             if (!accessible.contains(row.getDeviceNumber())) continue;
             Integer cfgId = row.getConfigurationId();
             ConfigSyncSummary s = out.computeIfAbsent(cfgId, id -> { ConfigSyncSummary x = new ConfigSyncSummary(); x.setConfigurationId(id); return x; });
-            if (row.isWiped()) {
-                s.setWiped(s.getWiped() + 1);
+            if (row.isWiped() || row.isUnenrolled()) {
+                if (row.isWiped()) s.setWiped(s.getWiped() + 1);
                 continue;
             }
             s.setTotal(s.getTotal() + 1);

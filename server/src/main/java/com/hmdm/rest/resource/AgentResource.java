@@ -44,6 +44,7 @@ import com.hmdm.rest.json.agent.AgentEnrollRequest;
 import com.hmdm.rest.json.agent.AgentEnrollResponse;
 import com.hmdm.rest.json.agent.AgentProtocol;
 import com.hmdm.rest.json.agent.AgentTelemetryEvent;
+import com.hmdm.rest.resource.support.AdminCommandPolicy;
 import com.hmdm.util.AgentCapabilityTokens;
 import com.hmdm.util.CryptoUtil;
 import com.hmdm.util.WindowLimiter;
@@ -97,6 +98,9 @@ public class AgentResource {
     // A wiped device never checks in again under its old identity, so one that does, this long after its wipe was
     // delivered, didn't erase itself. The grace covers a check-in the agent may still make before the reset starts.
     static final long WIPE_GRACE_MS = 5L * 60L * 1000L;
+    // If the response delivering device.unenroll was lost, the agent never runs it; a check-in this long after the
+    // delivery without its result expires the command and clears the mark so the admin can send it again.
+    static final long UNENROLL_GRACE_MS = 5L * 60L * 1000L;
 
     // Ingestion caps: an authenticated device is still untrusted input. These bound what a single
     // check-in (potentially every 5s in foreground mode) can write into the database.
@@ -522,6 +526,17 @@ public class AgentResource {
                 if ("done".equals(status)) {
                     // A completed config.apply records which agent version applied it (config resync baseline).
                     commandDAO.recordConfigApplyDone(deviceNumber, commandId);
+                    if (commandDAO.completeUnenroll(deviceNumber, commandId, receivedAt)) {
+                        device.setUnenrolledAt(device.getUnenrolledAt() == null ? receivedAt : device.getUnenrolledAt());
+                        logger.info("Device {} reported its unenroll (command {}): credential revoked",
+                                deviceNumber, commandId);
+                    }
+                } else if (device.getUnenrolledAt() != null
+                        && ("failed".equals(status) || "unsupported".equals(status))
+                        && commandDAO.clearUnenrolledForCommand(deviceNumber, commandId)) {
+                    device.setUnenrolledAt(null);
+                    logger.info("Device {} reported its unenroll (command {}) {}: still managed",
+                            deviceNumber, commandId, status);
                 } else if (device.getWipedAt() != null && ("failed".equals(status) || "unsupported".equals(status))
                         && commandDAO.clearWipedForCommand(deviceNumber, commandId)) {
                     logger.info("Device {} reported its wipe (command {}) {}: no longer marked wiped",
@@ -560,17 +575,35 @@ public class AgentResource {
             appsRevision = stored == null ? null : stored.getAppsRevision();
         }
 
-        // Desired-state reconciliation: queue config.apply when the device drifted from its configuration (or now
-        // runs a different agent version), so the command rides THIS response instead of waiting for the next cycle.
-        configReconciler.reconcile(device, deviceTokens, appliedRevision, agentVersion, configAgentVersion, now,
-                receivedAt);
-        // Configuration apps: queue app.install for the apps its configuration gained (an app added, a new version, a
-        // move to another configuration) that the device doesn't have yet, so they ride this response too.
-        appReconciler.reconcile(device, deviceTokens, appsRevision, now);
-        // A staged agent update whose command expired (its result was lost) or was never queued: queue it again here.
-        rolloutRequeuer.requeue(device, now);
+        // An unenrolled device keeps no configuration, apps or agent updates: nothing new is queued for it. Its
+        // check-in is only there to carry the unenroll result (or events) out; the done result revokes the secret.
+        // A check-in after the grace with no result means the unenroll response was lost: expire it and unmark, so the
+        // admin can send it again (a late done result still completes it above).
+        if (device.getUnenrolledAt() != null && receivedAt - device.getUnenrolledAt() > UNENROLL_GRACE_MS) {
+            long cutoff = receivedAt - UNENROLL_GRACE_MS;
+            if (commandDAO.abandonDelivered(deviceNumber, AdminCommandPolicy.UNENROLL_COMMAND, cutoff, receivedAt,
+                    "no result: unenroll not confirmed") > 0
+                    && commandDAO.clearUnenrolledBefore(deviceNumber, cutoff)) {
+                device.setUnenrolledAt(null);
+                logger.info("Device {} checked in after its unenroll was delivered without a result: unmarked",
+                        deviceNumber);
+            }
+        }
+        boolean unenrolled = device.getUnenrolledAt() != null;
+        if (!unenrolled) {
+            // Desired-state reconciliation: queue config.apply when the device drifted from its configuration (or now
+            // runs a different agent version), so the command rides THIS response instead of waiting for the next cycle.
+            configReconciler.reconcile(device, deviceTokens, appliedRevision, agentVersion, configAgentVersion, now,
+                    receivedAt);
+            // Configuration apps: queue app.install for the apps its configuration gained (an app added, a new version, a
+            // move to another configuration) that the device doesn't have yet, so they ride this response too.
+            appReconciler.reconcile(device, deviceTokens, appsRevision, now);
+            // A staged agent update whose command expired (its result was lost) or was never queued: queue it again here.
+            rolloutRequeuer.requeue(device, now);
+        }
 
-        List<AgentCommand> pending = commandDAO.listPending(deviceNumber);
+        List<AgentCommand> pending = unenrolled ? java.util.Collections.<AgentCommand>emptyList()
+                : commandDAO.listPending(deviceNumber);
         List<com.hmdm.rest.json.agent.AgentCommand> commands = new ArrayList<>();
         for (AgentCommand stored : pending) {
             if (!AgentCapabilityTokens.isAllowed(stored.getRequiresCapability(), deviceTokens)) {
@@ -594,6 +627,14 @@ public class AgentResource {
                 if (WIPE_COMMAND.equals(stored.getType())) {
                     commandDAO.markWiped(deviceNumber, now);
                     logger.info("Device {} received its wipe (command {}): marked wiped", deviceNumber, stored.getId());
+                } else if (AdminCommandPolicy.isUnenroll(stored.getType())) {
+                    // Delivered: the device releases Device Owner and stops taking commands. Commands behind it in the
+                    // queue are not handed out in the same response.
+                    commandDAO.markUnenrolled(deviceNumber, now);
+                    device.setUnenrolledAt(now);
+                    logger.info("Device {} received its unenroll (command {}): marked unenrolled",
+                            deviceNumber, stored.getId());
+                    break;
                 }
             }
         }

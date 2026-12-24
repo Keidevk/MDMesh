@@ -69,7 +69,7 @@ function command(id: 'lock' | 'ring', label: string): ListRowActionContribution 
         ? {
             key: id,
             label,
-            disabled: device.wipedAt != null,
+            disabled: device.wipedAt != null || device.unenrolledAt != null,
             onSelect: () => void helpers.sendCommand([device], { label, request }),
           }
         : null,

@@ -13,6 +13,8 @@ import androidx.work.OneTimeWorkRequestBuilder
 import androidx.work.PeriodicWorkRequestBuilder
 import androidx.work.WorkManager
 import androidx.work.WorkerParameters
+import com.mdmesh.core.store.UnenrollState
+import com.mdmesh.core.store.UnenrollStateStore
 import dagger.assisted.Assisted
 import dagger.assisted.AssistedInject
 import java.util.concurrent.TimeUnit
@@ -27,21 +29,26 @@ class CheckInWorker @AssistedInject constructor(
     @Assisted appContext: Context,
     @Assisted params: WorkerParameters,
     private val coordinator: CheckInCoordinator,
+    private val unenroll: UnenrollStateStore,
 ) : CoroutineWorker(appContext, params) {
 
-    override suspend fun doWork(): Result = runCatching {
-        coordinator.runOnce()
-    }.fold(
-        onSuccess = { Result.success() },
-        onFailure = { t ->
-            Log.w(TAG, "check-in failed", t)
-            // Terminal server rejections (burned/expired token, enrollment off) can never succeed
-            // by retrying — fail so WorkManager doesn't hammer the enroll endpoint. Everything else
-            // (IO/timeout/5xx, and "no enrollment code" — the token may be persisted
-            // milliseconds later by the compliance activity) retries with exponential backoff.
-            if (isTerminalEnrollmentRejection(t)) Result.failure() else Result.retry()
-        },
-    )
+    override suspend fun doWork(): Result {
+        // Unenrolled: the server took the result and local state was erased. Nothing to sync or retry.
+        if (unenroll.state == UnenrollState.COMPLETED) return Result.success()
+        return runCatching {
+            coordinator.runOnce()
+        }.fold(
+            onSuccess = { Result.success() },
+            onFailure = { t ->
+                Log.w(TAG, "check-in failed", t)
+                // Terminal server rejections (burned/expired token, enrollment off) can never succeed
+                // by retrying — fail so WorkManager doesn't hammer the enroll endpoint. Everything else
+                // (IO/timeout/5xx, and "no enrollment code" — the token may be persisted
+                // milliseconds later by the compliance activity) retries with exponential backoff.
+                if (isTerminalEnrollmentRejection(t)) Result.failure() else Result.retry()
+            },
+        )
+    }
 
     private fun isTerminalEnrollmentRejection(t: Throwable): Boolean {
         if (t !is EnrollmentException) return false
@@ -145,6 +152,13 @@ class CheckInWorker @AssistedInject constructor(
                 ExistingWorkPolicy.APPEND_OR_REPLACE,
                 request,
             )
+        }
+
+        /** Stop the periodic check-in (an unenroll completed: the device is no longer managed). */
+        fun cancelPeriodic(context: Context) {
+            val workManager = WorkManager.getInstance(context)
+            workManager.cancelUniqueWork(UNIQUE_NAME)
+            workManager.cancelUniqueWork(LEGACY_START_NAME)
         }
 
         /** A one-time check-in that waits for a network; shared by [scheduleNow] and [scheduleAfterCurrent]. */

@@ -30,10 +30,12 @@ export interface CommandTemplate {
 }
 
 /** Why a command type isn't sent to several devices at once (isBulkForbidden). */
-export const BULK_FORBIDDEN_TEXT = 'Wipe, passcode reset and app uninstall are sent from the device’s page only.';
+export const BULK_FORBIDDEN_TEXT =
+  'Wipe, unenroll, passcode reset and app uninstall are sent from the device’s page only.';
 
 const commandMessages: Record<string, string> = {
   'error.agent.command.wiped': 'The device was wiped, so it takes no more commands.',
+  'error.agent.command.unenrolled': 'The device is unenrolled, so it takes no more commands.',
   'error.agent.command.noConfiguration': 'The device has no configuration, so there is no configured kiosk to return to.',
   'error.agent.command.serverOwned': 'The server sends the configuration itself. Use Retry apply on the device page.',
   'error.agent.command.bulkForbidden': BULK_FORBIDDEN_TEXT,
@@ -66,7 +68,13 @@ export interface BulkCommandResult {
  * What the bulk endpoint refuses (AdminCommandPolicy.BULK_FORBIDDEN_TYPES), lowercase: wipe, passcode reset, and an
  * app's uninstall or hide (app.setHidden is reserved: no agent handles it yet).
  */
-const BULK_FORBIDDEN_TYPES: readonly string[] = ['device.wipe', 'device.passcodereset', 'app.uninstall', 'app.sethidden'];
+const BULK_FORBIDDEN_TYPES: readonly string[] = [
+  'device.wipe',
+  'device.unenroll',
+  'device.passcodereset',
+  'app.uninstall',
+  'app.sethidden',
+];
 
 /** Whether the bulk endpoint refuses this command type, compared as the server compares it (trimmed, any case). */
 export const isBulkForbidden = (type: string): boolean => BULK_FORBIDDEN_TYPES.includes(type.trim().toLowerCase());
@@ -104,6 +112,8 @@ export interface CommandTemplateExt extends CommandTemplate {
   params?: ActionParam[];
   /** Confirmation strength required before queueing. */
   confirm?: 'simple' | 'type-to-confirm';
+  /** The word typed for type-to-confirm; defaults to WIPE (the factory reset template). */
+  confirmWord?: string;
   /** The title of the dialog that asks first ("Reboot device?"); defaults to `label`, which is the verb. */
   title?: string;
   /** Bucket for grouping in the UI. */
@@ -168,6 +178,18 @@ export const ACTION_TEMPLATES: CommandTemplateExt[] = [
       type: 'device.passcodeReset', requiresCapability: 'device.passcodeReset',
       payload: JSON.stringify({ newPassword: v.newPassword ?? '' }),
     }),
+  },
+  {
+    key: 'unenroll',
+    label: 'Unenroll device',
+    title: 'Unenroll device?',
+    group: 'destructive',
+    danger: true,
+    description:
+      'Removes MDMesh management without erasing the device: ends kiosk, lifts its settings and releases Device Owner. Apps and data stay. To manage it again, the device must be factory reset and enrolled with a new QR code.',
+    confirm: 'type-to-confirm',
+    confirmWord: 'UNENROLL',
+    request: { type: 'device.unenroll', requiresCapability: 'device.unenroll' },
   },
   {
     key: 'wipe', label: 'Factory reset', title: 'Factory reset?', group: 'destructive', danger: true,

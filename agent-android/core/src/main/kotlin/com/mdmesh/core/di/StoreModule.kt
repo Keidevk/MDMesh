@@ -1,5 +1,6 @@
 package com.mdmesh.core.di
 
+import android.content.Context
 import com.mdmesh.core.config.ServerAddress
 import com.mdmesh.core.config.ServerConfigStore
 import com.mdmesh.core.store.AgentDataStores
@@ -9,9 +10,12 @@ import com.mdmesh.core.store.DeviceIdentity
 import com.mdmesh.core.store.EnrollTokenProvider
 import com.mdmesh.core.store.EnrollTokenStore
 import com.mdmesh.core.store.KioskStateStore
+import com.mdmesh.core.store.SharedPrefsUnenrollStateStore
+import com.mdmesh.core.store.UnenrollStateStore
 import dagger.Module
 import dagger.Provides
 import dagger.hilt.InstallIn
+import dagger.hilt.android.qualifiers.ApplicationContext
 import dagger.hilt.components.SingletonComponent
 import javax.inject.Singleton
 
@@ -38,6 +42,11 @@ object StoreModule {
     @Provides
     @Singleton
     fun provideKioskStateStore(stores: AgentDataStores): KioskStateStore = DataStoreKioskStateStore(stores.kiosk)
+
+    @Provides
+    @Singleton
+    fun provideUnenrollStateStore(@ApplicationContext context: Context): UnenrollStateStore =
+        SharedPrefsUnenrollStateStore(context)
 
     @Provides
     fun provideServerAddress(store: ServerConfigStore): ServerAddress = store

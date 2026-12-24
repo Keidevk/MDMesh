@@ -104,6 +104,8 @@ public class Device implements CustomerData, Serializable {
     @ApiModelProperty(hidden = true)
     private Long wipedAt;
     @ApiModelProperty(hidden = true)
+    private Long unenrolledAt;
+    @ApiModelProperty(hidden = true)
     private String serial;
     @ApiModelProperty("Stable per-device hardware id (enrollment-specific id / ANDROID_ID)")
     private String hardwareId;
@@ -366,6 +368,15 @@ public class Device implements CustomerData, Serializable {
         this.wipedAt = wipedAt;
     }
 
+    /** When a device.unenroll command was delivered to the device, epoch millis; null if never unenrolled. */
+    public Long getUnenrolledAt() {
+        return unenrolledAt;
+    }
+
+    public void setUnenrolledAt(Long unenrolledAt) {
+        this.unenrolledAt = unenrolledAt;
+    }
+
     public String getSerial() {
         return serial;
     }
@@ -425,6 +436,7 @@ public class Device implements CustomerData, Serializable {
                 ", androidVersion='" + androidVersion + '\'' +
                 ", enrollTime='" + enrollTime + '\'' +
                 ", wipedAt=" + wipedAt +
+                ", unenrolledAt=" + unenrolledAt +
                 ", serial='" + serial + '\'' +
                 ", statusCode='" + statusCode + '\'' +
                 ", oldNumber='" + oldNumber + '\'' +

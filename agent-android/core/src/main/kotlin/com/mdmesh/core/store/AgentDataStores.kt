@@ -272,6 +272,7 @@ class AgentDataStores(
         fun deviceIdStore(): DeviceIdStore
         fun enrollTokenStore(): EnrollTokenStore
         fun kioskStateStore(): KioskStateStore
+        fun unenrollStateStore(): UnenrollStateStore
     }
 
     companion object {

@@ -176,6 +176,11 @@ public class DeviceView {
         return device.getWipedAt();
     }
 
+    @ApiModelProperty("When an unenroll (device.unenroll) was delivered to the device; absent if it wasn't unenrolled")
+    public Long getUnenrolledAt() {
+        return device.getUnenrolledAt();
+    }
+
     @ApiModelProperty("Device serial number")
     public String getSerial() {
         return device.getSerial();

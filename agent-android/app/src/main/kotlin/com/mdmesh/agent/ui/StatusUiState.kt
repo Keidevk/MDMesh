@@ -20,6 +20,8 @@ data class StatusUiState(
         /** [credentialsLost]: the server refused this device's credentials and could restore nothing (#188). */
         data class Known(val id: String, val credentialsLost: Boolean = false) : DeviceIdUi
         data class Enrolling(val lastError: String?, val lastErrorAtMs: Long?) : DeviceIdUi
+        /** An admin unenrolled the device: no longer managed; factory reset is needed to enroll it again. */
+        data object Unenrolled : DeviceIdUi
     }
 
     companion object {

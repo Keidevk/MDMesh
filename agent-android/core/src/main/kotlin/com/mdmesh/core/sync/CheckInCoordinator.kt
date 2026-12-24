@@ -13,6 +13,8 @@ import com.mdmesh.core.telemetry.TelemetrySource
 import com.mdmesh.proto.AgentCheckInRequest
 import com.mdmesh.proto.EventType
 import androidx.annotation.VisibleForTesting
+import com.mdmesh.core.store.UnenrollState
+import com.mdmesh.core.unenroll.UnenrollSync
 import com.mdmesh.policy.factoryreset.FactoryResetWipeHold
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CompletableDeferred
@@ -69,6 +71,11 @@ class CheckInCoordinator @Inject constructor(
      * check-in.
      */
     private val wipeHold: FactoryResetWipeHold = FactoryResetWipeHold(),
+    /**
+     * Unenroll state machine: resumes a release cut off mid-way, re-queues a missing result, and erases local state
+     * once the server has taken the result (or refused a check-in with the already-revoked credentials).
+     */
+    private val unenroll: UnenrollSync = UnenrollSync.None,
 ) {
 
     @VisibleForTesting
@@ -217,8 +224,15 @@ class CheckInCoordinator @Inject constructor(
         private const val HAND_OFF_RETRY_MS = 10L
     }
 
+    @Suppress("ReturnCount") // Early exits for an already-completed device and an unauthorized unenroll result.
     private suspend fun cycle(): Boolean {
+        if (unenroll.state == UnenrollState.COMPLETED) return false
         wipeHold.expireIfDue()
+        // Finish an unenroll cut off by a process death, and make sure its done result is queued, before draining
+        // results so the recovered result can go out in this very check-in.
+        unenroll.recover()?.let { recovered ->
+            if (!pending.hasCommand(recovered.commandId)) pending.add(listOf(recovered))
+        }
         val deviceId = enrollment.ensureEnrolled()
         val authorization = "Bearer ${identity.secret().orEmpty()}"
         val matrix = capabilitySource.matrix(deviceId)
@@ -247,6 +261,12 @@ class CheckInCoordinator @Inject constructor(
 
         val data = response.data
         if (!response.isOk || data == null) {
+            // The server revokes the device secret only after recording a done unenroll: an unauthorized refusal
+            // while the result was pending means it was taken, so erase local state instead of retrying forever.
+            if (unenroll.completeOnUnauthorized(response.message)) {
+                pending.clear()
+                return false
+            }
             pending.restore(acks)
             eventSink.restore(bufferedEvents)
             throw CheckInException(response.message ?: "check-in rejected")
@@ -268,6 +288,10 @@ class CheckInCoordinator @Inject constructor(
             pending.add(listOf(result))
             // Record each command outcome as a timeline event (flushed next cycle).
             eventSink.record(EventType.COMMAND_RESULT, "${result.commandId}:${result.status}")
+        }
+        // The unenroll result was just taken and nothing else is waiting: erase credentials and local state.
+        if (unenroll.state == UnenrollState.UNENROLLED && pending.isEmpty()) {
+            unenroll.completeAfterReport()
         }
         return data.commands.isNotEmpty()
     }

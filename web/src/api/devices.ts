@@ -51,6 +51,9 @@ export interface DeviceView {
   oldNumber?: string;
   launcherPkg?: string;
   groups?: { id: number; name: string }[];
+  /** When the server delivered an unenroll (device.unenroll) to it, ms since epoch; absent when it was not unenrolled.
+ *  The agent released Device Owner and stopped reporting; apps and data stayed on the device. */
+  unenrolledAt?: number;
   /** When the server delivered a factory reset (device.wipe) to it, ms since epoch; absent when it was not wiped.
    *  The device erases itself before it can report, so it never checks in again under this record. */
   wipedAt?: number;

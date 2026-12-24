@@ -3326,4 +3326,13 @@
         <rollback/>
     </changeSet>
 
+    <changeSet id="26.12.24-devices-unenrolledAt" author="mdmesh" context="common">
+        <comment>Column,new: devices#unenrolledAt, epoch millis: when a device.unenroll command was delivered to the
+            device. The device releases Device Owner without a factory reset and stops checking in after reporting
+            the result; the mark is cleared when the agent reports the unenroll failed or unsupported. A device with
+            this set takes no more commands and is left out of configuration reconciliation and rollouts.</comment>
+        <sql>ALTER TABLE devices ADD COLUMN unenrolledAt BIGINT;</sql>
+        <rollback>ALTER TABLE devices DROP COLUMN unenrolledAt;</rollback>
+    </changeSet>
+
 </databaseChangeLog>

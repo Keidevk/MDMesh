@@ -8,6 +8,8 @@ import android.util.Log
 import com.mdmesh.core.config.ConfigApplier
 import com.mdmesh.core.di.AgentScope
 import com.mdmesh.core.install.InstallManager
+import com.mdmesh.core.store.UnenrollState
+import com.mdmesh.core.store.UnenrollStateStore
 import com.mdmesh.core.sync.CheckInCoordinator
 import com.mdmesh.core.sync.Heartbeat
 import com.mdmesh.core.sync.SyncStatus
@@ -37,9 +39,11 @@ class KeepAliveReceiver : BroadcastReceiver() {
     @Inject lateinit var configApplier: ConfigApplier
     @Inject lateinit var syncStatus: SyncStatus
     @Inject lateinit var installManager: InstallManager
+    @Inject lateinit var unenrollState: UnenrollStateStore
     @Inject @AgentScope lateinit var scope: CoroutineScope
 
     override fun onReceive(context: Context, intent: Intent) {
+        if (unenrollState.state == UnenrollState.COMPLETED) return
         // Re-arm the next alarm BEFORE the check-in (FLAG_UPDATE_CURRENT makes it idempotent):
         // if the check-in hangs or the process is killed mid-flight, the heartbeat chain survives.
         WakeKeepAlive.schedule(context)

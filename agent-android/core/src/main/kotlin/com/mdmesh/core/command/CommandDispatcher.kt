@@ -31,6 +31,7 @@ class CommandDispatcher(
     handlers: List<CommandHandler>,
     private val nowEpochSeconds: () -> Long = { System.currentTimeMillis() / 1000 },
     private val wiping: () -> Boolean = { false },
+    private val unenrolling: () -> Boolean = { false },
 ) {
 
     private val handlersByType: Map<String, CommandHandler> = handlers.associateBy { it.type }
@@ -42,6 +43,9 @@ class CommandDispatcher(
         }
         if (command.type !in RUN_WHILE_WIPING && wiping()) {
             return CommandResults.expired(command, NOT_RUN_WIPING)
+        }
+        if (command.type !in RUN_WHILE_UNENROLLING && unenrolling()) {
+            return CommandResults.expired(command, NOT_RUN_UNENROLLING)
         }
 
         // Run each command id at most once per process (defence over server delivered-marking).
@@ -68,5 +72,8 @@ class CommandDispatcher(
     companion object {
         const val NOT_RUN_WIPING = "not run: a factory reset is under way"
         val RUN_WHILE_WIPING = setOf(DeviceAction.WIPE, DeviceAction.CONFIG_APPLY, PolicyApplyHandler.TYPE)
+
+        const val NOT_RUN_UNENROLLING = "not run: the device is being unenrolled"
+        val RUN_WHILE_UNENROLLING = setOf(DeviceAction.UNENROLL)
     }
 }

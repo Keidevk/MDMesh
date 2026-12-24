@@ -13,4 +13,7 @@ interface DeviceIdentity {
 
     /** Persist the device id and its secret together (atomically, post-enrollment). */
     suspend fun saveCredentials(id: String, secret: String?)
+
+    /** Forget the device id and secret (an unenroll completed: the device is no longer managed). */
+    suspend fun clear() {}
 }
