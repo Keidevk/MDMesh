@@ -3399,4 +3399,29 @@
         <rollback>ALTER TABLE devices DROP COLUMN unenrolledAt;</rollback>
     </changeSet>
 
+    <changeSet id="26.12.29-users-superadmin-edit-devices" author="mdmesh" context="common">
+        <comment>Permission,link: give every Super-Admin role the edit_devices permission explicitly, so the console's
+            device actions (including Unenroll device) are granted in the stored role as well as by the server's
+            super-admin bypass. Additive and idempotent: inserts the permission only if missing and only the missing
+            role grants. Existing roles, permissions and data are untouched.</comment>
+        <sql>
+            INSERT INTO permissions (name, description)
+            SELECT 'edit_devices', 'Access to devices'
+            WHERE NOT EXISTS (
+                SELECT 1 FROM permissions WHERE lower(name) = 'edit_devices'
+            );
+
+            INSERT INTO userRolePermissions (roleId, permissionId)
+            SELECT r.id, p.id
+            FROM userroles r, permissions p
+            WHERE r.superadmin = TRUE
+              AND lower(p.name) = 'edit_devices'
+              AND NOT EXISTS (
+                  SELECT 1 FROM userRolePermissions urp
+                  WHERE urp.roleId = r.id AND urp.permissionId = p.id
+              );
+        </sql>
+        <rollback/>
+    </changeSet>
+
 </databaseChangeLog>
