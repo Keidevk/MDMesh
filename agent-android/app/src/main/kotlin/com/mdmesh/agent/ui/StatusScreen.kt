@@ -124,6 +124,7 @@ class StatusScreen(
             StatusUiState.DeviceIdUi.Loading -> deviceId.setText(R.string.status_placeholder)
             is StatusUiState.DeviceIdUi.Known -> deviceId.text = breakHints(id.id)
             is StatusUiState.DeviceIdUi.Enrolling -> deviceId.setText(R.string.status_enrolling)
+            StatusUiState.DeviceIdUi.Unenrolled -> deviceId.setText(R.string.status_unenrolled)
         }
         // TalkBack reads the value itself, not the display text with its break hints.
         val spoken = (id as? StatusUiState.DeviceIdUi.Known)?.id ?: deviceId.text

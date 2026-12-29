@@ -49,7 +49,7 @@ public class RolloutRequeuer {
      *  @throws com.hmdm.persistence.DeviceGoneException the device was deleted meanwhile; nothing else is thrown */
     public boolean requeue(Device device, long now) {
         try {
-            if (device == null) return false;
+            if (device == null || device.getUnenrolledAt() != null) return false;
             AgentRollout r = rolloutDAO.findActiveByCustomer(device.getCustomerId());
             if (r == null) return false;
             String number = device.getNumber();

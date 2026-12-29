@@ -211,6 +211,7 @@ export interface DeviceView {
         id: number;
         name: string;
     }[];
+    unenrolledAt?: number;
     wipedAt?: number;
 }
 

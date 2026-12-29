@@ -40,6 +40,12 @@ object WakeKeepAlive {
         set(AlarmManager.ELAPSED_REALTIME_WAKEUP, now + INTERVAL_MS)
     }
 
+    /** Cancel the next heartbeat (an unenroll completed: no check-in should wake the device again). */
+    fun cancel(context: Context) {
+        val am = context.getSystemService(Context.ALARM_SERVICE) as AlarmManager
+        am.cancel(pendingIntent(context))
+    }
+
     private fun pendingIntent(context: Context): PendingIntent {
         val intent = Intent(context, KeepAliveReceiver::class.java)
         // Alarm broadcast carries no result extras, so IMMUTABLE is correct here.

@@ -37,7 +37,7 @@ class DeviceIdStore(private val store: DataStore<Preferences>) : DeviceIdentity 
         }
     }
 
-    suspend fun clear() {
+    override suspend fun clear() {
         store.edit {
             it.remove(KEY_DEVICE_ID)
             it.remove(KEY_DEVICE_SECRET)

@@ -28,8 +28,18 @@ public class AdminCommandPolicyTest {
     }
 
     @Test
+    public void anUnenrolledDeviceTakesNoCommandAndAnUnmarkedOneDoes() {
+        Device device = new Device();
+        assertNull(AdminCommandPolicy.refusalFor(device));
+        device.setUnenrolledAt(1000L);
+        assertEquals("error.agent.command.unenrolled", AdminCommandPolicy.refusalFor(device));
+        assertTrue(AdminCommandPolicy.isUnenroll(" Device.Unenroll "));
+        assertFalse(AdminCommandPolicy.isUnenroll("device.wipe"));
+    }
+
+    @Test
     public void destructiveTypesNeverGoOutInBulkInAnyCase() {
-        for (String type : new String[]{"device.wipe", "Device.PasscodeReset", " app.uninstall ", "APP.SETHIDDEN"}) {
+        for (String type : new String[]{"device.wipe", "device.unenroll", "Device.PasscodeReset", " app.uninstall ", "APP.SETHIDDEN"}) {
             assertTrue(type, AdminCommandPolicy.isBulkForbidden(type));
         }
         for (String type : new String[]{"device.lock", "device.reboot", "kiosk.enter", "kiosk.exit", "app.install",

@@ -119,6 +119,29 @@ class PendingResults(private val backup: Backup = Backup.None) {
         persist()
     }
 
+    /** True when no result is waiting or in flight: the unenroll cleanup can erase the credentials. */
+    @Synchronized
+    fun isEmpty(): Boolean {
+        load()
+        return inFlight.isEmpty() && buffer.isEmpty()
+    }
+
+    /** Whether a result for [commandId] is waiting or in flight (recovery must not queue it twice). */
+    @Synchronized
+    fun hasCommand(commandId: String): Boolean {
+        load()
+        return inFlight.any { it.commandId == commandId } || buffer.any { it.commandId == commandId }
+    }
+
+    /** Drop everything (after an unenroll result was taken, or the server already refused further check-ins). */
+    @Synchronized
+    fun clear() {
+        load()
+        inFlight.clear()
+        buffer.clear()
+        backup.write(null)
+    }
+
     private fun persist() {
         val all = inFlight + buffer
         backup.write(if (all.isEmpty()) null else ProtocolJson.json.encodeToString(SERIALIZER, all))

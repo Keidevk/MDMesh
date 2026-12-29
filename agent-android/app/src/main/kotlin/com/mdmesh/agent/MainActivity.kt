@@ -13,6 +13,8 @@ import com.mdmesh.agent.ui.DialogSlot
 import com.mdmesh.agent.ui.MdmDialog
 import com.mdmesh.agent.ui.StatusScreen
 import com.mdmesh.core.action.NotificationPermissionAccess
+import com.mdmesh.core.store.UnenrollState
+import com.mdmesh.core.store.UnenrollStateStore
 import dagger.hilt.android.AndroidEntryPoint
 import kotlinx.coroutines.launch
 import javax.inject.Inject
@@ -30,6 +32,7 @@ import javax.inject.Inject
 class MainActivity : ComponentActivity() {
 
     @Inject lateinit var notificationPermission: NotificationPermissionAccess
+    @Inject lateinit var unenrollState: UnenrollStateStore
 
     private val model: StatusViewModel by viewModels()
     /** The Return to kiosk confirmation; reopened after a rotation. */
@@ -55,7 +58,10 @@ class MainActivity : ComponentActivity() {
         // the Doze exemption silently, so the safest behaviour is to not interrupt.
         // Start the near-real-time command channel (foreground poll loop). Starting from the
         // launcher activity keeps us in the foreground-start allowance on Android 12+.
-        ContextCompat.startForegroundService(this, Intent(this, CheckInService::class.java))
+        // After an unenroll the agent is a plain app: no service, no socket, no check-ins.
+        if (unenrollState.state != UnenrollState.COMPLETED) {
+            ContextCompat.startForegroundService(this, Intent(this, CheckInService::class.java))
+        }
         // Reopen the confirmation a rotation closed, if returning is still possible (the button says so).
         dialogs.restore(savedInstanceState)
         if (dialogs.takeRestored() == DIALOG_RETURN && model.state.value.kiosk.returnEnabled) confirmReturnToKiosk()

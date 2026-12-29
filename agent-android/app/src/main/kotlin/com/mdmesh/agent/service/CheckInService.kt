@@ -24,6 +24,8 @@ import com.mdmesh.core.install.InstallManager
 import com.mdmesh.core.power.PowerModeStore
 import com.mdmesh.core.store.AgentDataStores
 import com.mdmesh.core.store.DeviceIdentity
+import com.mdmesh.core.store.UnenrollState
+import com.mdmesh.core.store.UnenrollStateStore
 import com.mdmesh.core.sync.CheckInCoordinator
 import com.mdmesh.core.sync.CredentialsFollower
 import com.mdmesh.core.sync.SyncStatus
@@ -60,6 +62,7 @@ class CheckInService : LifecycleService() {
     @Inject lateinit var installManager: InstallManager
     @Inject lateinit var syncStatus: SyncStatus
     @Inject lateinit var dataStores: AgentDataStores
+    @Inject lateinit var unenrollState: UnenrollStateStore
 
     @Volatile private var started = false
     @Volatile private var interactiveUntil = 0L
@@ -118,6 +121,10 @@ class CheckInService : LifecycleService() {
 
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
         super.onStartCommand(intent, flags, startId)
+        if (unenrollState.state == UnenrollState.COMPLETED) {
+            stopSelf()
+            return START_NOT_STICKY
+        }
         startAsForeground()
         val first = !started
         started = true

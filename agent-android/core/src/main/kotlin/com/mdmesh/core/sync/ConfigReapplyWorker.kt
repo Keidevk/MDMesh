@@ -68,6 +68,13 @@ class ConfigReapplyWorker @AssistedInject constructor(
         fun scheduleAfterHold(context: Context) =
             enqueue(context, AFTER_HOLD_NAME, ExistingWorkPolicy.APPEND_OR_REPLACE)
 
+        /** Drop both pending re-applies (an unenroll completed: nothing should be re-asserted on the next boot). */
+        fun cancelAll(context: Context) {
+            val workManager = WorkManager.getInstance(context)
+            workManager.cancelUniqueWork(UNIQUE_NAME)
+            workManager.cancelUniqueWork(AFTER_HOLD_NAME)
+        }
+
         private fun enqueue(context: Context, name: String, policy: ExistingWorkPolicy) {
             WorkManager.getInstance(context).enqueueUniqueWork(
                 name, policy, OneTimeWorkRequestBuilder<ConfigReapplyWorker>().build(),

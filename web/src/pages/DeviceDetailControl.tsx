@@ -619,6 +619,11 @@ export function RemoteActions({
               Reset passcode
             </Button>
           </Tooltip>
+          <Tooltip content={TEMPLATE.unenroll.description}>
+            <Button variant="danger" icon={<IconExitKiosk />} disabled={busy} onClick={() => send('unenroll')}>
+              Unenroll device
+            </Button>
+          </Tooltip>
           <Tooltip content={TEMPLATE.wipe.description}>
             <Button variant="danger" icon={<IconFactoryReset />} disabled={busy} onClick={() => send('wipe')}>
               Factory reset
@@ -670,8 +675,9 @@ export function ActionDialog({
   const formId = useId();
   const t = template;
   const typeToConfirm = t.confirm === 'type-to-confirm';
+  const confirmWord = t.confirmWord ?? 'WIPE';
   const canSend = typeToConfirm
-    ? confirmText === 'WIPE'
+    ? confirmText === confirmWord
     : !t.params?.some((p) => p.required && !values[p.key]);
   const hasInputs = (t.params?.length ?? 0) > 0 || typeToConfirm;
   const irreversible = t.group === 'destructive';
@@ -732,7 +738,7 @@ export function ActionDialog({
             <Field
               label={
                 <>
-                  Type <strong>WIPE</strong> to confirm
+                  Type <strong>{confirmWord}</strong> to confirm
                 </>
               }
             >

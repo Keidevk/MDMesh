@@ -161,6 +161,8 @@ public class ConfigReconciler {
      */
     public boolean reconcile(Device device, Set<String> deviceTokens, String appliedRevision,
                              String agentVersion, String configAgentVersion, long now, long receivedAt) {
+        // An unenrolled device keeps no configuration: nothing is queued for it.
+        if (device != null && device.getUnenrolledAt() != null) return false;
         try {
             // Cost short-circuit only: an old agent without the capability pays nothing (no config/app
             // query at all). ConfigReconcileDecision.decide still re-checks this same gate below.

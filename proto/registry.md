@@ -74,6 +74,7 @@ string, except `configApply` and `kioskClearPinLockout`.
 | `ringStop` | `device.ringStop` | `device.ringStop` |
 | `passcodeReset` | `device.passcodeReset` | `device.passcodeReset` |
 | `wipe` | `device.wipe` | `device.wipe` |
+| `unenroll` | `device.unenroll` | `device.unenroll` |
 | `powerMode` | `device.powerMode` | `device.powerMode` |
 | `locationMode` | `device.locationMode` | `device.locationMode` |
 | `configApply` | `device.configApply` | `config.apply` |
@@ -104,6 +105,7 @@ string, except `configApply` and `kioskClearPinLockout`.
 | `device.ringStop` | `device.ringStop` | none |
 | `device.passcodeReset` | `device.passcodeReset` | `{ newPassword }` (empty clears it) |
 | `device.wipe` | `device.wipe` | none |
+| `device.unenroll` | `device.unenroll` | none (DO). Releases management without a factory reset: ends kiosk, releases every applied policy/app-permission override/EFRP, clears stored config and calls `clearDeviceOwnerApp`; the agent then clears its credentials and stops. Device data stays; re-enrolling needs a factory reset. Console: "Unenroll device" (single device, type-to-confirm) |
 | `device.powerMode` | `device.powerMode` | `{ mode: "adaptive" \| "alwaysOn" }` |
 | `device.locationMode` | `device.locationMode` (`device.locationOff` for `off`) | `{ mode: "passive" \| "active" \| "off" }`; `off` (1.4) reads no location at all |
 | `app.launch` | — | `{ packageName, activity? }`. Planned: no agent handler yet (a device replies `unsupported`). |

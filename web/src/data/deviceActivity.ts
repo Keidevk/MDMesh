@@ -9,6 +9,7 @@ const COMMAND_NAMES: Record<string, string> = {
   'device.lock': 'Lock',
   'device.reboot': 'Reboot',
   'device.wipe': 'Factory reset',
+  'device.unenroll': 'Unenroll',
   'device.passcodeReset': 'Reset passcode',
   'device.alert': 'Send alert',
   'device.lockscreenMessage': 'Lock-screen message',

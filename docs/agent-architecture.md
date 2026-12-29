@@ -181,6 +181,24 @@ device shows isn't reported yet.
 - A server outage that long, or a user cutting the device off, also triggers this. Any configuration change (a new
   revision) applies Off again.
 
+### Unenroll (`device.unenroll`)
+
+`device.unenroll` releases the device from Device Owner management **without a factory reset** (capability token
+`device.unenroll`, agent key `unenroll`). The server marks the device `devices.unenrolledAt` when the command is
+delivered: it stops reconciling configuration/apps/rollouts, hands out no further commands, and clears the mark if the
+agent reports `failed`/`unsupported`. On `done` the server voids the device secret so that identity cannot check in
+again.
+
+The agent runs the release under the configuration lock: exits kiosk (including ad-hoc), sets every supported toggle to
+its unrestricted value or releases it, releases every explicit app-permission override and Enhanced FRP, clears the
+stored configuration, lifts lock-task/HOME/extra restrictions, and last calls `clearDeviceOwnerApp` (deprecated API
+26, still the only way for a Device Owner app to release itself without a reset) and verifies the app is no longer
+Device Owner. The unenroll state is persisted (`mdm_unenroll`): a crash mid-way is resumed by the next check-in, and a
+`done` result is re-queued if needed. After the check-in carrying the result succeeds (or is refused `unauthorized`,
+which only happens after the server recorded the result and revoked the secret), the agent erases its credentials,
+enrollment token, pending results, configuration and scheduled work and stays as a plain, unmanaged app. Device data
+and apps remain; re-enrolling as Device Owner requires a factory reset.
+
 ### Configuration apps (`app.install`)
 
 `config.apply` carries no app list: the apps a configuration marks Install reach a device as `app.install` commands.

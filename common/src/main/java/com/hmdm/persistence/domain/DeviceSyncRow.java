@@ -18,4 +18,6 @@ public class DeviceSyncRow {
     private boolean lastApplyDeferred;
     /** devices.wipedAt is set: the device erased itself and can't report a new revision. */
     private boolean wiped;
+    /** devices.unenrolledAt is set: the device left management and can't report a new revision. */
+    private boolean unenrolled;
 }

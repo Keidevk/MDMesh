@@ -4,7 +4,7 @@ import { commandErrorText, isBulkForbidden } from './commands';
 
 describe('isBulkForbidden', () => {
   it('refuses what the server refuses in bulk, in any case', () => {
-    for (const type of ['device.wipe', 'device.passcodeReset', 'app.uninstall', ' App.Uninstall ', 'app.setHidden']) {
+    for (const type of ['device.wipe', 'device.unenroll', 'device.passcodeReset', 'app.uninstall', ' App.Uninstall ', 'app.setHidden']) {
       expect(isBulkForbidden(type)).toBe(true);
     }
   });
@@ -23,6 +23,12 @@ describe('commandErrorText', () => {
     );
   });
 
+  it('says why an unenrolled device takes no command', () => {
+    expect(commandErrorText(new ApiError('error.agent.command.unenrolled', 'ERROR', 200))).toBe(
+      'The device is unenrolled, so it takes no more commands.',
+    );
+  });
+
   it('says what each refusal means in plain words', () => {
     const text = (key: string) => commandErrorText(new ApiError(key, 'ERROR', 200));
     expect(text('error.agent.command.noConfiguration')).toBe(
@@ -32,7 +38,7 @@ describe('commandErrorText', () => {
       'The server sends the configuration itself. Use Retry apply on the device page.',
     );
     expect(text('error.agent.command.bulkForbidden')).toBe(
-      'Wipe, passcode reset and app uninstall are sent from the device’s page only.',
+      'Wipe, unenroll, passcode reset and app uninstall are sent from the device’s page only.',
     );
     expect(text('error.agent.device.unknown')).toBe('The server has no device with this number. It may have been deleted.');
   });
