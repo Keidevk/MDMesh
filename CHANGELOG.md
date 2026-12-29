@@ -7,6 +7,35 @@ security issue has a Security section, and only such a release has one. Feature 
 weeks; patch releases (0.x.y) only for a security fix or something broken in the field. Each PR adds its line under
 Unreleased.
 
+## Unreleased
+
+## v0.6.2 — 2026-12-29
+
+Upgrading
+- Schema changes are additive: `devices.unenrolledAt`, the Tienda plugin tables and their permissions are added;
+  existing tables, columns and data are kept. On private installs the initial `admin` account is promoted to
+  Super-Admin (and repaired at startup), so it can see every device action.
+- Unenroll device needs an agent that advertises `device.unenroll` (this release). Older agents keep working and
+  update from Settings → Agent rollout as usual.
+
+New
+- Tienda extension: inventory with phone units and IMEI photos, clients with photos and documents, sales with cash or
+  installment plans, payments, statistics, sale PDF documents and mobile-payment kiosk data. Roles gain
+  `plugin_tienda_view`, `plugin_tienda_edit`, `plugin_tienda_manage`, `plugin_tienda_initial` and
+  `plugin_tienda_delete_unit` permissions.
+- Devices: **Unenroll device** releases Device Owner without a factory reset from the device's Control tab, keeping
+  apps and data on the phone; the device leaves management and takes no more commands.
+- Devices: enrollment reports the IMEI when readable, and the console shows it in the device list and detail.
+- Tienda: blocking a sold phone locks it in the MDMesh kiosk; unlocking closes the kiosk. Sales can upload their PDF
+  document and registered units can be deleted with the new permission.
+
+Fixes
+- Private installs: an initial `admin` account left as Admin is promoted to Super-Admin by migration and at startup,
+  restoring the Super-Admin role, its permission and the device actions it unlocks.
+
+Under the hood
+- Agent: `device.unenroll` action, capability token and architecture notes.
+
 ## v0.6.1 — 2026-11-25
 
 Fixes
