@@ -81,58 +81,58 @@ describe.each([
   it('the device page: quick actions, remote actions and the rename pencil, its reads kept', async () => {
     open('/devices/WH-1', user);
     const panel = within(await screen.findByRole('tabpanel'));
-    await panel.findByRole('button', { name: 'View all activity' });
-    expectShown(screen.queryAllByRole('toolbar', { name: 'Quick actions' }));
-    expectShown(panel.queryAllByText('Remote actions'));
-    expectShown(screen.queryAllByRole('button', { name: /Rename device/ }));
-    expect(screen.getAllByRole('tab').map((t) => t.textContent)).toEqual(expect.arrayContaining(['Control', 'Telemetry', 'Location']));
+    await panel.findByRole('button', { name: 'Ver toda la actividad' });
+    expectShown(screen.queryAllByRole('toolbar', { name: 'Acciones rápidas' }));
+    expectShown(panel.queryAllByText('Acciones remotas'));
+    expectShown(screen.queryAllByRole('button', { name: /Cambiar nombre del dispositivo/ }));
+    expect(screen.getAllByRole('tab').map((t) => t.textContent)).toEqual(expect.arrayContaining(['Control', 'Telemetría', 'Ubicación']));
   });
 
   it('the Devices list: Sync, the row menu, selection and Enroll, the list kept', async () => {
     open('/devices', user);
     await main().findByRole('link', { name: /Front desk/ });
-    expectShown(main().queryAllByRole('button', { name: 'Sync now: WH-1' }));
-    expectShown(main().queryAllByRole('button', { name: 'More actions for WH-1' }));
-    expectShown(main().queryAllByRole('checkbox', { name: 'Select WH-1' }));
-    expectShown(main().queryAllByRole('link', { name: 'Enroll device' }));
+    expectShown(main().queryAllByRole('button', { name: 'Sincronizar ahora: WH-1' }));
+    expectShown(main().queryAllByRole('button', { name: 'Más acciones para WH-1' }));
+    expectShown(main().queryAllByRole('checkbox', { name: 'Seleccionar WH-1' }));
+    expectShown(main().queryAllByRole('link', { name: 'Inscribir dispositivo' }));
   });
 
   it('the Overview: Enroll, and Sync now on a device out of sync (its name links to it either way)', async () => {
     open('/', user);
     // The row's action once the probe has found the device out of sync; the device's name is the row's link.
-    const sync = () => main().queryAllByRole('button', { name: 'Sync now: Front desk' });
+    const sync = () => main().queryAllByRole('button', { name: 'Sincronizar ahora: Front desk' });
     // Every role waits for the probe's answer (the row's reason), so a missing Sync now is the role's, not the probe's.
-    const attention = within(await main().findByRole('table', { name: 'Devices that need attention' }));
-    await attention.findByText(/Configuration out of sync|Configuration failed to apply/);
+    const attention = within(await main().findByRole('table', { name: 'Dispositivos que requieren atención' }));
+    await attention.findByText(/Configuración desincronizada|Error al aplicar la configuración/);
     expect(attention.getAllByRole('link', { name: /Front desk/ }).length > 0).toBe(true);
     expectShown(sync());
-    expectShown(main().queryAllByRole('link', { name: 'Enroll device' }));
+    expectShown(main().queryAllByRole('link', { name: 'Inscribir dispositivo' }));
   });
 
   it('Settings: the rollout’s buttons and the Enroll link, the rollout itself kept', async () => {
     open('/settings', user);
-    await main().findByText(/Updating the agent to/);
-    expectShown(main().queryAllByRole('button', { name: 'Cancel rollout' }));
-    expectShown(main().queryAllByRole('button', { name: 'Promote to everyone else' }));
-    expectShown(main().queryAllByRole('link', { name: 'Enroll a device' }));
+    await main().findByText(/Actualizando el agente a/);
+    expectShown(main().queryAllByRole('button', { name: 'Cancelar despliegue' }));
+    expectShown(main().queryAllByRole('button', { name: 'Promover a todos los demás' }));
+    expectShown(main().queryAllByRole('link', { name: 'Inscribir un dispositivo' }));
   });
 
   it('Apps: Deploy, and the checksum and remove entries (edit_application_versions, edit_applications), the library kept', async () => {
     open('/apps', user);
     await main().findByText('com.acme.scanner');
-    expectShown(main().queryAllByRole('button', { name: 'Deploy Scanner' }));
-    const headers = within(main().getByRole('table', { name: 'Library' })).getAllByRole('columnheader');
-    expect(headers.map((h) => h.textContent)).toEqual(['App', 'Version', 'Source', 'Checksum', 'Used in', ...(shown ? ['Actions'] : [])]);
-    expect(main().getByText('Legacy has no SHA-256 checksum.')).toBeTruthy();
-    expectShown(main().queryAllByRole('button', { name: 'Add checksum' }));
+    expectShown(main().queryAllByRole('button', { name: 'Desplegar Scanner' }));
+    const headers = within(main().getByRole('table', { name: 'Biblioteca' })).getAllByRole('columnheader');
+    expect(headers.map((h) => h.textContent)).toEqual(['Aplicación', 'Versión', 'Origen', 'Suma de verificación', 'Usada en', ...(shown ? ['Acciones'] : [])]);
+    expect(main().getByText('Legacy no tiene suma de verificación SHA-256.')).toBeTruthy();
+    expectShown(main().queryAllByRole('button', { name: 'Agregar suma de verificación' }));
     // Only a role that can add the checksum is told to.
-    expectShown(main().queryAllByText(/Add the checksum before deploying it/));
-    const more = main().queryAllByRole('button', { name: 'More for Scanner' });
+    expectShown(main().queryAllByText(/Agrega la suma de verificación antes de desplegarlo/));
+    const more = main().queryAllByRole('button', { name: 'Más para Scanner' });
     expectShown(more);
     if (more.length) {
       fireEvent.click(more[0]);
       const items = within(await screen.findByRole('menu')).getAllByRole('menuitem').map((m) => m.textContent);
-      expect(items).toEqual(['SHA-256 checksum', 'Remove from library']);
+      expect(items).toEqual(['Suma de verificación SHA-256', 'Quitar de la biblioteca']);
     }
   });
 });
@@ -152,13 +152,13 @@ describe.each([
 ])('Settings → Updates as $role (deploymentAdmin: $shown)', ({ user, shown }) => {
   it('offers Check now, the update and the automatic-updates switch, the status kept', async () => {
     open('/settings', user);
-    const card = within(await screen.findByRole('region', { name: 'Updates' }));
-    await card.findByText(/is ready/);
-    expect(card.getByText(/Checked/)).toBeTruthy();
-    expect(card.queryAllByRole('button', { name: 'Check now' }).length > 0).toBe(shown);
-    expect(card.queryAllByRole('button', { name: /Update server and console/ }).length > 0).toBe(shown);
+    const card = within(await screen.findByRole('region', { name: 'Actualizaciones' }));
+    await card.findByText(/está lista/);
+    expect(card.getByText(/Comprobado/)).toBeTruthy();
+    expect(card.queryAllByRole('button', { name: 'Comprobar ahora' }).length > 0).toBe(shown);
+    expect(card.queryAllByRole('button', { name: /Actualizar servidor y consola/ }).length > 0).toBe(shown);
     // Everyone sees the switch; only the deployment admin can turn it (aria-disabled, with the reason, for the rest).
-    expect(card.getByRole('switch', { name: 'Install updates automatically' }).getAttribute('aria-disabled')).toBe(
+    expect(card.getByRole('switch', { name: 'Instalar actualizaciones automáticamente' }).getAttribute('aria-disabled')).toBe(
       shown ? null : 'true',
     );
   });
@@ -166,27 +166,27 @@ describe.each([
   it('keeps the help that speaks of the update to the roles it offers the update to', async () => {
     // Automatic updates skip this release, as its last update rolled back: the note says Update installs it by hand.
     open('/settings', user, api, { ...UPDATE_STATUS, auto: true, autoSkipped: UPDATE_STATUS.latest });
-    const card = within(await screen.findByRole('region', { name: 'Updates' }));
-    await card.findByText(/is ready/);
-    expect(card.queryAllByText(/Takes about 2 minutes/).length > 0).toBe(shown);
-    expect(card.getByText(/won’t install/).textContent).toMatch(/a newer release installs on its own\.$/i);
-    expect(card.queryAllByText(/installs it by hand/).length > 0).toBe(shown);
+    const card = within(await screen.findByRole('region', { name: 'Actualizaciones' }));
+    await card.findByText(/está lista/);
+    expect(card.queryAllByText(/Tarda unos 2 minutos/).length > 0).toBe(shown);
+    expect(card.getByText(/no volverán a instalar/).textContent).toMatch(/una versión más reciente se instala sola\.$/i);
+    expect(card.queryAllByText(/la instala manualmente/).length > 0).toBe(shown);
   });
 
   it('says who can update where it shows no Update button', async () => {
     open('/settings', user);
-    const card = within(await screen.findByRole('region', { name: 'Updates' }));
-    await card.findByText(/is ready/);
-    expect(card.queryAllByText('Only a super-admin, or the admin of a single-customer install, can update.').length > 0)
+    const card = within(await screen.findByRole('region', { name: 'Actualizaciones' }));
+    await card.findByText(/está lista/);
+    expect(card.queryAllByText('Solo un superadministrador, o el administrador de una instalación de un solo cliente, puede actualizar.').length > 0)
       .toBe(!shown);
   });
 
   it('the sidebar’s update card says how long it takes only to those who may update', async () => {
     open('/settings', user);
-    const nav = within(screen.getByRole('navigation', { name: 'Main' }));
-    const card = await nav.findByRole('link', { name: /Server update 0\.3\.8/ });
+    const nav = within(screen.getByRole('navigation', { name: 'Principal' }));
+    const card = await nav.findByRole('link', { name: /Actualización del servidor 0\.3\.8/ });
     expect(card.getAttribute('href')).toBe('/settings#updates');
-    expect(card.textContent).toMatch(shown ? /About 2 minutes to apply\./ : /An admin can apply it\./);
+    expect(card.textContent).toMatch(shown ? /Tarda unos 2 minutos en aplicarse\./ : /Un administrador puede aplicarla\./);
   });
 });
 
@@ -199,13 +199,13 @@ describe('Settings → Updates follows a deploymentAdmin refresh', () => {
   ])('%s', async (_, change) => {
     let current: AuthUser = ROLES.admin;
     open('/settings', ROLES.admin, (path, init) => (path.endsWith('/users/current') ? current : api(path, init)));
-    const card = within(await screen.findByRole('region', { name: 'Updates' }));
-    await card.findByRole('button', { name: /Update server and console/ });
+    const card = within(await screen.findByRole('region', { name: 'Actualizaciones' }));
+    await card.findByRole('button', { name: /Actualizar servidor y consola/ });
 
     current = { ...ROLES.admin, ...change };
     act(() => void document.dispatchEvent(new Event('visibilitychange')));
-    await waitFor(() => expect(card.queryByRole('button', { name: /Update server and console/ })).toBeNull());
-    expect(card.queryByRole('button', { name: 'Check now' })).toBeNull();
+    await waitFor(() => expect(card.queryByRole('button', { name: /Actualizar servidor y consola/ })).toBeNull());
+    expect(card.queryByRole('button', { name: 'Comprobar ahora' })).toBeNull();
     expect(card.getByRole('switch').getAttribute('aria-disabled')).toBe('true');
   });
 });
@@ -221,43 +221,43 @@ const custom = (permissions: string[]): AuthUser => ({
 // fills, which checks no permission. Deploy offers the modes the role may use.
 describe('Deploy offers only the modes the role may use', () => {
   it.each([
-    ['edit_devices alone: push to devices', ['applications', 'edit_devices'], ['Push to devices']],
-    ['edit_applications alone: add to a configuration', ['applications', 'edit_applications'], ['Add to a configuration']],
-    ['both', ['applications', 'edit_devices', 'edit_applications'], ['Push to devices', 'Add to a configuration']],
+    ['edit_devices alone: push to devices', ['applications', 'edit_devices'], ['Enviar a dispositivos']],
+    ['edit_applications alone: add to a configuration', ['applications', 'edit_applications'], ['Agregar a una configuración']],
+    ['both', ['applications', 'edit_devices', 'edit_applications'], ['Enviar a dispositivos', 'Agregar a una configuración']],
   ])('%s', async (_, permissions, modes) => {
     open('/apps', custom(permissions));
-    fireEvent.click(await main().findByRole('button', { name: 'Deploy Scanner' }));
-    const dialog = within(await screen.findByRole('dialog', { name: 'Deploy Scanner' }));
+    fireEvent.click(await main().findByRole('button', { name: 'Desplegar Scanner' }));
+    const dialog = within(await screen.findByRole('dialog', { name: 'Desplegar Scanner' }));
     expect(dialog.getAllByRole('tab').map((t) => t.textContent)).toEqual(modes);
   });
 
   it('is not offered with neither', async () => {
     open('/apps', custom(['applications', 'configurations']));
     await main().findByText('com.acme.scanner');
-    expect(main().queryByRole('button', { name: 'Deploy Scanner' })).toBeNull();
+    expect(main().queryByRole('button', { name: 'Desplegar Scanner' })).toBeNull();
   });
 
   // A role refresh (on tab focus) can take a mode away while the dialog is open.
   it.each([
-    ['push to devices: Add to a configuration stays, its picker shown', ['applications', 'edit_applications'], ['Add to a configuration'], true],
+    ['push to devices: Add to a configuration stays, its picker shown', ['applications', 'edit_applications'], ['Agregar a una configuración'], true],
     ['both: the dialog closes', ['applications'], [], false],
   ])('drops a mode a role refresh takes away, %s', async (_, after, modes, open_) => {
     let current = custom(['applications', 'edit_devices', 'edit_applications']);
     stubApi((path, init) => (path.endsWith('/users/current') ? current : api(path, init)));
     renderInConsole(<AppRoutes />, { path: '/apps', user: current });
-    fireEvent.click(await main().findByRole('button', { name: 'Deploy Scanner' }));
-    const dialog = within(await screen.findByRole('dialog', { name: 'Deploy Scanner' }));
-    expect(dialog.getByRole('tab', { name: 'Push to devices' }).getAttribute('aria-selected')).toBe('true');
+    fireEvent.click(await main().findByRole('button', { name: 'Desplegar Scanner' }));
+    const dialog = within(await screen.findByRole('dialog', { name: 'Desplegar Scanner' }));
+    expect(dialog.getByRole('tab', { name: 'Enviar a dispositivos' }).getAttribute('aria-selected')).toBe('true');
 
     current = custom(after);
     act(() => void document.dispatchEvent(new Event('visibilitychange')));
     if (!open_) {
-      await waitFor(() => expect(screen.queryByRole('dialog', { name: 'Deploy Scanner' })).toBeNull());
+      await waitFor(() => expect(screen.queryByRole('dialog', { name: 'Desplegar Scanner' })).toBeNull());
       return;
     }
     await waitFor(() => expect(dialog.getAllByRole('tab').map((t) => t.textContent)).toEqual(modes));
-    expect(dialog.getByRole('tab', { name: 'Add to a configuration' }).getAttribute('aria-selected')).toBe('true');
-    expect(dialog.queryByRole('list', { name: 'Devices' })).toBeNull();
+    expect(dialog.getByRole('tab', { name: 'Agregar a una configuración' }).getAttribute('aria-selected')).toBe('true');
+    expect(dialog.queryByRole('list', { name: 'Dispositivos' })).toBeNull();
     expect(dialog.getByRole('combobox')).toBeTruthy();
   });
 
@@ -266,8 +266,8 @@ describe('Deploy offers only the modes the role may use', () => {
     open('/apps', custom(['applications', 'edit_applications']), (path, init) =>
       new URL(path, 'http://console').pathname.endsWith('/configurations/search') ? null : api(path, init),
     );
-    fireEvent.click(await main().findByRole('button', { name: 'Deploy Scanner' }));
-    const dialog = within(await screen.findByRole('dialog', { name: 'Deploy Scanner' }));
+    fireEvent.click(await main().findByRole('button', { name: 'Desplegar Scanner' }));
+    const dialog = within(await screen.findByRole('dialog', { name: 'Desplegar Scanner' }));
     // The picker's options show once it opens (ui/Input Select).
     fireEvent.click(await dialog.findByRole('combobox'));
     expect(await screen.findByRole('option', { name: 'Warehouse' })).toBeTruthy();
@@ -287,15 +287,15 @@ describe.each([
     open('/configurations', user);
     await main().findByRole('link', { name: 'Warehouse' });
     // "New configuration" when there are templates to choose from (its chooser), else it creates directly.
-    has(main().queryAllByRole('button', { name: /^New configuration(…)?$/ }), add);
+    has(main().queryAllByRole('button', { name: /^Nueva configuración(…)?$/ }), add);
     // Edit and Duplicate are the card's buttons; its "…" holds only Delete, and is gone without copy_config.
     const card = within(main().getByRole('article', { name: 'Warehouse' }));
-    has(card.queryAllByRole('button', { name: 'Duplicate' }), copy);
-    has(card.queryAllByRole('button', { name: 'More for Warehouse' }), copy);
+    has(card.queryAllByRole('button', { name: 'Duplicar' }), copy);
+    has(card.queryAllByRole('button', { name: 'Más para Warehouse' }), copy);
     if (copy) {
-      fireEvent.click(card.getByRole('button', { name: 'More for Warehouse' }));
+      fireEvent.click(card.getByRole('button', { name: 'Más para Warehouse' }));
       const items = within(await screen.findByRole('menu')).getAllByRole('menuitem').map((m) => m.textContent);
-      expect(items).toEqual(['Delete']);
+      expect(items).toEqual(['Eliminar']);
     }
     await settled();
   });
@@ -303,8 +303,8 @@ describe.each([
   it('the editor: Duplicate and Delete', async () => {
     open('/configurations/3', user);
     await main().findByRole('heading', { name: 'Warehouse' });
-    has(main().queryAllByRole('button', { name: 'Duplicate' }), copy);
-    has(main().queryAllByRole('button', { name: 'Delete' }), copy);
+    has(main().queryAllByRole('button', { name: 'Duplicar' }), copy);
+    has(main().queryAllByRole('button', { name: 'Eliminar' }), copy);
   });
 
   // A new configuration, blank or from a template (?from=), saves with PUT and no id, which needs add_config.
@@ -312,10 +312,10 @@ describe.each([
   it.each(['/configurations/new', '/configurations/new?from=3'])('%s: the editor, or no access', async (path) => {
     open(path, user);
     if (add) {
-      expect(await main().findByRole('button', { name: 'Create configuration' })).toBeTruthy();
+      expect(await main().findByRole('button', { name: 'Crear configuración' })).toBeTruthy();
     } else {
-      expect(await main().findByText('You don’t have access to this page')).toBeTruthy();
-      expect(main().queryByRole('button', { name: 'Create configuration' })).toBeNull();
+      expect(await main().findByText('No tienes acceso a esta página')).toBeTruthy();
+      expect(main().queryByRole('button', { name: 'Crear configuración' })).toBeNull();
     }
   });
 });
@@ -332,14 +332,14 @@ describe.each([
   it('F-Droid: Add to library', async () => {
     open('/apps?source=fdroid', user);
     await main().findByText('org.example.maps');
-    has(main().queryAllByRole('button', { name: 'Add to library: Maps' }), add);
+    has(main().queryAllByRole('button', { name: 'Agregar a la biblioteca: Maps' }), add);
   });
 
   it('Custom APK: the upload and Add to library', async () => {
     open('/apps?source=custom', user);
-    await main().findByRole('heading', { name: 'Add your own app' });
-    has(main().queryAllByRole('button', { name: 'Choose a file' }), upload);
-    has(main().queryAllByRole('button', { name: 'Add to library' }), add);
+    await main().findByRole('heading', { name: 'Agrega tu propia aplicación' });
+    has(main().queryAllByRole('button', { name: 'Elegir un archivo' }), upload);
+    has(main().queryAllByRole('button', { name: 'Agregar a la biblioteca' }), add);
   });
 });
 
@@ -347,34 +347,34 @@ describe.each([
 // F-Droid add to the library or deploy. An upload alone does neither, so edit_files alone gets no Custom APK tab.
 // A link to a hidden one opens the Library.
 describe.each([
-  { role: 'Observer', user: ROLES.observer, tabs: ['Library'] },
-  { role: 'edit_files alone', user: custom(['applications', 'edit_files']), tabs: ['Library'] },
-  { role: 'edit_devices alone', user: custom(['applications', 'edit_devices']), tabs: ['Library', 'Custom APK', 'F-Droid'] },
-  { role: 'edit_applications alone', user: custom(['applications', 'edit_applications']), tabs: ['Library', 'Custom APK', 'F-Droid'] },
+  { role: 'Observer', user: ROLES.observer, tabs: ['Biblioteca'] },
+  { role: 'edit_files alone', user: custom(['applications', 'edit_files']), tabs: ['Biblioteca'] },
+  { role: 'edit_devices alone', user: custom(['applications', 'edit_devices']), tabs: ['Biblioteca', 'APK personalizado', 'F-Droid'] },
+  { role: 'edit_applications alone', user: custom(['applications', 'edit_applications']), tabs: ['Biblioteca', 'APK personalizado', 'F-Droid'] },
 ])('Apps source tabs as $role', ({ user, tabs }) => {
-  const tabBar = () => within(main().getByRole('navigation', { name: 'App source' }));
+  const tabBar = () => within(main().getByRole('navigation', { name: 'Origen de la aplicación' }));
 
   it.each(['/apps', '/apps?source=custom', '/apps?source=fdroid'])('%s', async (path) => {
     open(path, user);
-    await main().findByRole('navigation', { name: 'App source' });
+    await main().findByRole('navigation', { name: 'Origen de la aplicación' });
     expect(tabBar().getAllByRole('link').map((t) => t.textContent?.replace(/\d+$/, ''))).toEqual(tabs);
     const source = new URLSearchParams(path.split('?')[1]).get('source');
-    const label = source === 'custom' ? 'Custom APK' : source === 'fdroid' ? 'F-Droid' : 'Library';
-    const current = tabs.includes(label) ? label : 'Library';
+    const label = source === 'custom' ? 'APK personalizado' : source === 'fdroid' ? 'F-Droid' : 'Biblioteca';
+    const current = tabs.includes(label) ? label : 'Biblioteca';
     expect(tabBar().getByRole('link', { current: 'page' }).textContent).toMatch(new RegExp(`^${current}`));
-    if (current === 'Library') await main().findByText('com.acme.scanner');
+    if (current === 'Biblioteca') await main().findByText('com.acme.scanner');
   });
 
   it('the empty library links only to the tabs shown', async () => {
     open('/apps', user, (path, init) => (new URL(path, 'http://console').pathname.endsWith('/applications/search') ? [] : api(path, init)));
-    await main().findByText('No apps in the library yet');
-    expect(main().queryAllByRole('link', { name: 'Add your own app' }).length > 0).toBe(tabs.includes('Custom APK'));
-    expect(main().queryAllByRole('link', { name: 'Browse F-Droid' }).length > 0).toBe(tabs.includes('F-Droid'));
-    if (!tabs.includes('Custom APK')) expect(main().queryByText(/Upload an APK/)).toBeNull();
-    if (!tabs.includes('F-Droid')) expect(main().queryByText(/from F-Droid/)).toBeNull();
+    await main().findByText('Aún no hay aplicaciones en la biblioteca');
+    expect(main().queryAllByRole('link', { name: 'Agregar tu propia aplicación' }).length > 0).toBe(tabs.includes('APK personalizado'));
+    expect(main().queryAllByRole('link', { name: 'Explorar F-Droid' }).length > 0).toBe(tabs.includes('F-Droid'));
+    if (!tabs.includes('APK personalizado')) expect(main().queryByText(/Sube un APK/)).toBeNull();
+    if (!tabs.includes('F-Droid')) expect(main().queryByText(/de F-Droid/)).toBeNull();
     // Deploy goes with the F-Droid tab in these roles: the empty library speaks of deploying only to one that can.
-    const empty = within(main().getByText('No apps in the library yet').parentElement!);
-    expect(empty.queryAllByText(/pushed straight to devices/).length > 0).toBe(tabs.includes('F-Droid'));
+    const empty = within(main().getByText('Aún no hay aplicaciones en la biblioteca').parentElement!);
+    expect(empty.queryAllByText(/desplegar directamente en dispositivos/).length > 0).toBe(tabs.includes('F-Droid'));
   });
 });
 
@@ -382,10 +382,10 @@ describe.each([
 // (canReachWholeFleet), edit_devices or not.
 it('Settings: a user limited to some device groups gets the rollout without its buttons', async () => {
   open('/settings', { ...ROLES.admin, allDevicesAvailable: false });
-  await main().findByText(/Updating the agent to/);
-  expect(main().queryByRole('button', { name: 'Cancel rollout' })).toBeNull();
-  expect(main().queryByRole('button', { name: 'Promote to everyone else' })).toBeNull();
-  expect(main().getByRole('link', { name: 'Enroll a device' })).toBeTruthy();
+  await main().findByText(/Actualizando el agente a/);
+  expect(main().queryByRole('button', { name: 'Cancelar despliegue' })).toBeNull();
+  expect(main().queryByRole('button', { name: 'Promover a todos los demás' })).toBeNull();
+  expect(main().getByRole('link', { name: 'Inscribir un dispositivo' })).toBeTruthy();
 });
 
 describe('renaming follows edit_device_desc alone', () => {
@@ -394,9 +394,9 @@ describe('renaming follows edit_device_desc alone', () => {
     ['edit_devices without edit_device_desc', ['edit_devices'], false, true],
   ])('%s', async (_, permissions, rename, actions) => {
     open('/devices/WH-1', custom(permissions));
-    await within(await screen.findByRole('tabpanel')).findByRole('button', { name: 'View all activity' });
-    expect(screen.queryAllByRole('button', { name: /Rename device/ }).length > 0).toBe(rename);
-    expect(screen.queryAllByRole('toolbar', { name: 'Quick actions' }).length > 0).toBe(actions);
+    await within(await screen.findByRole('tabpanel')).findByRole('button', { name: 'Ver toda la actividad' });
+    expect(screen.queryAllByRole('button', { name: /Cambiar nombre del dispositivo/ }).length > 0).toBe(rename);
+    expect(screen.queryAllByRole('toolbar', { name: 'Acciones rápidas' }).length > 0).toBe(actions);
   });
 });
 
@@ -413,7 +413,7 @@ describe('the Overview with no device enrolled', () => {
     { role: 'User scoped to some devices', user: { ...ROLES.user, allDevicesAvailable: false }, firstRun: false },
   ])('$role: the first-run steps only for a role that may enroll and sees the whole fleet', async ({ user, firstRun }) => {
     open('/', user, empty);
-    await main().findAllByText('No devices yet');
-    expect(main().queryAllByRole('heading', { name: 'Enroll your first device' }).length > 0).toBe(firstRun);
+    await main().findAllByText('Aún no hay dispositivos');
+    expect(main().queryAllByRole('heading', { name: 'Inscribe tu primer dispositivo' }).length > 0).toBe(firstRun);
   });
 });

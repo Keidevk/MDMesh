@@ -64,17 +64,17 @@ function open(apps = assigned(), configuration: Record<string, unknown> = {}) {
 const table = () => document.querySelector<HTMLTableElement>('.v2-cfged-apps table')!;
 /** The app names in the table, in order. */
 const names = () => [...table().querySelectorAll('.v2-cfged-app__name')].map((n) => n.firstChild?.textContent);
-const search = () => screen.getByRole<HTMLInputElement>('searchbox', { name: 'Search assigned apps' });
-const filter = () => screen.getByRole('radiogroup', { name: 'On devices' });
+const search = () => screen.getByRole<HTMLInputElement>('searchbox', { name: 'Buscar aplicaciones asignadas' });
+const filter = () => screen.getByRole('radiogroup', { name: 'En dispositivos' });
 const pick = (name: RegExp) => fireEvent.click(within(filter()).getByRole('radio', { name }));
-const sortBy = (label: string) => chooseOption(screen.getByRole('combobox', { name: 'Sort' }), label);
-const actionOf = (name: string) => screen.getByRole('combobox', { name: `What happens to ${name}` });
-const saveBar = () => screen.queryByRole('region', { name: 'Unsaved changes' });
+const sortBy = (label: string) => chooseOption(screen.getByRole('combobox', { name: 'Ordenar' }), label);
+const actionOf = (name: string) => screen.getByRole('combobox', { name: `Qué sucede con ${name}` });
+const saveBar = () => screen.queryByRole('region', { name: 'Cambios sin guardar' });
 const live = () => document.querySelector('.v2-cfged-appsbar [aria-live="polite"]')!;
-const loaded = () => screen.findByRole('combobox', { name: 'What happens to Chrome' });
+const loaded = () => screen.findByRole('combobox', { name: 'Qué sucede con Chrome' });
 
 async function save() {
-  const button = within(saveBar()!).getByRole<HTMLButtonElement>('button', { name: 'Save and apply' });
+  const button = within(saveBar()!).getByRole<HTMLButtonElement>('button', { name: 'Guardar y aplicar' });
   await waitFor(() => expect(button.disabled).toBe(false));
   fireEvent.click(button);
 }
@@ -89,10 +89,10 @@ describe('assigned apps: search, filter and sort', () => {
     const row = screen.getByText('Chrome', { selector: '.v2-cfged-app__name' }).closest('tr')!;
     expect(table().tBodies[0].rows).toHaveLength(1);
     expect(row.querySelector('.v2-cfged-app__text .v2-cfged-permission-app')).toBeTruthy();
-    expect(within(row).getByText('Permissions · 1 available')).toBeTruthy();
+    expect(within(row).getByText('Permisos · 1 disponible')).toBeTruthy();
 
-    fireEvent.click(within(row).getByText('Permissions · 1 available'));
-    expect(within(row).getByText('Camera')).toBeTruthy();
+    fireEvent.click(within(row).getByText('Permisos · 1 disponible'));
+    expect(within(row).getByText('Cámara')).toBeTruthy();
     expect(table().tBodies[0].rows).toHaveLength(1);
   });
 
@@ -107,9 +107,9 @@ describe('assigned apps: search, filter and sort', () => {
     });
     await loaded();
     const row = screen.getByText('Chrome', { selector: '.v2-cfged-app__name' }).closest('tr')!;
-    const camera = within(row).getByRole('combobox', { name: /Camera/ });
+    const camera = within(row).getByRole('combobox', { name: /Cámara/ });
     chooseOption(camera, { value: 'default' });
-    expect(saveBar()?.textContent).toContain('1 unsaved change');
+    expect(saveBar()?.textContent).toContain('1 cambio sin guardar');
     // Deny again: the rule is back, now after RECORD_AUDIO in the list.
     chooseOption(camera, { value: 'deny' });
     await waitFor(() => expect(saveBar()).toBeNull());
@@ -128,7 +128,7 @@ describe('assigned apps: search, filter and sort', () => {
 
     const second = open(chrome, { managedAppPermissions: [rule] });
     await loaded();
-    fireEvent.click(screen.getByRole('button', { name: 'Remove Chrome' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Eliminar Chrome' }));
     await save();
     await waitFor(() => expect(second.puts).toHaveLength(1));
     expect(second.puts[0].managedAppPermissions).toEqual([]);
@@ -137,9 +137,9 @@ describe('assigned apps: search, filter and sort', () => {
   it('shows no controls for a list of the threshold or fewer, in stored order', async () => {
     open(assigned(TEN.slice(0, APP_CONTROLS_THRESHOLD)));
     await loaded();
-    expect(screen.queryByRole('searchbox', { name: 'Search assigned apps' })).toBeNull();
-    expect(screen.queryByRole('radiogroup', { name: 'On devices' })).toBeNull();
-    expect(screen.queryByRole('combobox', { name: 'Sort' })).toBeNull();
+    expect(screen.queryByRole('searchbox', { name: 'Buscar aplicaciones asignadas' })).toBeNull();
+    expect(screen.queryByRole('radiogroup', { name: 'En dispositivos' })).toBeNull();
+    expect(screen.queryByRole('combobox', { name: 'Ordenar' })).toBeNull();
     expect(names()).toEqual(TEN.slice(0, APP_CONTROLS_THRESHOLD).map((a) => a[1]));
   });
 
@@ -156,7 +156,7 @@ describe('assigned apps: search, filter and sort', () => {
     expect(live().textContent).toBe('');
     fireEvent.change(search(), { target: { value: '  CHROME ' } });
     expect(names()).toEqual(['Chrome']);
-    expect(live().textContent).toBe('Showing 1 of 10 apps');
+    expect(live().textContent).toBe('Mostrando 1 de 10 aplicaciones');
     // Name or package, not text that runs across both.
     fireEvent.change(search(), { target: { value: 'chrome com' } });
     expect(names()).toEqual([]);
@@ -171,11 +171,11 @@ describe('assigned apps: search, filter and sort', () => {
     open();
     await loaded();
     const radios = within(filter()).getAllByRole('radio').map((r) => r.textContent);
-    expect(radios).toEqual(['All 10', 'Install 6', 'Do not install 2', 'Remove 2']);
-    pick(/^Remove/);
+    expect(radios).toEqual(['Todas 10', 'Instalar 6', 'No instalar 2', 'Eliminar 2']);
+    pick(/^Eliminar/);
     expect(names()).toEqual(['Barcode Reader', 'Wallet']);
-    expect(live().textContent).toBe('Showing 2 of 10 apps');
-    pick(/^Do not install/);
+    expect(live().textContent).toBe('Mostrando 2 de 10 aplicaciones');
+    pick(/^No instalar/);
     expect(names()).toEqual(['Camera', 'Microsoft Teams']);
     // Search and filter together.
     fireEvent.change(search(), { target: { value: 'teams' } });
@@ -185,90 +185,90 @@ describe('assigned apps: search, filter and sort', () => {
   it('sorts by name, package and what happens on devices', async () => {
     open();
     await loaded();
-    sortBy('Package');
+    sortBy('Paquete');
     expect(names()).toEqual([
       'Camera', 'Field Ops', 'Notes', 'Signage Player', 'Wallet', 'Chrome', 'Maps', 'Microsoft Teams', 'Zebra DataWedge', 'Barcode Reader',
     ]);
-    sortBy('On devices');
+    sortBy('En dispositivos');
     expect(names()).toEqual([
       'Chrome', 'Field Ops', 'Maps', 'Notes', 'Signage Player', 'Zebra DataWedge', 'Camera', 'Microsoft Teams', 'Barcode Reader', 'Wallet',
     ]);
-    sortBy('Name');
+    sortBy('Nombre');
     expect(names()[0]).toBe('Barcode Reader');
   });
 
   it('keeps a row edited to a state the filter hides until the filter changes, and keeps the edit', async () => {
     open();
     await loaded();
-    pick(/^Install/);
+    pick(/^Instalar/);
     expect(names()).toHaveLength(6);
     chooseOption(actionOf('Chrome'), { value: '2' });
     // Still there, with its new state; the counts follow the edit.
     expect(names()).toContain('Chrome');
     expect(selectValue(actionOf('Chrome'))).toBe('2');
-    expect(within(filter()).getAllByRole('radio').map((r) => r.textContent)).toEqual(['All 10', 'Install 5', 'Do not install 2', 'Remove 3']);
-    expect(saveBar()?.textContent).toContain('1 unsaved change');
+    expect(within(filter()).getAllByRole('radio').map((r) => r.textContent)).toEqual(['Todas 10', 'Instalar 5', 'No instalar 2', 'Eliminar 3']);
+    expect(saveBar()?.textContent).toContain('1 cambio sin guardar');
     // A new view files it by its new state.
-    pick(/^Remove/);
+    pick(/^Eliminar/);
     expect(names()).toEqual(['Barcode Reader', 'Chrome', 'Wallet']);
-    pick(/^Install/);
+    pick(/^Instalar/);
     expect(names()).not.toContain('Chrome');
     // The edit is still there under All.
-    pick(/^All/);
+    pick(/^Todas/);
     expect(selectValue(actionOf('Chrome'))).toBe('2');
-    expect(saveBar()?.textContent).toContain('1 unsaved change');
+    expect(saveBar()?.textContent).toContain('1 cambio sin guardar');
   });
 
   it('keeps a row in place when sorted by state and edited', async () => {
     open();
     await loaded();
-    sortBy('On devices');
+    sortBy('En dispositivos');
     chooseOption(actionOf('Chrome'), { value: '2' });
     expect(names()[0]).toBe('Chrome');
-    sortBy('Name');
-    sortBy('On devices');
+    sortBy('Nombre');
+    sortBy('En dispositivos');
     expect(names().slice(-3)).toEqual(['Barcode Reader', 'Chrome', 'Wallet']);
   });
 
   it('shows an app added under a filter that hides it, and files it by its state once the view changes', async () => {
     open();
     await loaded();
-    pick(/^Remove/);
-    fireEvent.click(screen.getByRole('button', { name: 'Add apps' }));
-    const dialog = await screen.findByRole('dialog', { name: 'Add apps' });
+    pick(/^Eliminar/);
+    fireEvent.click(screen.getByRole('button', { name: 'Agregar aplicaciones' }));
+    const dialog = await screen.findByRole('dialog', { name: 'Agregar aplicaciones' });
     fireEvent.click(await within(dialog).findByRole('checkbox', { name: /Agenda/ }));
-    fireEvent.click(within(dialog).getByRole('button', { name: 'Add 1' }));
+    fireEvent.click(within(dialog).getByRole('button', { name: 'Agregar 1' }));
     await waitFor(() => expect(names()).toEqual(['Agenda', 'Barcode Reader', 'Wallet']));
-    pick(/^Install/);
+    pick(/^Instalar/);
     expect(names()).toContain('Agenda');
   });
 
   it('says when nothing matches, and Clear shows every app again', async () => {
     open();
     await loaded();
-    pick(/^Remove/);
+    pick(/^Eliminar/);
     fireEvent.change(search(), { target: { value: 'chrome' } });
-    expect(screen.getByText('No apps match')).toBeTruthy();
-    expect(live().textContent).toBe('Showing 0 of 10 apps');
-    fireEvent.click(screen.getByRole('button', { name: 'Clear' }));
+    expect(screen.getByText('No hay aplicaciones que coincidan')).toBeTruthy();
+    expect(live().textContent).toBe('Mostrando 0 de 10 aplicaciones');
+    fireEvent.click(screen.getByRole('button', { name: 'Limpiar' }));
     expect(names()).toHaveLength(10);
     expect(search().value).toBe('');
-    expect(within(filter()).getByRole('radio', { name: /^All/ }).getAttribute('aria-checked')).toBe('true');
+    expect(within(filter()).getByRole('radio', { name: /^Todas/ }).getAttribute('aria-checked')).toBe('true');
     expect(document.activeElement).toBe(search());
   });
 
   it('Discard under a filter restores every app, files them by their restored state and leaves no change', async () => {
     open();
     await loaded();
-    pick(/^Install/);
+    pick(/^Instalar/);
     chooseOption(actionOf('Chrome'), { value: '0' });
-    fireEvent.click(screen.getByRole('button', { name: 'Remove Maps' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Eliminar Maps' }));
     // A new view files Chrome under Do not install: Install no longer shows it.
-    pick(/^Remove/);
-    pick(/^Install/);
+    pick(/^Eliminar/);
+    pick(/^Instalar/);
     expect(names()).not.toContain('Chrome');
-    expect(saveBar()?.textContent).toContain('1 unsaved change');
-    fireEvent.click(within(saveBar()!).getByRole('button', { name: 'Discard' }));
+    expect(saveBar()?.textContent).toContain('1 cambio sin guardar');
+    fireEvent.click(within(saveBar()!).getByRole('button', { name: 'Descartar' }));
     await waitFor(() => expect(saveBar()).toBeNull());
     expect(names()).toEqual(['Chrome', 'Field Ops', 'Maps', 'Notes', 'Signage Player', 'Zebra DataWedge']);
     expect(selectValue(actionOf('Chrome'))).toBe('1');
@@ -277,37 +277,37 @@ describe('assigned apps: search, filter and sort', () => {
   it('starts the view again when the list drops to the threshold and grows past it', async () => {
     open(assigned(TEN.slice(0, APP_CONTROLS_THRESHOLD + 1)));
     await loaded();
-    pick(/^Remove/);
+    pick(/^Eliminar/);
     fireEvent.change(search(), { target: { value: 'barcode' } });
     expect(names()).toEqual(['Barcode Reader']);
     // Down to the threshold: no controls, every app in stored order.
-    fireEvent.click(screen.getByRole('button', { name: 'Remove Barcode Reader' }));
-    expect(screen.queryByRole('radiogroup', { name: 'On devices' })).toBeNull();
+    fireEvent.click(screen.getByRole('button', { name: 'Eliminar Barcode Reader' }));
+    expect(screen.queryByRole('radiogroup', { name: 'En dispositivos' })).toBeNull();
     expect(names()).toHaveLength(APP_CONTROLS_THRESHOLD);
     chooseOption(actionOf('Microsoft Teams'), { value: '2' });
     // Past it again: no search or filter left from before, and the filter sees the state changed meanwhile.
-    fireEvent.click(screen.getByRole('button', { name: 'Add apps' }));
-    const dialog = await screen.findByRole('dialog', { name: 'Add apps' });
+    fireEvent.click(screen.getByRole('button', { name: 'Agregar aplicaciones' }));
+    const dialog = await screen.findByRole('dialog', { name: 'Agregar aplicaciones' });
     fireEvent.click(await within(dialog).findByRole('checkbox', { name: /Agenda/ }));
-    fireEvent.click(within(dialog).getByRole('button', { name: 'Add 1' }));
-    await waitFor(() => expect(screen.queryByRole('radiogroup', { name: 'On devices' })).toBeTruthy());
+    fireEvent.click(within(dialog).getByRole('button', { name: 'Agregar 1' }));
+    await waitFor(() => expect(screen.queryByRole('radiogroup', { name: 'En dispositivos' })).toBeTruthy());
     expect(search().value).toBe('');
-    expect(within(filter()).getByRole('radio', { name: /^All/ }).getAttribute('aria-checked')).toBe('true');
+    expect(within(filter()).getByRole('radio', { name: /^Todas/ }).getAttribute('aria-checked')).toBe('true');
     expect(names()).toHaveLength(APP_CONTROLS_THRESHOLD + 1);
-    pick(/^Remove/);
+    pick(/^Eliminar/);
     expect(names()).toEqual(['Microsoft Teams']);
   });
 
   it('a repeated value is no change of view: an edited row stays', async () => {
     open();
     await loaded();
-    pick(/^Install/);
+    pick(/^Instalar/);
     chooseOption(actionOf('Chrome'), { value: '2' });
     // Sort is already Name; Segmented reports its focused option again on Home/End (here: Install).
-    sortBy('Name');
+    sortBy('Nombre');
     expect(names()).toContain('Chrome');
-    pick(/^Do not install/);
-    pick(/^Install/);
+    pick(/^No instalar/);
+    pick(/^Instalar/);
     expect(names()).not.toContain('Chrome');
   });
 
@@ -322,7 +322,7 @@ describe('assigned apps: search, filter and sort', () => {
 
     const filtered = open();
     await loaded();
-    pick(/^Remove/);
+    pick(/^Eliminar/);
     fireEvent.change(search(), { target: { value: 'wallet' } });
     chooseOption(actionOf('Wallet'), { value: '1' });
     expect(names()).toEqual(['Wallet']);

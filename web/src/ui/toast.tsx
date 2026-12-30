@@ -254,7 +254,7 @@ export function ToastProvider({ children }: { children: ReactNode }) {
           {t.count > 1 ? (
             <span className="t-count">
               <span aria-hidden="true"> ×{t.count}</span>
-              <span className="v2-visually-hidden"> ({t.count} times)</span>
+              <span className="v2-visually-hidden"> ({t.count} veces)</span>
             </span>
           ) : null}
         </div>
@@ -264,7 +264,7 @@ export function ToastProvider({ children }: { children: ReactNode }) {
       <button
         type="button"
         className="t-close"
-        aria-label="Dismiss"
+        aria-label="Descartar"
         aria-describedby={`toast-${t.id}`}
         onClick={(e) => dismiss([t.id], e.detail === 0)}
       >
@@ -279,7 +279,7 @@ export function ToastProvider({ children }: { children: ReactNode }) {
       <section
         ref={wrapRef}
         className="toast-wrap"
-        aria-label="Notifications"
+        aria-label="Notificaciones"
         onFocus={(e) => {
           const id = Number((e.target as HTMLElement).closest<HTMLElement>('[data-toast]')?.dataset.toast);
           setFocusedId(Number.isNaN(id) ? null : id);
@@ -298,9 +298,9 @@ export function ToastProvider({ children }: { children: ReactNode }) {
       >
         {more > 0 ? (
           <div className="toast-more">
-            <span>{more} more</span>
+            <span>{more} más</span>
             <button type="button" className="t-all" onClick={(e) => dismiss(toasts.map((t) => t.id), e.detail === 0)}>
-              Dismiss all
+              Descartar todas
             </button>
           </div>
         ) : null}

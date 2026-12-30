@@ -3,8 +3,8 @@ import { getConfiguration } from './configurations';
 
 /** Shown wherever location is offered on a device whose configuration does not track it. */
 export const DO_NOT_TRACK_HINT =
-  "This device's configuration is set to Location reporting: Do not track, so no location is read or stored. " +
-  'Change it in the configuration to track this device.';
+  'La configuración de este dispositivo tiene Reporte de ubicación: No rastrear, así que no se lee ni se almacena la ubicación. ' +
+  'Cámbialo en la configuración para rastrear este dispositivo.';
 
 /**
  * True when the device's configuration is "Do not track" (since v0.3.4 the agent then reads no location and the

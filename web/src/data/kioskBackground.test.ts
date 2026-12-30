@@ -24,13 +24,13 @@ describe('kioskImageProblem', () => {
   });
 
   it('refuses a file over 10 MB before uploading it', () => {
-    expect(kioskImageProblem({ type: 'image/png', size: KIOSK_IMAGE_MAX_BYTES + 1 })).toMatch(/larger than 10 MB/);
+    expect(kioskImageProblem({ type: 'image/png', size: KIOSK_IMAGE_MAX_BYTES + 1 })).toMatch(/supera los 10 MB/);
   });
 
   it('refuses other types, SVG and GIF included', () => {
-    expect(kioskImageProblem({ type: 'image/svg+xml', size: 5 })).toMatch(/PNG, JPEG or WebP/);
-    expect(kioskImageProblem({ type: 'image/gif', size: 5 })).toMatch(/PNG, JPEG or WebP/);
-    expect(kioskImageProblem({ type: 'application/pdf', size: 5 })).toMatch(/PNG, JPEG or WebP/);
+    expect(kioskImageProblem({ type: 'image/svg+xml', size: 5 })).toMatch(/PNG, JPEG o WebP/);
+    expect(kioskImageProblem({ type: 'image/gif', size: 5 })).toMatch(/PNG, JPEG o WebP/);
+    expect(kioskImageProblem({ type: 'application/pdf', size: 5 })).toMatch(/PNG, JPEG o WebP/);
   });
 });
 
@@ -53,10 +53,10 @@ describe('kioskImageUploadName', () => {
 
 describe('kioskImageErrorText', () => {
   it('turns server message keys into text', () => {
-    expect(kioskImageErrorText(new ApiError('error.duplicate.file', 'ERROR', 200))).toMatch(/already in Files/);
-    expect(kioskImageErrorText(new ApiError('error.permission.denied', 'ERROR', 200))).toMatch(/permission/);
-    expect(kioskImageErrorText(new ApiError('error.file.save', 'ERROR', 200))).toBe('The server could not save the image.');
-    expect(kioskImageErrorText('nope')).toBe('The server could not save the image.');
+    expect(kioskImageErrorText(new ApiError('error.duplicate.file', 'ERROR', 200))).toMatch(/Ya existe otro archivo con este nombre en Archivos/);
+    expect(kioskImageErrorText(new ApiError('error.permission.denied', 'ERROR', 200))).toMatch(/permiso/);
+    expect(kioskImageErrorText(new ApiError('error.file.save', 'ERROR', 200))).toBe('El servidor no pudo guardar la imagen.');
+    expect(kioskImageErrorText('nope')).toBe('El servidor no pudo guardar la imagen.');
   });
 
   it('keeps a readable message', () => {
@@ -155,7 +155,7 @@ describe('kioskImagePlan', () => {
 
   it('refuses to decode an image over the decode limit (decompression bomb)', () => {
     const plan = kioskImagePlan({ format: 'PNG', width: 50_000, height: 50_000, orientation: 1 }, 100_000);
-    expect(plan).toEqual({ refuse: expect.stringMatching(/megapixels/) });
+    expect(plan).toEqual({ refuse: expect.stringMatching(/megapíxeles/) });
   });
 });
 
@@ -310,7 +310,7 @@ describe('normalizeKioskImage', () => {
 
   it('refuses a decompression bomb before decoding anything', async () => {
     const { codec, calls } = browser(true);
-    await expect(normalizeKioskImage(file(png(20_000, 20_000), 'bomb.png', 'image/png'), codec)).rejects.toThrow(/megapixels/);
+    await expect(normalizeKioskImage(file(png(20_000, 20_000), 'bomb.png', 'image/png'), codec)).rejects.toThrow(/megapíxeles/);
     expect(calls.decode).toHaveLength(0);
   });
 

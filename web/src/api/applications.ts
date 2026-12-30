@@ -167,10 +167,10 @@ export interface BundleUploadResult {
 }
 
 const bundleMessages: Record<string, string> = {
-  'error.bundle.noApks': 'The file has no APKs in it. An encrypted .apkm bundle can’t be unpacked.',
-  'error.bundle.unreadable': 'The server could not read the package name and version from the APKs.',
-  'error.bundle.tooLarge': 'The bundle’s APKs unpack to more than 4 GB.',
-  'error.bundle.unpack': 'The server could not unpack the bundle. It may be damaged.',
+  'error.bundle.noApks': 'El archivo no contiene APK. Un paquete .apkm cifrado no se puede descomprimir.',
+  'error.bundle.unreadable': 'El servidor no pudo leer el nombre del paquete ni la versión de los APK.',
+  'error.bundle.tooLarge': 'Los APK del paquete superan los 4 GB al descomprimirse.',
+  'error.bundle.unpack': 'El servidor no pudo descomprimir el paquete. Puede estar dañado.',
 };
 /** What a failed bundle upload says, by the server's error key. */
 export function bundleErrorText(e: unknown): string {

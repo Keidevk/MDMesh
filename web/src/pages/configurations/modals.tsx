@@ -52,7 +52,7 @@ export function CopyConfigModal({
     if (!busy) onClose();
   };
   return (
-    <Modal open={source != null} onClose={close} title="Duplicate configuration" size="sm" dismissOnBackdrop={false}>
+    <Modal open={source != null} onClose={close} title="Duplicar configuración" size="sm" dismissOnBackdrop={false}>
       {shown ? (
         <CopyForm key={shown.id} source={shown} note={note} busy={busy} setBusy={setBusy} onClose={close} onDone={onDone} />
       ) : null}
@@ -76,7 +76,7 @@ function CopyForm({
   onDone: (name: string, id: number | null) => void;
 }) {
   const toast = useToast();
-  const [name, setName] = useState(`${source.name} copy`);
+  const [name, setName] = useState(`${source.name} copia`);
   const [error, setError] = useState<string | null>(null);
 
   async function go(e: FormEvent) {
@@ -90,12 +90,12 @@ function CopyForm({
     } catch (err) {
       const msg = errMessage(err);
       const dup = /duplicate/i.test(msg);
-      if (dup) setError('A configuration with that name exists.');
-      toast.push('err', 'Duplicate failed', dup ? 'A configuration with that name exists.' : msg);
+      if (dup) setError('Ya existe una configuración con ese nombre.');
+      toast.push('err', 'No se pudo duplicar', dup ? 'Ya existe una configuración con ese nombre.' : msg);
       setBusy(false);
       return;
     }
-    toast.push('ok', 'Configuration duplicated', n);
+    toast.push('ok', 'Configuración duplicada', n);
     const id = await getConfigurations().then(
       (list) => list.find((x) => x.name === n)?.id ?? null,
       () => null,
@@ -107,19 +107,19 @@ function CopyForm({
   return (
     <form className="v2-configs-modalform" onSubmit={(e) => void go(e)}>
       <p className="v2-configs-modalform__lead">
-        An editable copy of “{source.name}” with the same settings and apps. Devices stay on their current
-        configuration.
+        Una copia editable de “{source.name}” con la misma configuración y aplicaciones. Los dispositivos permanecen
+        en su configuración actual.
       </p>
       {note ? <p className="v2-configs-modalform__lead">{note}</p> : null}
-      <Field label="New name" error={error}>
+      <Field label="Nuevo nombre" error={error}>
         <Input value={name} onChange={(e) => setName(e.target.value)} autoFocus />
       </Field>
       <div className="v2-configs-modalform__actions">
         <Button size="lg" onClick={onClose} disabled={busy}>
-          Cancel
+          Cancelar
         </Button>
         <Button size="lg" variant="primary" type="submit" disabled={busy || !name.trim()}>
-          {busy ? 'Duplicating…' : 'Duplicate'}
+          {busy ? 'Duplicando…' : 'Duplicar'}
         </Button>
       </div>
     </form>
@@ -152,11 +152,11 @@ export function DeleteConfigModal({
     setBusy(true);
     try {
       await deleteConfiguration(target.id);
-      toast.push('ok', 'Configuration deleted', target.name);
+      toast.push('ok', 'Configuración eliminada', target.name);
       onDeleted(target);
     } catch (e) {
       const msg = errMessage(e);
-      toast.push('err', 'Delete failed', /device/i.test(msg) ? 'Devices still use this configuration.' : msg);
+      toast.push('err', 'No se pudo eliminar', /device/i.test(msg) ? 'Los dispositivos todavía usan esta configuración.' : msg);
       onClose();
     } finally {
       setBusy(false);
@@ -169,24 +169,25 @@ export function DeleteConfigModal({
       onClose={busy ? () => undefined : onClose}
       role="alertdialog"
       size="sm"
-      title="Delete configuration?"
-      description={shown ? `“${shown.name}” and its settings are deleted for good.` : undefined}
+      title="¿Eliminar configuración?"
+      description={shown ? `“${shown.name}” y su configuración se eliminarán definitivamente.` : undefined}
       footer={
         <>
           <Button size="lg" onClick={onClose} disabled={busy}>
-            Cancel
+            Cancelar
           </Button>
           <Button size="lg" variant="danger-primary" onClick={() => void go()} disabled={busy}>
-            {busy ? 'Deleting…' : 'Delete configuration'}
+            {busy ? 'Eliminando…' : 'Eliminar configuración'}
           </Button>
         </>
       }
     >
       {deviceCount ? (
         <p className="v2-configs-modalnote">
-          {plural(deviceCount, 'device')} still {deviceCount === 1 ? 'uses' : 'use'} this configuration, so the server
-          will refuse to delete it. Move {deviceCount === 1 ? 'it' : 'them'} to another configuration first.
-          {wipedCount > 0 ? ` That includes ${plural(wipedCount, 'wiped device')}, listed under the Wiped filter on Devices.` : null}
+          {plural(deviceCount, 'dispositivo', 'dispositivos')} todavía {deviceCount === 1 ? 'usa' : 'usan'} esta
+          configuración, así que el servidor se negará a eliminarla. {deviceCount === 1 ? 'Muévelo' : 'Muévelos'} primero
+          a otra configuración.
+          {wipedCount > 0 ? ` Eso incluye ${plural(wipedCount, 'dispositivo borrado', 'dispositivos borrados')}, ${wipedCount === 1 ? 'que aparece' : 'que aparecen'} en el filtro Borrados de Dispositivos.` : null}
         </p>
       ) : null}
     </Modal>
@@ -216,11 +217,11 @@ export function NewConfigChooser({
     if (open) setChoice('blank');
   }
   const options = [
-    { value: 'blank', name: 'Blank configuration', sub: 'Set everything yourself.' },
+    { value: 'blank', name: 'Configuración en blanco', sub: 'Configura todo tú mismo.' },
     ...templates.map((t) => ({
       value: String(t.id),
-      name: `Based on “${t.name}”`,
-      sub: 'Its settings and apps, ready to change.',
+      name: `Basada en “${t.name}”`,
+      sub: 'Su configuración y aplicaciones, listas para cambiar.',
     })),
   ];
   const create = (e: FormEvent) => {
@@ -231,22 +232,22 @@ export function NewConfigChooser({
     <Modal
       open={open}
       onClose={onClose}
-      title="New configuration"
+      title="Nueva configuración"
       size="sm"
       footer={
         <>
           <Button size="lg" onClick={onClose}>
-            Cancel
+            Cancelar
           </Button>
           <Button size="lg" variant="primary" type="submit" form="v2-configs-chooser">
-            Create
+            Crear
           </Button>
         </>
       }
     >
       <form id="v2-configs-chooser" onSubmit={create}>
         <fieldset className="v2-configs-chooser">
-          <legend className="v2-visually-hidden">Start from</legend>
+          <legend className="v2-visually-hidden">Empezar desde</legend>
           {options.map((o) => (
             <label key={o.value} className={choice === o.value ? 'v2-configs-chooser__opt is-on' : 'v2-configs-chooser__opt'}>
               <input
@@ -273,8 +274,8 @@ export function NewConfigChooser({
 }
 
 const FIELD_LABEL: Record<string, string> = Object.fromEntries(CONFIG_FIELDS.map((f) => [f.key, f.label]));
-FIELD_LABEL.applications = 'Apps';
-FIELD_LABEL.backgroundImageFileId = 'Background image';
+FIELD_LABEL.applications = 'Aplicaciones';
+FIELD_LABEL.backgroundImageFileId = 'Imagen de fondo';
 
 /** Kiosk-change confirmation (classic KioskChangeConfirm). `count` null = unknown: still confirm, without a number. */
 export function KioskConfirmModal({
@@ -295,28 +296,29 @@ export function KioskConfirmModal({
     <Modal
       open={keys != null}
       onClose={onCancel}
-      title={count == null ? 'Change kiosk on its devices?' : `Change kiosk on ${plural(count, 'device')}?`}
+      title={count == null ? '¿Cambiar el kiosco en sus dispositivos?' : `¿Cambiar el kiosco en ${plural(count, 'dispositivo', 'dispositivos')}?`}
       footer={
         <>
           <Button size="lg" onClick={onCancel}>
-            Keep editing
+            Seguir editando
           </Button>
           <Button size="lg" variant="primary" onClick={onConfirm} disabled={saveDisabled}>
-            Save and apply
+            Guardar y aplicar
           </Button>
         </>
       }
     >
       <p className="v2-configs-modalnote">
-        This edit changes kiosk settings ({(shown ?? []).map((k) => FIELD_LABEL[k] ?? k).join(', ')}). Every device
-        assigned to this configuration will re-apply kiosk at its next check-in, usually within seconds. Turning kiosk
-        off lifts it only on devices that entered kiosk through this configuration.
+        Este cambio modifica la configuración del kiosco ({(shown ?? []).map((k) => FIELD_LABEL[k] ?? k).join(', ')}). Cada
+        dispositivo asignado a esta configuración volverá a aplicar el kiosco en su próxima conexión, normalmente en
+        cuestión de segundos. Desactivar el kiosco solo lo quita en los dispositivos que entraron al kiosco mediante esta
+        configuración.
       </p>
     </Modal>
   );
 }
 
-const CAT_LABEL: Record<AppCategory, string> = { uploaded: 'Uploaded', system: 'System', web: 'Web apps' };
+const CAT_LABEL: Record<AppCategory, string> = { uploaded: 'Subidas', system: 'Sistema', web: 'Aplicaciones web' };
 // Web apps are not offered: configurations assign installable apps only (the editor leaves them out of the library).
 const CAT_ORDER: AppCategory[] = ['uploaded', 'system'];
 
@@ -342,7 +344,7 @@ export function AppPickerModal({
     if (open) setSession((n) => n + 1);
   }
   return (
-    <Modal open={open} onClose={onClose} title="Add apps" size="lg">
+    <Modal open={open} onClose={onClose} title="Agregar aplicaciones" size="lg">
       <PickerBody key={session} apps={apps} excludeIds={excludeIds} onAdd={onAdd} onClose={onClose} />
     </Modal>
   );
@@ -393,24 +395,24 @@ function PickerBody({
           className="v2-configs-picker__search"
           value={q}
           onChange={setQ}
-          placeholder="Search apps"
-          aria-label="Search apps"
+          placeholder="Buscar aplicaciones"
+          aria-label="Buscar aplicaciones"
           autoFocus
         />
         {tabs.length > 0 ? (
           <Segmented
-            aria-label="Category"
+            aria-label="Categoría"
             value={cat}
             onChange={setCat}
             options={tabs.map((c) => ({ value: c, label: CAT_LABEL[c], count: counts[c] }))}
           />
         ) : null}
       </div>
-      <div className="v2-configs-picker__list" role="group" aria-label="Apps">
+      <div className="v2-configs-picker__list" role="group" aria-label="Aplicaciones">
         {shown.length === 0 ? (
           <EmptyState
             bare
-            title={apps.length === 0 ? 'The app library is empty' : available.length === 0 ? 'Every app is already added' : 'No apps here'}
+            title={apps.length === 0 ? 'La biblioteca de aplicaciones está vacía' : available.length === 0 ? 'Todas las aplicaciones ya están agregadas' : 'No hay aplicaciones aquí'}
           />
         ) : (
           shown.map((a) => (
@@ -428,7 +430,7 @@ function PickerBody({
       </div>
       <div className="v2-configs-modalform__actions">
         <Button size="lg" onClick={onClose}>
-          Cancel
+          Cancelar
         </Button>
         <Button
           size="lg"
@@ -440,7 +442,7 @@ function PickerBody({
             onClose();
           }}
         >
-          {picked.size ? `Add ${picked.size}` : 'Add'}
+          {picked.size ? `Agregar ${picked.size}` : 'Agregar'}
         </Button>
       </div>
     </div>

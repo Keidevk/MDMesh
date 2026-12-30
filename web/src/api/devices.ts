@@ -110,16 +110,16 @@ export function bulkDeletePartial(e: unknown): { deleted: number[]; notDeleted: 
 }
 
 const bulkMessages: Record<string, string> = {
-  'error.permission.denied': 'You can’t change one or more of these devices, so nothing was changed.',
-  'error.device.configuration.required': 'Choose a configuration to move the devices to.',
-  [BULK_DELETE_PARTIAL]: 'Some devices weren’t deleted. Try again.',
+  'error.permission.denied': 'No puedes cambiar uno o más de estos dispositivos, así que no se realizó ningún cambio.',
+  'error.device.configuration.required': 'Elige una configuración a la cual mover los dispositivos.',
+  [BULK_DELETE_PARTIAL]: 'Algunos dispositivos no se eliminaron. Inténtalo de nuevo.',
 };
 /** What a refused bulk device change says, by the server's error key; other messages as they are. A change to a
  *  configuration can also be refused for the configuration, so its refusal says so. */
 export function bulkErrorText(e: unknown, change: 'devices' | 'configuration' = 'devices'): string {
   const message = e instanceof Error ? e.message : '';
   if (change === 'configuration' && message === 'error.permission.denied') {
-    return 'You can’t change one or more of these devices, or use this configuration, so nothing was changed.';
+    return 'No puedes cambiar uno o más de estos dispositivos ni usar esta configuración, así que no se realizó ningún cambio.';
   }
   return bulkMessages[message] ?? message;
 }

@@ -30,10 +30,10 @@ export function StickySaveBar({
   message,
   onDiscard,
   onSave,
-  saveLabel = 'Save and apply',
-  discardLabel = 'Discard',
+  saveLabel = 'Guardar y aplicar',
+  discardLabel = 'Descartar',
   busy,
-  busyLabel = 'Saving…',
+  busyLabel = 'Guardando…',
   saveDisabled,
   className,
 }: StickySaveBarProps) {
@@ -62,10 +62,10 @@ export function StickySaveBar({
 
   if (!visible) return null;
   return (
-    <div ref={ref} role="region" aria-label="Unsaved changes" className={cx('v2-savebar', className)}>
+    <div ref={ref} role="region" aria-label="Cambios sin guardar" className={cx('v2-savebar', className)}>
       <span className="v2-savebar__count" aria-live="polite">
         <span className="v2-savebar__dot" aria-hidden="true" />
-        {count === 1 ? '1 unsaved change' : `${count} unsaved changes`}
+        {count === 1 ? '1 cambio sin guardar' : `${count} cambios sin guardar`}
       </span>
       {message ? <span className="v2-savebar__msg">{message}</span> : <span className="v2-savebar__msg" />}
       <div className="v2-savebar__actions">

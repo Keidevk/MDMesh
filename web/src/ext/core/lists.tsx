@@ -117,13 +117,13 @@ function bulk(id: 'run' | 'move' | 'delete', label: string, icon: ListBulkAction
  * their endpoint checks (core/access.ts), and the page decides per app, as before.
  */
 export const CORE_LIST_ACTIONS: readonly (ListRowActionContribution | ListBulkActionContribution)[] = [
-  command('lock', 'Lock'),
-  command('ring', 'Ring'),
+  command('lock', 'Bloquear'),
+  command('ring', 'Hacer sonar'),
   deviceRow('move'),
   deviceRow('delete'),
   appRow('checksum'),
   appRow('remove'),
-  bulk('run', 'Run action', <IconPlay />),
-  bulk('move', 'Change configuration', <IconSliders />),
-  bulk('delete', 'Delete', <IconTrash />, true),
+  bulk('run', 'Ejecutar acción', <IconPlay />),
+  bulk('move', 'Cambiar configuración', <IconSliders />),
+  bulk('delete', 'Eliminar', <IconTrash />, true),
 ];

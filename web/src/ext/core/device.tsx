@@ -50,16 +50,16 @@ function coreRailGroup(id: CoreRailGroup, title: string): DeviceRailGroupContrib
 /** Every role sees them: the reads they show need no permission (the server checks edit_devices on each action). */
 export const CORE_DEVICE_TABS: readonly DeviceTabContribution[] = [
   coreTab('control', 'Control', IconControl),
-  coreTab('telemetry', 'Telemetry', IconPulse),
-  coreTab('apps', 'Apps', IconApps),
-  { ...coreTab('activity', 'Activity', IconHistory), count: (d) => partsOf(d)?.activityCount },
-  coreTab('location', 'Location', IconPin),
+  coreTab('telemetry', 'Telemetría', IconPulse),
+  coreTab('apps', 'Aplicaciones', IconApps),
+  { ...coreTab('activity', 'Actividad', IconHistory), count: (d) => partsOf(d)?.activityCount },
+  coreTab('location', 'Ubicación', IconPin),
 ];
 
 export const CORE_DEVICE_RAIL: readonly DeviceRailGroupContribution[] = [
-  coreRailGroup('status', 'Status'),
-  coreRailGroup('location', 'Location'),
+  coreRailGroup('status', 'Estado'),
+  coreRailGroup('location', 'Ubicación'),
   coreRailGroup('hardware', 'Hardware'),
-  coreRailGroup('network', 'Network'),
-  coreRailGroup('management', 'Management'),
+  coreRailGroup('network', 'Red'),
+  coreRailGroup('management', 'Gestión'),
 ];

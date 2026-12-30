@@ -80,7 +80,7 @@ async function asInBrowser(fn: () => Promise<void>) {
 
 const tabNames = () => screen.getAllByRole('tab').map((t) => t.textContent);
 const selectedTab = () => screen.getAllByRole('tab').find((t) => t.getAttribute('aria-selected') === 'true')?.textContent;
-const rail = () => screen.getByRole('complementary', { name: 'Device' });
+const rail = () => screen.getByRole('complementary', { name: 'Dispositivo' });
 const railTitles = () => Array.from(rail().querySelectorAll('.v2-kvgroup')).map((g) => g.querySelector('h2')?.textContent);
 const panel = () => screen.getByRole('tabpanel');
 const calls = (fetch: ReturnType<typeof stubApi>, suffix: string, method = 'GET') =>
@@ -145,14 +145,14 @@ describe('the device page without extensions', () => {
   it('shows core’s tabs and rail groups as before, the first tab open and no ?tab in the URL', async () => {
     openDevice();
     await screen.findByRole('tab', { name: 'Control' });
-    await waitFor(() => expect(tabNames()).toEqual(['Control', 'Telemetry', 'Apps', 'Activity1', 'Location']));
+    await waitFor(() => expect(tabNames()).toEqual(['Control', 'Telemetría', 'Aplicaciones', 'Actividad1', 'Ubicación']));
     expect(selectedTab()).toBe('Control');
-    expect(railTitles()).toEqual(['Status', 'Location', 'Hardware', 'Management']);
+    expect(railTitles()).toEqual(['Estado', 'Ubicación', 'Hardware', 'Gestión']);
     // Only the last group is marked last.
     expect(Array.from(rail().querySelectorAll('.v2-kvgroup.is-last')).map((g) => g.textContent)).toEqual([
-      expect.stringContaining('Management'),
+      expect.stringContaining('Gestión'),
     ]);
-    expect(await within(panel()).findByRole('button', { name: 'View all activity' })).toBeTruthy();
+    expect(await within(panel()).findByRole('button', { name: 'Ver toda la actividad' })).toBeTruthy();
     expect(here).toBe('/devices/WH-1');
   });
 
@@ -171,15 +171,15 @@ describe('the device page without extensions', () => {
       }),
     );
     renderInConsole(<AppRoutes />, { path: '/devices/WH-1' });
-    fireEvent.click(await within(await screen.findByRole('tabpanel')).findByRole('radio', { name: 'Always-on' }));
-    expect(await within(panel()).findByText('Waiting for the device')).toBeTruthy();
+    fireEvent.click(await within(await screen.findByRole('tabpanel')).findByRole('radio', { name: 'Siempre activo' }));
+    expect(await within(panel()).findByText('En espera del dispositivo')).toBeTruthy();
     expect(nudges).toHaveLength(1);
     await act(async () => nudges[0]());
 
-    await waitFor(() => expect(within(panel()).getByRole('button', { name: /Reboot/ }).hasAttribute('disabled')).toBe(false));
-    fireEvent.click(within(panel()).getByRole('button', { name: /Reboot/ }));
-    fireEvent.click(within(await screen.findByRole('alertdialog')).getByRole('button', { name: 'Reboot' }));
-    expect(await screen.findByText('Reboot queued')).toBeTruthy();
+    await waitFor(() => expect(within(panel()).getByRole('button', { name: /Reiniciar/ }).hasAttribute('disabled')).toBe(false));
+    fireEvent.click(within(panel()).getByRole('button', { name: /Reiniciar/ }));
+    fireEvent.click(within(await screen.findByRole('alertdialog')).getByRole('button', { name: 'Reiniciar' }));
+    expect(await screen.findByText('Reiniciar en cola')).toBeTruthy();
     await waitFor(() => expect(screen.queryByRole('alertdialog')).toBeNull());
     expect(nudges).toHaveLength(2);
     await act(async () => nudges[1]());
@@ -220,9 +220,9 @@ describe('the Location tab’s time range', () => {
 
   it('asks for every fix by default, and for the last hour’s once 1h is picked', async () => {
     const { sinces } = locationsApi(FIXES);
-    expect(await within(await screen.findByRole('tabpanel')).findByText(/^2 fixes/)).toBeTruthy();
+    expect(await within(await screen.findByRole('tabpanel')).findByText(/^2 ubicaciones/)).toBeTruthy();
     expect(sinces().every((since) => since === 0)).toBe(true);
-    expect(range('All').getAttribute('aria-checked')).toBe('true');
+    expect(range('Todo').getAttribute('aria-checked')).toBe('true');
 
     const before = Date.now();
     const last = () => sinces()[sinces().length - 1];
@@ -234,19 +234,19 @@ describe('the Location tab’s time range', () => {
 
   it('says a range is empty, and the rail keeps the latest fix', async () => {
     locationsApi(FIXES);
-    await within(await screen.findByRole('tabpanel')).findByText(/^2 fixes/);
+    await within(await screen.findByRole('tabpanel')).findByText(/^2 ubicaciones/);
     fireEvent.click(range('1h'));
-    expect(await within(panel()).findByText('No location in the last hour')).toBeTruthy();
-    expect(within(panel()).queryByText('No location reported yet')).toBeNull();
+    expect(await within(panel()).findByText('No hay ubicaciones en la última hora')).toBeTruthy();
+    expect(within(panel()).queryByText('Aún no se ha reportado ninguna ubicación')).toBeNull();
     expect(within(rail()).getByText('52.52000, 13.40500')).toBeTruthy();
 
     fireEvent.click(range('7d'));
-    expect(await within(panel()).findByRole('region', { name: 'Map of the device’s locations in the last 7 days' })).toBeTruthy();
+    expect(await within(panel()).findByRole('region', { name: 'Mapa de las ubicaciones del dispositivo en los últimos 7 días' })).toBeTruthy();
   });
 
   it('shows the range picked last when an earlier range answers after it', async () => {
     const { held, state } = locationsApi(FIXES);
-    await within(await screen.findByRole('tabpanel')).findByText(/^2 fixes/);
+    await within(await screen.findByRole('tabpanel')).findByText(/^2 ubicaciones/);
     state.hold = true;
     fireEvent.click(range('7d'));
     fireEvent.click(range('1h'));
@@ -257,18 +257,18 @@ describe('the Location tab’s time range', () => {
       expect(held.some((h) => !lastHour(h))).toBe(true);
     });
     await act(async () => held.filter(lastHour).forEach((h) => h.answer()));
-    expect(await within(panel()).findByText('No location in the last hour')).toBeTruthy();
+    expect(await within(panel()).findByText('No hay ubicaciones en la última hora')).toBeTruthy();
     await act(async () => held.filter((h) => !lastHour(h)).forEach((h) => h.answer()));
-    expect(within(panel()).getByText('No location in the last hour')).toBeTruthy();
-    expect(within(panel()).queryByRole('region', { name: /^Map of/ })).toBeNull();
+    expect(within(panel()).getByText('No hay ubicaciones en la última hora')).toBeTruthy();
+    expect(within(panel()).queryByRole('region', { name: /^Mapa de/ })).toBeNull();
     expect(range('1h').getAttribute('aria-checked')).toBe('true');
   });
 
   it('says when the server’s cap cut a range', async () => {
     locationsApi(Array.from({ length: LOCATION_HISTORY_LIMIT }, (_, i) => ({ lat: 52, lon: 13, capturedAt: Date.now() - i * 1000 })));
-    await within(await screen.findByRole('tabpanel')).findByText(/^newest 500 fixes/);
+    await within(await screen.findByRole('tabpanel')).findByText(/^las 500 más recientes/);
     fireEvent.click(range('24h'));
-    expect(await within(panel()).findByText(/^newest 500 in this range/)).toBeTruthy();
+    expect(await within(panel()).findByText(/^las 500 más recientes en este rango/)).toBeTruthy();
   });
 });
 
@@ -277,8 +277,8 @@ describe('core fills the slots like any extension', () => {
     const dropped = (c: Contribution) => (c.slot === 'device.tab' || c.slot === 'device.railGroup') && c.id === 'location';
     const { registry } = createRegistry({ ...CORE_EXTENSION, contributions: CORE_EXTENSION.contributions.filter((c) => !dropped(c)) }, []);
     openDevice({ registry });
-    await waitFor(() => expect(tabNames()).toEqual(['Control', 'Telemetry', 'Apps', 'Activity1']));
-    expect(railTitles()).toEqual(['Status', 'Hardware', 'Management']);
+    await waitFor(() => expect(tabNames()).toEqual(['Control', 'Telemetría', 'Aplicaciones', 'Actividad1']));
+    expect(railTitles()).toEqual(['Estado', 'Hardware', 'Gestión']);
   });
 });
 
@@ -286,8 +286,8 @@ describe('extension tabs and rail groups', () => {
   it('orders them among core’s by ORDER', async () => {
     openDevice({ registry: registryOf(demo) });
     await screen.findByRole('tab', { name: 'Demo' });
-    await waitFor(() => expect(tabNames()).toEqual(['Control', 'Telemetry', 'Demo', 'Apps', 'Activity1', 'Location', 'Demo admin']));
-    expect(railTitles()).toEqual(['Status', 'Location', 'Hardware', 'Demo', 'Management']);
+    await waitFor(() => expect(tabNames()).toEqual(['Control', 'Telemetría', 'Demo', 'Aplicaciones', 'Actividad1', 'Ubicación', 'Demo admin']));
+    expect(railTitles()).toEqual(['Estado', 'Ubicación', 'Hardware', 'Demo', 'Gestión']);
     expect(within(rail()).getByText('Demo agent').closest('div, li, dl')?.textContent).toContain('0.3.7');
   });
 
@@ -312,11 +312,11 @@ describe('extension tabs and rail groups', () => {
       throw new Error('boom');
     };
     openDevice({ registry: registryOf(ext('boom', [tab('boom', Boom, { label: 'Boom' })])), path: '/devices/WH-1?tab=boom' });
-    expect(await within(await screen.findByRole('tabpanel')).findByText(/The “Boom” extension ran into a problem/)).toBeTruthy();
-    expect(railTitles()).toEqual(['Status', 'Location', 'Hardware', 'Management']);
-    fireEvent.click(screen.getByRole('tab', { name: 'Telemetry' }));
+    expect(await within(await screen.findByRole('tabpanel')).findByText(/La extensión “Boom” tuvo un problema/)).toBeTruthy();
+    expect(railTitles()).toEqual(['Estado', 'Ubicación', 'Hardware', 'Gestión']);
+    fireEvent.click(screen.getByRole('tab', { name: 'Telemetría' }));
     expect(await within(panel()).findByText('TC52')).toBeTruthy();
-    expect(screen.queryByText(/ran into a problem/)).toBeNull();
+    expect(screen.queryByText(/tuvo un problema/)).toBeNull();
   });
 
   it('shows the page, without the icon, when a tab’s icon throws', async () => {
@@ -325,9 +325,9 @@ describe('extension tabs and rail groups', () => {
       throw new Error('no icon');
     };
     openDevice({ registry: registryOf(ext('iconic', [tab('iconic', () => 'Iconic body', { label: 'Iconic', icon: BadIcon } as Partial<Contribution>)])) });
-    await waitFor(() => expect(tabNames()).toEqual(['Control', 'Telemetry', 'Apps', 'Activity1', 'Location', 'Iconic']));
+    await waitFor(() => expect(tabNames()).toEqual(['Control', 'Telemetría', 'Aplicaciones', 'Actividad1', 'Ubicación', 'Iconic']));
     expect(screen.getByRole('tab', { name: 'Iconic' }).querySelector('svg')).toBeNull();
-    expect(railTitles()).toEqual(['Status', 'Location', 'Hardware', 'Management']);
+    expect(railTitles()).toEqual(['Estado', 'Ubicación', 'Hardware', 'Gestión']);
   });
 
   it('leaves out a count or a rail group whose function throws, and shows a bad rail value as a callout there', async () => {
@@ -353,27 +353,27 @@ describe('extension tabs and rail groups', () => {
     ]);
     openDevice({ registry: registryOf(broken) });
     await screen.findByRole('tab', { name: 'Counted' });
-    await waitFor(() => expect(tabNames()).toEqual(['Control', 'Telemetry', 'Apps', 'Activity1', 'Location', 'Counted', 'Odd']));
-    expect(railTitles()).toEqual(['Status', 'Location', 'Hardware', 'Management']);
-    expect(within(rail()).getByRole('alert').textContent).toMatch(/The “Broken” extension ran into a problem/);
+    await waitFor(() => expect(tabNames()).toEqual(['Control', 'Telemetría', 'Aplicaciones', 'Actividad1', 'Ubicación', 'Counted', 'Odd']));
+    expect(railTitles()).toEqual(['Estado', 'Ubicación', 'Hardware', 'Gestión']);
+    expect(within(rail()).getByRole('alert').textContent).toMatch(/La extensión “Broken” tuvo un problema/);
   });
 });
 
 describe('the open tab lives in the URL', () => {
   it('opens a deep link, and Back and Forward move between tabs', async () => {
     openDevice({ path: '/devices/WH-1?tab=telemetry' });
-    await screen.findByRole('tab', { name: 'Telemetry' });
-    expect(selectedTab()).toBe('Telemetry');
+    await screen.findByRole('tab', { name: 'Telemetría' });
+    expect(selectedTab()).toBe('Telemetría');
     expect(await within(panel()).findByText('TC52')).toBeTruthy();
 
-    fireEvent.click(screen.getByRole('tab', { name: /Activity/ }));
+    fireEvent.click(screen.getByRole('tab', { name: /Actividad/ }));
     expect(here).toBe('/devices/WH-1?tab=activity');
-    expect(await within(panel()).findByText('Events')).toBeTruthy();
+    expect(await within(panel()).findByText('Eventos')).toBeTruthy();
 
     await act(() => go(-1));
-    await waitFor(() => expect(selectedTab()).toBe('Telemetry'));
+    await waitFor(() => expect(selectedTab()).toBe('Telemetría'));
     await act(() => go(1));
-    await waitFor(() => expect(selectedTab()).toBe('Activity1'));
+    await waitFor(() => expect(selectedTab()).toBe('Actividad1'));
 
     // The first tab is the page without a parameter.
     fireEvent.click(screen.getByRole('tab', { name: 'Control' }));
@@ -384,39 +384,39 @@ describe('the open tab lives in the URL', () => {
     openDevice({ path: ['/devices', '/devices/WH-1'] });
     fireEvent.keyDown(await screen.findByRole('tab', { name: 'Control' }), { key: 'ArrowRight' });
     await waitFor(() => expect(here).toBe('/devices/WH-1?tab=telemetry'));
-    fireEvent.keyDown(screen.getByRole('tab', { name: 'Telemetry' }), { key: 'ArrowRight' });
+    fireEvent.keyDown(screen.getByRole('tab', { name: 'Telemetría' }), { key: 'ArrowRight' });
     await waitFor(() => expect(here).toBe('/devices/WH-1?tab=apps'));
-    fireEvent.keyDown(screen.getByRole('tab', { name: 'Apps' }), { key: 'End' });
+    fireEvent.keyDown(screen.getByRole('tab', { name: 'Aplicaciones' }), { key: 'End' });
     await waitFor(() => expect(here).toBe('/devices/WH-1?tab=location'));
-    expect(selectedTab()).toBe('Location');
+    expect(selectedTab()).toBe('Ubicación');
     await act(() => go(-1));
     await waitFor(() => expect(here).toBe('/devices'));
   });
 
   it('shows a clicked tab at once, before the router renders the navigation', async () => {
     openDevice({ path: '/devices/WH-1?tab=telemetry' });
-    await screen.findByRole('tab', { name: 'Telemetry' });
+    await screen.findByRole('tab', { name: 'Telemetría' });
     // The Activity tab's label carries its count, which comes with the events: wait for them before the click.
-    await waitFor(() => expect(tabNames()).toContain('Activity1'));
+    await waitFor(() => expect(tabNames()).toContain('Actividad1'));
     await asInBrowser(async () => {
-      screen.getByRole('tab', { name: /Activity/ }).click();
+      screen.getByRole('tab', { name: /Actividad/ }).click();
       // React renders a click's own updates before the next task; the router's transition comes after.
       await Promise.resolve();
       expect(here).toBe('/devices/WH-1?tab=telemetry'); // not rendered yet: the gap this test is about
-      expect(selectedTab()).toBe('Activity1');
-      expect(within(panel()).getByText('Events')).toBeTruthy();
+      expect(selectedTab()).toBe('Actividad1');
+      expect(within(panel()).getByText('Eventos')).toBeTruthy();
       await waitFor(() => expect(here).toBe('/devices/WH-1?tab=activity'));
     });
   });
 
   it('follows the URL when Back comes before a click’s navigation has rendered', async () => {
     openDevice({ path: '/devices/WH-1?tab=telemetry' });
-    await screen.findByRole('tab', { name: 'Telemetry' });
+    await screen.findByRole('tab', { name: 'Telemetría' });
     await asInBrowser(async () => {
-      screen.getByRole('tab', { name: /Activity/ }).click();
+      screen.getByRole('tab', { name: /Actividad/ }).click();
       void go(-1);
       await waitFor(() => expect(here).toBe('/devices/WH-1?tab=telemetry'));
-      await waitFor(() => expect(selectedTab()).toBe('Telemetry'));
+      await waitFor(() => expect(selectedTab()).toBe('Telemetría'));
     });
     expect(await within(panel()).findByText('TC52')).toBeTruthy();
   });
@@ -424,16 +424,16 @@ describe('the open tab lives in the URL', () => {
   it('opens Activity from the Control tab’s "View all activity" link, as a history entry', async () => {
     openDevice();
     // "View all activity" shows before the events answer; the Activity tab's count comes with them.
-    await waitFor(() => expect(tabNames()).toContain('Activity1'));
-    fireEvent.click(screen.getByRole('button', { name: 'View all activity' }));
+    await waitFor(() => expect(tabNames()).toContain('Actividad1'));
+    fireEvent.click(screen.getByRole('button', { name: 'Ver toda la actividad' }));
     expect(here).toBe('/devices/WH-1?tab=activity');
-    expect(selectedTab()).toBe('Activity1');
+    expect(selectedTab()).toBe('Actividad1');
   });
 
   it('keeps the rest of the query and the hash when the tab changes', async () => {
     openDevice({ path: ['/devices', '/devices/WH-1?tab=nope&from=list#x'] });
     await waitFor(() => expect(here).toBe('/devices/WH-1?from=list#x'));
-    fireEvent.click(await screen.findByRole('tab', { name: 'Telemetry' }));
+    fireEvent.click(await screen.findByRole('tab', { name: 'Telemetría' }));
     await waitFor(() => expect(here).toBe('/devices/WH-1?from=list&tab=telemetry#x'));
     fireEvent.click(screen.getByRole('tab', { name: 'Control' }));
     await waitFor(() => expect(here).toBe('/devices/WH-1?from=list#x'));
@@ -488,7 +488,7 @@ describe('the open tab lives in the URL', () => {
     renderInConsole(<AppRoutes />, { registry: registryOf(plugExtension(ORDER.deviceTab.control - 50)), path: '/devices/WH-1' });
     await screen.findByRole('tab', { name: 'Control' });
     await answer([]);
-    expect(await within(await screen.findByRole('tabpanel')).findByRole('button', { name: 'View all activity' })).toBeTruthy();
+    expect(await within(await screen.findByRole('tabpanel')).findByRole('button', { name: 'Ver toda la actividad' })).toBeTruthy();
     expect(selectedTab()).toBe('Control');
   });
 });
@@ -535,7 +535,7 @@ describe('useDevice()', () => {
     await body.findByText('TC52');
     const polls = calls(fetch, '/telemetry').length;
     fireEvent.click(body.getByRole('button', { name: 'Ring from demo' }));
-    expect(await screen.findByText('Demo ring queued')).toBeTruthy();
+    expect(await screen.findByText('Demo ring en cola')).toBeTruthy();
     expect(await body.findByText('Ring queued')).toBeTruthy();
     const [queued] = calls(fetch, `/devices/${DEVICE.number}/commands`, 'POST');
     expect(JSON.parse(String(queued[1]?.body))).toEqual({ type: 'device.ring', requiresCapability: 'device.ring' });
@@ -559,7 +559,7 @@ describe('useDevice()', () => {
     const body = within(await screen.findByRole('tabpanel'));
     await body.findByText('TC52');
     fireEvent.click(body.getByRole('button', { name: 'Ring from demo' }));
-    expect(await screen.findByText('Demo ring failed')).toBeTruthy();
+    expect(await screen.findByText('Demo ring: error')).toBeTruthy();
     expect(await body.findByText('Ring not queued')).toBeTruthy();
   });
 
@@ -586,13 +586,13 @@ describe('useDevice()', () => {
     fireEvent.click(await within(await screen.findByRole('tabpanel')).findByRole('button', { name: 'Send' }));
     expect(await screen.findByText('Sent 2')).toBeTruthy();
     fireEvent.click(screen.getByRole('tab', { name: 'Control' }));
-    await within(panel()).findByRole('button', { name: 'View all activity' });
-    expect(within(panel()).queryByText('Waiting for the device')).toBeNull();
-    expect(within(panel()).queryByText('Sent')).toBeNull();
+    await within(panel()).findByRole('button', { name: 'Ver toda la actividad' });
+    expect(within(panel()).queryByText('En espera del dispositivo')).toBeNull();
+    expect(within(panel()).queryByText('Enviado')).toBeNull();
     // The page's own location command does mark it, on the same configuration.
-    await waitFor(() => expect(within(panel()).getByRole('radio', { name: 'Accurate' }).hasAttribute('disabled')).toBe(false));
-    fireEvent.click(within(panel()).getByRole('radio', { name: 'Accurate' }));
-    expect(await within(panel()).findByText('Sent')).toBeTruthy();
+    await waitFor(() => expect(within(panel()).getByRole('radio', { name: 'Precisa' }).hasAttribute('disabled')).toBe(false));
+    fireEvent.click(within(panel()).getByRole('radio', { name: 'Precisa' }));
+    expect(await within(panel()).findByText('Enviado')).toBeTruthy();
   });
 
   it('sendCommand() sends the request of a command whose build is left undefined', async () => {
@@ -623,10 +623,10 @@ describe('useDevice()', () => {
     renderInConsole(<AppRoutes />, { registry: registryOf(commandsExtension([ring])), path: '/devices/WH-1?tab=commands' });
     fireEvent.click(await within(await screen.findByRole('tabpanel')).findByRole('button', { name: 'Send' }));
     fireEvent.click(screen.getByRole('tab', { name: 'Control' }));
-    expect((await within(panel()).findByRole('button', { name: 'Lock' })).hasAttribute('disabled')).toBe(false);
-    expect(screen.getByRole('button', { name: 'Sync now' }).hasAttribute('disabled')).toBe(false);
+    expect((await within(panel()).findByRole('button', { name: 'Bloquear' })).hasAttribute('disabled')).toBe(false);
+    expect(screen.getByRole('button', { name: 'Sincronizar ahora' }).hasAttribute('disabled')).toBe(false);
     await act(async () => queue());
-    expect(await screen.findByText('Ring queued')).toBeTruthy();
+    expect(await screen.findByText('Ring en cola')).toBeTruthy();
   });
 
   it('keeps refresh() and sendCommand() the same functions across polls and toasts', async () => {
@@ -643,7 +643,7 @@ describe('useDevice()', () => {
     }
     openDevice({ registry: registryOf(ext('stable', [tab('stable', Stable, { label: 'Stable' })])), path: '/devices/WH-1?tab=stable' });
     fireEvent.click(await within(await screen.findByRole('tabpanel')).findByRole('button', { name: 'Ring' }));
-    expect(await screen.findByText('Ring queued')).toBeTruthy();
+    expect(await screen.findByText('Ring en cola')).toBeTruthy();
     expect(seen.size).toBe(2);
   });
 

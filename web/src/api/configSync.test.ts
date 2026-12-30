@@ -20,8 +20,8 @@ describe('a configuration out of date on the device', () => {
   } as ConfigStatus;
 
   it('gets a neutral label, not the Wi-Fi self-heal', () => {
-    expect(DEVICE_RESET_LABEL).toBe('Out of date on the device');
-    expect(summarizeStatus(status)).toEqual({ tone: 'warn', label: 'Out of date on the device' });
+    expect(DEVICE_RESET_LABEL).toBe('Desactualizada en el dispositivo');
+    expect(summarizeStatus(status)).toEqual({ tone: 'warn', label: 'Desactualizada en el dispositivo' });
   });
 
   // When the device first reported the configuration out of date (server time).
@@ -38,18 +38,18 @@ describe('a configuration out of date on the device', () => {
         ],
         { appliedAt },
       ),
-    ).toBe('A factory reset didn’t start, so the device went back to its settings.');
+    ).toBe('No se inició un restablecimiento de fábrica, así que el dispositivo volvió a sus ajustes.');
     expect(staleCause([{ id: 1, type: 'storageRecovered', ts: appliedAt }], { appliedAt })).toBe(
-      'The device restored settings its storage had damaged.',
+      'El dispositivo restauró ajustes que su almacenamiento había dañado.',
     );
     expect(staleCause([{ id: 1, type: 'configReapplyFailed', ts: appliedAt + 5000 }], { appliedAt })).toBe(
-      'The device couldn’t fully apply its configuration again after a restart.',
+      'El dispositivo no pudo aplicar completamente su configuración de nuevo después de reiniciarse.',
     );
   });
 
   it('names a cause recorded shortly before the report (device clock skew, the check-in after it)', () => {
     const fresh = { id: 1, type: 'storageRecovered', ts: appliedAt - STALE_CAUSE_WINDOW_MS };
-    expect(staleCause([fresh], { appliedAt })).toBe('The device restored settings its storage had damaged.');
+    expect(staleCause([fresh], { appliedAt })).toBe('El dispositivo restauró ajustes que su almacenamiento había dañado.');
   });
 
   it('names no cause from an event older than the report: it would mislabel today’s state', () => {
@@ -71,12 +71,12 @@ describe('a configuration out of date on the device', () => {
     const wipe = { id: 1, type: 'wipeNotStarted', ts: appliedAt - 60_000 };
     const reapplied = { id: 7, status: 'done', completedAt: appliedAt - 2 * 60_000 };
     expect(staleCause([wipe], { appliedAt, lastCommand: reapplied })).toBe(
-      'A factory reset didn’t start, so the device went back to its settings.',
+      'No se inició un restablecimiento de fábrica, así que el dispositivo volvió a sus ajustes.',
     );
     // Only a completed apply resolves it: one that expired or never finished didn't run.
     const expired = { ...reapplied, status: 'expired', completedAt: appliedAt };
     expect(staleCause([wipe], { appliedAt, lastCommand: expired })).toBe(
-      'A factory reset didn’t start, so the device went back to its settings.',
+      'No se inició un restablecimiento de fábrica, así que el dispositivo volvió a sus ajustes.',
     );
   });
 

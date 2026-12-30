@@ -104,13 +104,13 @@ function WhatsNewDialog({ shown: current, onClose }: { shown: Shown | null; onCl
   const startRef = useRef<HTMLDivElement>(null);
   const notes = useMemo(() => (shown?.section ? parseNotes(shown.section.body) : null), [shown]);
   const t = shown?.target;
-  const title = !t ? '' : t.version === null ? 'What’s new (unreleased)' : `What’s new in ${t.version}`;
+  const title = !t ? '' : t.version === null ? 'Novedades (sin publicar)' : `Novedades en ${t.version}`;
   const description = !t
     ? undefined
     : t.version === null
-      ? 'Not released yet: this dev build shows the Unreleased notes.'
+      ? 'Aún no publicada: esta compilación de desarrollo muestra las novedades sin publicar.'
       : shown?.section?.date
-        ? `Released ${shown.section.date}.`
+        ? `Publicada el ${shown.section.date}.`
         : undefined;
   return (
     <Modal
@@ -125,10 +125,10 @@ function WhatsNewDialog({ shown: current, onClose }: { shown: Shown | null; onCl
         t ? (
           <>
             <ButtonAnchor href={releaseNotesUrl(t)} target="_blank" rel="noopener noreferrer">
-              {t.version === null ? 'CHANGELOG.md on GitHub ↗' : 'Full release notes on GitHub ↗'}
+              {t.version === null ? 'CHANGELOG.md en GitHub ↗' : 'Notas completas de la versión en GitHub ↗'}
             </ButtonAnchor>
             <Button variant="primary" onClick={onClose}>
-              Done
+              Listo
             </Button>
           </>
         ) : null
@@ -138,7 +138,7 @@ function WhatsNewDialog({ shown: current, onClose }: { shown: Shown | null; onCl
         {notes ? (
           <NotesView notes={notes} onNavigate={onClose} />
         ) : (
-          <p className="v2-whatsnew__p">Couldn’t load the release notes. Read them on GitHub.</p>
+          <p className="v2-whatsnew__p">No se pudieron cargar las notas de la versión. Léelas en GitHub.</p>
         )}
       </div>
     </Modal>

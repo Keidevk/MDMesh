@@ -31,7 +31,7 @@ const ACTION: Record<Exclude<StateFilter, 'all'>, number> = { install: 1, skip: 
 /** Sort by state in the filter's order: Install, Do not install, Remove, then anything else. */
 const STATE_RANK: Record<number, number> = { 1: 0, 0: 1, 2: 2 };
 
-const SORT_LABEL: Record<SortKey, string> = { name: 'Name', pkg: 'Package', state: 'On devices' };
+const SORT_LABEL: Record<SortKey, string> = { name: 'Nombre', pkg: 'Paquete', state: 'En dispositivos' };
 
 const actionOf = (a: ConfigApp) => a.action ?? 1;
 const nameOf = (a: ConfigApp) => a.name ?? a.pkg ?? `#${a.id}`;
@@ -135,21 +135,21 @@ export function AssignedApps({
 
   const edit = { readOnly, onAction, onKioskVisibility, onRemove };
   const columns: Column<ConfigApp>[] = [
-    { key: 'app', header: 'App', className: 'v2-cfged-apps__app', cell: (a) => <AppCell app={a} details={renderAppDetails?.(a)} /> },
-    { key: 'action', header: 'On devices', shrink: true, className: 'v2-cfged-apps__action', cell: (a) => <ActionCell app={a} {...edit} /> },
+    { key: 'app', header: 'Aplicación', className: 'v2-cfged-apps__app', cell: (a) => <AppCell app={a} details={renderAppDetails?.(a)} /> },
+    { key: 'action', header: 'En dispositivos', shrink: true, className: 'v2-cfged-apps__action', cell: (a) => <ActionCell app={a} {...edit} /> },
     ...(kioskColumn
-      ? [{ key: 'kiosk', header: 'Show in kiosk', shrink: true, className: 'v2-cfged-apps__kiosk', cell: (a: ConfigApp) => <KioskCell app={a} {...edit} /> }]
+      ? [{ key: 'kiosk', header: 'Mostrar en kiosco', shrink: true, className: 'v2-cfged-apps__kiosk', cell: (a: ConfigApp) => <KioskCell app={a} {...edit} /> }]
       : []),
     {
       key: 'rm',
-      header: 'Remove',
+      header: 'Eliminar',
       headerHidden: true,
       shrink: true,
       className: 'v2-cfged-apps__rm',
       cell: (a) =>
         readOnly ? null : (
           <div className="v2-rowactions">
-            <IconButton size="xs" label={`Remove ${nameOf(a)}`} onClick={() => onRemove(a.id)}>
+            <IconButton size="xs" label={`Eliminar ${nameOf(a)}`} onClick={() => onRemove(a.id)}>
               <IconClose />
             </IconButton>
           </div>
@@ -163,23 +163,23 @@ export function AssignedApps({
           <SearchInput
             ref={searchRef}
             className="v2-cfged-appsbar__search"
-            aria-label="Search assigned apps"
-            placeholder="Search name or package"
+            aria-label="Buscar aplicaciones asignadas"
+            placeholder="Buscar nombre o paquete"
             value={q}
             onChange={view(setQ, q)}
           />
           <Segmented<StateFilter>
-            aria-label="On devices"
+            aria-label="En dispositivos"
             value={filter}
             onChange={view(setFilter, filter)}
             options={[
-              { value: 'all', label: 'All', count: apps.length },
-              { value: 'install', label: 'Install', count: count('install') },
-              { value: 'skip', label: 'Do not install', count: count('skip') },
-              { value: 'remove', label: 'Remove', count: count('remove') },
+              { value: 'all', label: 'Todas', count: apps.length },
+              { value: 'install', label: 'Instalar', count: count('install') },
+              { value: 'skip', label: 'No instalar', count: count('skip') },
+              { value: 'remove', label: 'Eliminar', count: count('remove') },
             ]}
           />
-          <LabelledSelect label="Sort" value={sort} onChange={(e) => view(setSort, sort)(e.target.value as SortKey)}>
+          <LabelledSelect label="Ordenar" value={sort} onChange={(e) => view(setSort, sort)(e.target.value as SortKey)}>
             {(Object.keys(SORT_LABEL) as SortKey[]).map((k) => (
               <option key={k} value={k}>
                 {SORT_LABEL[k]}
@@ -187,17 +187,17 @@ export function AssignedApps({
             ))}
           </LabelledSelect>
           <span className="v2-visually-hidden" aria-live="polite">
-            {filtering ? `Showing ${rows.length} of ${apps.length} apps` : ''}
+            {filtering ? `Mostrando ${rows.length} de ${apps.length} aplicaciones` : ''}
           </span>
         </div>
       ) : null}
       {!ready && !error ? (
         <div className="v2-cfged-apps__loading">
-          <SkeletonRows count={3} compact label="Loading the assigned apps…" />
+          <SkeletonRows count={3} compact label="Cargando las aplicaciones asignadas…" />
         </div>
       ) : (
         <Table<ConfigApp>
-          aria-label="Assigned apps"
+          aria-label="Aplicaciones asignadas"
           className="v2-cfged-apps"
           columns={columns}
           rows={rows}
@@ -206,17 +206,17 @@ export function AssignedApps({
           rowPad={10}
           empty={
             apps.length === 0 ? (
-              <EmptyState bare title="No apps yet">
-                Added apps install on every device that uses this configuration.
+              <EmptyState bare title="Aún no hay aplicaciones">
+                Las aplicaciones agregadas se instalan en cada dispositivo que usa esta configuración.
               </EmptyState>
             ) : (
               <EmptyState
                 bare
                 icon={<IconSearch />}
-                title="No apps match"
+                title="No hay aplicaciones que coincidan"
                 action={
                   <Button size="sm" onClick={clear}>
-                    Clear
+                    Limpiar
                   </Button>
                 }
               />
@@ -251,14 +251,14 @@ function ActionCell({ app: a, readOnly, onAction }: { app: ConfigApp } & EditPro
   return (
     <Select
       size="sm"
-      aria-label={`What happens to ${nameOf(a)}`}
+      aria-label={`Qué sucede con ${nameOf(a)}`}
       value={actionOf(a)}
       disabled={readOnly}
       onChange={(e) => onAction(a.id, Number(e.target.value))}
     >
-      <option value={1}>Install</option>
-      <option value={2}>Remove</option>
-      <option value={0}>Do not install</option>
+      <option value={1}>Instalar</option>
+      <option value={2}>Eliminar</option>
+      <option value={0}>No instalar</option>
     </Select>
   );
 }
@@ -268,14 +268,14 @@ function KioskCell({ app: a, readOnly, onKioskVisibility }: { app: ConfigApp } &
   const name = nameOf(a);
   const action = actionOf(a);
   const shown = a.showIcon !== false;
-  const kioskText = action !== 1 ? (action === 2 ? 'Removed' : 'Not installed') : shown ? 'Shown' : 'Hidden';
+  const kioskText = action !== 1 ? (action === 2 ? 'Eliminada' : 'No instalada') : shown ? 'Mostrada' : 'Oculta';
   return (
     <Checkbox
       className={`v2-cfged-app__kiosk is-${action !== 1 ? 'off' : shown ? 'on' : 'hidden'}`}
       label={
         <>
           {kioskText}
-          <span className="v2-visually-hidden"> in kiosk: {name}</span>
+          <span className="v2-visually-hidden"> en kiosco: {name}</span>
         </>
       }
       checked={action === 1 && shown}

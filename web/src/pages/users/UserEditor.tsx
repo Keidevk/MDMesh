@@ -27,6 +27,7 @@ import { MIN_LENGTH } from '../settings/ChangePasswordModal';
 
 export function AccessPicker({
   label,
+  allLabel,
   all,
   allLocked = false,
   allStored = false,
@@ -36,6 +37,7 @@ export function AccessPicker({
   onSelect,
 }: {
   label: string;
+  allLabel?: string;
   all: boolean;
   /** The caller doesn't reach all of these themselves, so the server would refuse to grant it. */
   allLocked?: boolean;
@@ -57,10 +59,10 @@ export function AccessPicker({
         // Never a checked box greyed out: a stored "all" can still be cleared, and checked again in the same edit
         disabled={allLocked && !all && !allStored}
         onChange={(e) => onAll(e.target.checked)}
-        label={`All ${label.toLowerCase()}`}
+        label={allLabel ?? `Todos: ${label.toLowerCase()}`}
       />
       {allLocked && !all && !allStored ? (
-        <p className="v2-users-help">Your own access is limited, so you can give only what you have.</p>
+        <p className="v2-users-help">Tu propio acceso está limitado, así que solo puedes otorgar lo que tienes.</p>
       ) : null}
       {!all && (
         <>
@@ -78,7 +80,7 @@ export function AccessPicker({
             ))}
           </div>
           <p className="v2-users-help">
-            {choices.length ? 'With none selected, this account reaches none.' : `No ${label.toLowerCase()} to choose from.`}
+            {choices.length ? 'Si no se selecciona nada, esta cuenta no tiene acceso a nada.' : `No hay ${label.toLowerCase()} para elegir.`}
           </p>
         </>
       )}
@@ -90,7 +92,7 @@ export function AccessPicker({
 function FormSkeleton({ fields }: { fields: number }) {
   return (
     <div className="v2-users-loading" role="status">
-      <span className="v2-visually-hidden">Loading the account and its access options</span>
+      <span className="v2-visually-hidden">Cargando la cuenta y sus opciones de acceso</span>
       {Array.from({ length: fields }, (_, i) => (
         <div key={i} className="v2-users-loading__field" aria-hidden="true">
           <Skeleton width="25%" />
@@ -187,18 +189,18 @@ export function UserEditor({
   const needsCurrentPassword =
     target === 'new' || typed || askCurrent || (draft?.email ?? '').trim() !== storedEmail.trim();
   const rules: Rule[] = [
-    { key: 'len', label: `At least ${MIN_LENGTH} characters`, met: password ? longEnough : null },
-    { key: 'match', label: 'Both passwords match', met: confirmation ? matches : null },
+    { key: 'len', label: `Al menos ${MIN_LENGTH} caracteres`, met: password ? longEnough : null },
+    { key: 'match', label: 'Ambas contraseñas coinciden', met: confirmation ? matches : null },
   ];
   const submit = async () => {
     if (!draft || busy) return;
     setError('');
     if (!passwordValid) {
-      setError(longEnough ? 'The passwords do not match.' : `Use a password of at least ${MIN_LENGTH} characters.`);
+      setError(longEnough ? 'Las contraseñas no coinciden.' : `Usa una contraseña de al menos ${MIN_LENGTH} caracteres.`);
       return;
     }
     if (needsCurrentPassword && !currentPassword) {
-      setError('Enter your current password.');
+      setError('Ingresa tu contraseña actual.');
       return;
     }
     setBusy(true);
@@ -208,7 +210,7 @@ export function UserEditor({
     } catch (e) {
       if (e instanceof Error && e.message === 'error.password.wrong' && !needsCurrentPassword) {
         setAskCurrent(true);
-        setError('Enter your current password to save this change.');
+        setError('Ingresa tu contraseña actual para guardar este cambio.');
       } else {
         setError(managementError(e));
       }
@@ -219,16 +221,16 @@ export function UserEditor({
   return (
     <Modal
       open={open}
-      title={target === 'new' ? 'New user' : `Edit ${target.login}`}
+      title={target === 'new' ? 'Nuevo usuario' : `Editar ${target.login}`}
       onClose={() => {
         if (!busy) onClose();
       }}
       dismissOnBackdrop={false}
-      description="Set the account’s role and the devices and configurations it can access."
+      description="Define el rol de la cuenta y los dispositivos y configuraciones a los que puede acceder."
       footer={
         <>
           <Button size="lg" disabled={busy} onClick={onClose}>
-            Cancel
+            Cancelar
           </Button>
           <Button
             size="lg"
@@ -239,7 +241,7 @@ export function UserEditor({
               !ready || !draft?.userRole?.id || !passwordValid || (needsCurrentPassword && !currentPassword) || busy
             }
           >
-            {busy ? 'Saving…' : 'Save user'}
+            {busy ? 'Guardando…' : 'Guardar usuario'}
           </Button>
         </>
       }
@@ -261,7 +263,7 @@ export function UserEditor({
           }}
         >
           <fieldset disabled={busy} className="v2-users-fields">
-            <Field label="Login">
+            <Field label="Usuario">
               <Input
                 value={draft.login}
                 required
@@ -270,10 +272,10 @@ export function UserEditor({
                 onChange={(e) => update({ login: e.target.value })}
               />
             </Field>
-            <Field label="Name">
+            <Field label="Nombre">
               <Input value={draft.name ?? ''} maxLength={50} onChange={(e) => update({ name: e.target.value })} />
             </Field>
-            <Field label="Email">
+            <Field label="Correo electrónico">
               <Input
                 type="email"
                 maxLength={50}
@@ -281,14 +283,14 @@ export function UserEditor({
                 onChange={(e) => update({ email: e.target.value })}
               />
             </Field>
-            <Field label="Role">
+            <Field label="Rol">
               <Select
                 value={draft.userRole?.id ?? ''}
                 required
                 onChange={(e) => update({ userRole: roles.find((r) => r.id === Number(e.target.value))! })}
               >
                 <option value="" disabled>
-                  Select a role
+                  Selecciona un rol
                 </option>
                 {roles.map((r) => (
                   <option key={r.id} value={r.id}>
@@ -298,11 +300,11 @@ export function UserEditor({
               </Select>
             </Field>
             <Field
-              label={target === 'new' ? 'Password' : 'New password'}
+              label={target === 'new' ? 'Contraseña' : 'Nueva contraseña'}
               help={
                 target === 'new'
-                  ? 'The server’s password reset policy applies at first sign-in.'
-                  : 'Leave both password fields blank to keep the current password. Setting a password ends the account’s existing sessions.'
+                  ? 'La política de restablecimiento de contraseñas del servidor se aplica en el primer inicio de sesión.'
+                  : 'Deja ambos campos de contraseña en blanco para conservar la contraseña actual. Establecer una contraseña cierra las sesiones existentes de la cuenta.'
               }
             >
               <PasswordInput
@@ -312,12 +314,12 @@ export function UserEditor({
                 onChange={(e) => setPassword(e.target.value)}
               />
             </Field>
-            <Field label="Confirm password">
+            <Field label="Confirmar contraseña">
               <PasswordInput
                 value={confirmation}
                 required={!!password}
                 autoComplete="new-password"
-                toggleLabel="Show password confirmation"
+                toggleLabel="Mostrar confirmación de contraseña"
                 aria-describedby={showRules ? rulesId : undefined}
                 onChange={(e) => setConfirmation(e.target.value)}
               />
@@ -325,24 +327,25 @@ export function UserEditor({
             {showRules && <RuleList id={rulesId} rules={rules} />}
             {needsCurrentPassword && (
               <Field
-                label="Your current password"
+                label="Tu contraseña actual"
                 help={
                   target === 'new'
-                    ? 'Needed to create an account.'
-                    : 'Needed to change another account’s email or password.'
+                    ? 'Se necesita para crear una cuenta.'
+                    : 'Se necesita para cambiar el correo electrónico o la contraseña de otra cuenta.'
                 }
               >
                 <PasswordInput
                   value={currentPassword}
                   required
                   autoComplete="current-password"
-                  toggleLabel="Show your current password"
+                  toggleLabel="Mostrar tu contraseña actual"
                   onChange={(e) => setCurrentPassword(e.target.value)}
                 />
               </Field>
             )}
             <AccessPicker
-              label="Device groups"
+              label="Grupos de dispositivos"
+              allLabel="Todos los grupos de dispositivos"
               all={draft.allDevicesAvailable}
               allLocked={callerLimited.devices}
               allStored={storedAll.devices}
@@ -352,7 +355,8 @@ export function UserEditor({
               onSelect={(groups) => update({ groups })}
             />
             <AccessPicker
-              label="Configurations"
+              label="Configuraciones"
+              allLabel="Todas las configuraciones"
               all={draft.allConfigAvailable}
               allLocked={callerLimited.configs}
               allStored={storedAll.configs}

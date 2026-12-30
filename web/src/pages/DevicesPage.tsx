@@ -98,11 +98,11 @@ const SORT_DEFAULT_DIR: Record<SortKey, SortDir> = {
   android: 'descending',
 };
 const SORT_LABEL: Record<SortKey, string> = {
-  attention: 'Needs attention first',
-  lastSeen: 'Last seen',
-  name: 'Name',
-  config: 'Configuration',
-  android: 'Android version',
+  attention: 'Requiere atención primero',
+  lastSeen: 'Última vez visto',
+  name: 'Nombre',
+  config: 'Configuración',
+  android: 'Versión de Android',
 };
 const VIEW_DEFAULT_SORT: Record<View, Sort> = {
   table: { key: 'lastSeen', dir: 'descending' },
@@ -228,7 +228,7 @@ export function DevicesPage() {
       .then((l) => setAllConfigs([...l].sort((a, b) => compareText(a.name, b.name))))
       .catch((e) => {
         const detail = errText(e);
-        setAllConfigsError(`Could not load the configurations${detail ? ` (${detail})` : ''}. Reload the page to try again.`);
+        setAllConfigsError(`No se pudieron cargar las configuraciones${detail ? ` (${detail})` : ''}. Recarga la página para intentarlo de nuevo.`);
       });
   }, []);
 
@@ -261,8 +261,8 @@ export function DevicesPage() {
   const configName = useCallback(
     (d: DeviceView) =>
       d.configurationId == null
-        ? 'Unassigned'
-        : (configurations[String(d.configurationId)]?.name ?? `Configuration #${d.configurationId}`),
+        ? 'Sin asignar'
+        : (configurations[String(d.configurationId)]?.name ?? `Configuración n.º ${d.configurationId}`),
     [configurations],
   );
 
@@ -424,7 +424,7 @@ export function DevicesPage() {
     // A linked configuration with no devices loaded still shows as selected.
     if (configFilter !== 'all' && configFilter !== 'none' && !m.has(configFilter)) {
       const known = configurations[configFilter]?.name ?? allConfigs?.find((c) => String(c.id) === configFilter)?.name;
-      m.set(configFilter, known ?? `Configuration #${configFilter}`);
+      m.set(configFilter, known ?? `Configuración n.º ${configFilter}`);
     }
     return {
       list: [...m.entries()].sort((a, b) => compareText(a[1], b[1])),
@@ -520,10 +520,10 @@ export function DevicesPage() {
     try {
       const { connected } = await forceSync(d.number);
       if (connected === false) toast.push('warn', ...notConnected(deviceDisplayId(d), 'sync'));
-      else toast.push('ok', 'Sync requested', deviceDisplayId(d));
+      else toast.push('ok', 'Sincronización solicitada', deviceDisplayId(d));
       refresh(d);
     } catch (e) {
-      toast.push('err', 'Sync failed', errText(e));
+      toast.push('err', 'Error al sincronizar', errText(e));
     } finally {
       setSyncing((s) => {
         const next = new Set(s);
@@ -539,12 +539,12 @@ export function DevicesPage() {
     row: {
       move: (d) => ({
         key: 'move',
-        label: 'Change configuration',
+        label: 'Cambiar configuración',
         onSelect: () => setDialog({ kind: 'move', ids: [d.id], label: deviceDisplayId(d), fromSelection: false }),
       }),
       delete: (d) => ({
         key: 'delete',
-        label: 'Delete',
+        label: 'Eliminar',
         danger: true,
         onSelect: () => setDialog({ kind: 'delete', ids: [d.id], label: deviceDisplayId(d), fromSelection: false }),
       }),
@@ -566,9 +566,9 @@ export function DevicesPage() {
     return (
       <div className={cx('v2-rowactions', size === 'sm' && 'v2-devices-actions--card')}>
         {canEdit ? (
-          <Tooltip content="Sync now">
+          <Tooltip content="Sincronizar ahora">
             <IconButton
-              label={`Sync now: ${deviceDisplayId(d)}`}
+              label={`Sincronizar ahora: ${deviceDisplayId(d)}`}
               size={size === 'sm' ? 'sm' : 'xs'}
               disabled={syncing.has(d.id) || inactive}
               onClick={() => void syncNow(d)}
@@ -577,7 +577,7 @@ export function DevicesPage() {
             </IconButton>
           </Tooltip>
         ) : null}
-        {items.length ? <Menu label={`More actions for ${deviceDisplayId(d)}`} iconSize={size === 'sm' ? 'sm' : 'xs'} items={items} /> : null}
+        {items.length ? <Menu label={`Más acciones para ${deviceDisplayId(d)}`} iconSize={size === 'sm' ? 'sm' : 'xs'} items={items} /> : null}
       </div>
     );
   };
@@ -588,9 +588,9 @@ export function DevicesPage() {
     const k = issueKind(syncOf(d));
     let reason: ReactNode;
     if (p === 'attention' && k) reason = ISSUE_REASON[k];
-    else if (p === 'offline' && !d.lastUpdate) reason = 'Never checked in';
-    else if (p === 'wiped') reason = <RelativeTime value={d.wipedAt} prefix="Wiped " />;
-    else if (d.unenrolledAt != null) reason = <RelativeTime value={d.unenrolledAt} prefix="Unenrolled " />;
+    else if (p === 'offline' && !d.lastUpdate) reason = 'Nunca ha reportado';
+    else if (p === 'wiped') reason = <RelativeTime value={d.wipedAt} prefix="Borrado " />;
+    else if (d.unenrolledAt != null) reason = <RelativeTime value={d.unenrolledAt} prefix="Desinscrito " />;
     return { p, reason };
   };
 
@@ -601,7 +601,7 @@ export function DevicesPage() {
     // Sync state unknown (summary unavailable, or the per-device check failed): the name alone.
     return layout === 'row' ? (
       <div className="v2-cfgsync v2-cfgsync--row">
-        <span className="v2-cfgsync__key">Configuration</span>
+        <span className="v2-cfgsync__key">Configuración</span>
         <span className="v2-cfgsync__name">{name}</span>
       </div>
     ) : (
@@ -626,23 +626,23 @@ export function DevicesPage() {
   // cards view and its sort menu share them. Extension columns take their places among them (ORDER.devicesColumn).
   const C = ORDER.devicesColumn;
   const coreColumns: PlacedColumn<DeviceView>[] = [
-    { key: 'name', order: C.device, header: 'Device', sortable: true, cell: (d) => identity(d, 'row') },
+    { key: 'name', order: C.device, header: 'Dispositivo', sortable: true, cell: (d) => identity(d, 'row') },
     {
       key: 'attention',
       order: C.status,
-      header: 'Status',
+      header: 'Estado',
       sortable: true,
       cell: (d) => {
         const s = statusOf(d);
         return <PresenceStatus status={s.p} reason={s.reason} />;
       },
     },
-    { key: 'config', order: C.configuration, header: 'Configuration', sortable: true, cell: (d) => configCell(d, 'stack') },
+    { key: 'config', order: C.configuration, header: 'Configuración', sortable: true, cell: (d) => configCell(d, 'stack') },
     { key: 'android', order: C.android, header: 'Android', sortable: true, mono: true, cell: (d) => orDash(d.androidVersion) },
     {
       key: 'lastSeen',
       order: C.lastSeen,
-      header: 'Last seen',
+      header: 'Última vez visto',
       sortable: true,
       className: 'v2-devices-seen',
       cell: (d) => <RelativeTime value={d.lastUpdate} />,
@@ -650,7 +650,7 @@ export function DevicesPage() {
   ];
   const columns = extensionColumns.place(
     coreColumns,
-    hasRowActions ? [{ key: 'actions', header: 'Actions', headerHidden: true, shrink: true, cell: (d) => rowActions(d, 'md') }] : [],
+    hasRowActions ? [{ key: 'actions', header: 'Acciones', headerHidden: true, shrink: true, cell: (d) => rowActions(d, 'md') }] : [],
   );
 
   const onSort = (key: string) => {
@@ -673,11 +673,11 @@ export function DevicesPage() {
     subtitle = (
       <>
         {/* A capped list (over 1000) counts only the loaded devices: say so next to the server total. */}
-        {total > devices.length ? <>{mono(total)} devices; </> : null}
-        {mono(counts.online)} of {total > devices.length ? 'the first ' : ''}
-        {mono(active)} online now
-        {attentionKnown && counts.attention > 0 ? <>, {mono(attentionText)} need attention</> : null}
-        {counts.offline > 0 ? <>, {mono(counts.offline)} offline</> : null}.
+        {total > devices.length ? <>{mono(total)} dispositivos; </> : null}
+        {mono(counts.online)} de {total > devices.length ? 'los primeros ' : ''}
+        {mono(active)} en línea ahora
+        {attentionKnown && counts.attention > 0 ? <>, {mono(attentionText)} requieren atención</> : null}
+        {counts.offline > 0 ? <>, {mono(counts.offline)} sin conexión</> : null}.
       </>
     );
   }
@@ -733,7 +733,7 @@ export function DevicesPage() {
       total={filtered.length}
       onSelectAll={() => setSelected(new Set(filtered.map((d) => d.id)))}
       onClear={clearSel}
-      hint="Shift-click for a range"
+      hint="Mayús+clic para seleccionar un rango"
     >
       <BulkActions actions={bulkActions} rows={selectedRows} helpers={helpers} />
     </BulkSelectionBar>
@@ -743,7 +743,7 @@ export function DevicesPage() {
     sorted.length > 0 ? (
       <Pagination
         variant={view === 'table' ? 'inset' : 'plain'}
-        noun="devices"
+        noun="dispositivos"
         page={current}
         pageSize={pageSize}
         total={sorted.length}
@@ -765,31 +765,31 @@ export function DevicesPage() {
     devices.length === 0 ? (
       <EmptyState
         icon={<IconDevices />}
-        title={serverQuery ? 'No devices match this search' : 'No devices yet'}
+        title={serverQuery ? 'Ningún dispositivo coincide con esta búsqueda' : 'Aún no hay dispositivos'}
         action={
           serverQuery ? (
-            <Button onClick={clearFilters}>Clear search</Button>
+            <Button onClick={clearFilters}>Limpiar búsqueda</Button>
           ) : canEdit ? (
             <ButtonLink to={paths.enroll} variant="primary" size="lg" icon={<IconPlus />}>
-              Enroll device
+              Inscribir dispositivo
             </ButtonLink>
           ) : undefined
         }
       >
-        {serverQuery ? undefined : 'Enroll one to see it, and manage it, here.'}
+        {serverQuery ? undefined : 'Inscribe uno para verlo y administrarlo aquí.'}
       </EmptyState>
     ) : (
       <EmptyState
         icon={<IconDevices />}
-        title="No devices match these filters"
-        action={filtersActive ? <Button onClick={clearFilters}>Clear filters</Button> : undefined}
+        title="Ningún dispositivo coincide con estos filtros"
+        action={filtersActive ? <Button onClick={clearFilters}>Limpiar filtros</Button> : undefined}
       >
         {status === 'attention' && check === 'failed'
-          ? 'The configuration sync state could not be loaded, so devices that need attention can’t be found.'
+          ? 'No se pudo cargar el estado de sincronización de la configuración, así que no se pueden encontrar los dispositivos que requieren atención.'
           : status === 'attention' && check === 'pending'
-            ? 'Still checking which devices need attention…'
+            ? 'Aún se está verificando qué dispositivos requieren atención…'
             : status === 'all' && baseFiltered.some((d) => presence(d) === 'wiped')
-              ? 'Wiped devices show under Wiped.'
+              ? 'Los dispositivos borrados aparecen en Borrados.'
               : undefined}
       </EmptyState>
     );
@@ -807,8 +807,8 @@ export function DevicesPage() {
             }
             return next;
           }),
-        rowLabel: (d) => `Select ${deviceDisplayId(d)}`,
-        allLabel: 'Select all on this page',
+        rowLabel: (d) => `Seleccionar ${deviceDisplayId(d)}`,
+        allLabel: 'Seleccionar todo en esta página',
       }
     : undefined;
 
@@ -816,20 +816,20 @@ export function DevicesPage() {
   if (!settled && !(error && devices.length === 0)) {
     body = (
       <Card padding="none" clip aria-busy="true">
-        <SkeletonRows count={view === 'table' ? Math.min(pageSize, 10) : 6} label="Loading devices…" />
+        <SkeletonRows count={view === 'table' ? Math.min(pageSize, 10) : 6} label="Cargando dispositivos…" />
       </Card>
     );
   } else if (error && devices.length === 0) {
     body = null;
   } else if (view === 'table') {
     body = (
-      <Card as="section" padding="none" clip aria-label="Device list" aria-busy={loading || undefined}>
+      <Card as="section" padding="none" clip aria-label="Lista de dispositivos" aria-busy={loading || undefined}>
         {bulkBar}
         {pageRows.length === 0 ? (
           <div className="v2-devices-empty">{empty}</div>
         ) : (
           <Table<DeviceView>
-            aria-label="Devices"
+            aria-label="Dispositivos"
             columns={columns}
             rows={pageRows}
             rowKey={(d) => d.id}
@@ -849,7 +849,7 @@ export function DevicesPage() {
         {pageRows.length === 0 ? (
           <Card>{empty}</Card>
         ) : (
-          <ul className="v2-devices-cards" aria-label="Devices" aria-busy={loading || undefined}>
+          <ul className="v2-devices-cards" aria-label="Dispositivos" aria-busy={loading || undefined}>
             {pageRows.map((d) => {
               const s = statusOf(d);
               const on = selected.has(d.id);
@@ -867,7 +867,7 @@ export function DevicesPage() {
                     {canSelect ? (
                       <Checkbox
                         className="v2-devices-card__check"
-                        aria-label={`Select ${deviceDisplayId(d)}`}
+                        aria-label={`Seleccionar ${deviceDisplayId(d)}`}
                         checked={on}
                         onChange={(e) => pick(d, shiftOf(e.nativeEvent))}
                         onKeyDown={(e) => shiftSpace(e, () => pick(d, true))}
@@ -884,7 +884,7 @@ export function DevicesPage() {
                       <dd className="v2-num">{orDash(d.androidVersion)}</dd>
                     </div>
                     <div>
-                      <dt>Last seen</dt>
+                      <dt>Última vez visto</dt>
                       <dd>
                         <RelativeTime value={d.lastUpdate} />
                       </dd>
@@ -914,38 +914,38 @@ export function DevicesPage() {
   return (
     <>
       <PageHeader
-        title="Devices"
+        title="Dispositivos"
         subtitle={subtitle}
         actions={
           canEdit ? (
             <ButtonLink to={paths.enroll} variant="primary" size="lg" icon={<IconPlus />}>
-              Enroll device
+              Inscribir dispositivo
             </ButtonLink>
           ) : undefined
         }
       />
 
-      {error ? <ErrorState thing="devices" detail={error === LOAD_DEVICES_FAILED ? undefined : error} onRetry={() => void refreshList()} /> : null}
+      {error ? <ErrorState thing="la lista de dispositivos" detail={error === LOAD_DEVICES_FAILED ? undefined : error} onRetry={() => void refreshList()} /> : null}
 
       {total > devices.length && !loading ? (
         <Callout tone="info">
-          Showing the first {devices.length} of {total} devices. Search to find the others.
+          Mostrando los primeros {devices.length} de {total} dispositivos. Busca para encontrar los demás.
         </Callout>
       ) : null}
 
       {settled && attentionKnown && counts.attention > 0 ? (
         <Notice
-          aria-label="Needs attention"
+          aria-label="Requiere atención"
           icon={<IconWarning />}
           action={
             (issues.agentTooOld ?? 0) > 0 ? (
               <ButtonLink to={`${paths.settings}#agent-rollout`} size="sm">
-                Roll out an agent update
+                Desplegar una actualización del agente
               </ButtonLink>
             ) : undefined
           }
         >
-          <span className="v2-devices-attn__title">{attentionText} need attention</span>
+          <span className="v2-devices-attn__title">{attentionText} requieren atención</span>
           {issueEntries.length > 0 ? (
             <span className="v2-devices-attn__chips">
               {issueEntries.map((k) => (
@@ -961,43 +961,43 @@ export function DevicesPage() {
       <div className="v2-devices-toolbar">
         <SearchInput
           className="v2-devices-search"
-          aria-label="Search devices"
-          placeholder="Search name, number, configuration"
+          aria-label="Buscar dispositivos"
+          placeholder="Buscar nombre, número, configuración"
           value={q}
           onChange={setQ}
         />
         <Segmented<StatusFilter>
-          aria-label="Status"
+          aria-label="Estado"
           value={status}
           onChange={(v) => {
             setStatus(v);
             setIssue(null);
           }}
           options={[
-            { value: 'all', label: 'All', count: active },
-            { value: 'online', label: 'Online', count: counts.online },
-            { value: 'attention', label: 'Needs attention', count: attentionKnown ? attentionText : '–' },
-            { value: 'offline', label: 'Offline', count: counts.offline },
+            { value: 'all', label: 'Todos', count: active },
+            { value: 'online', label: 'En línea', count: counts.online },
+            { value: 'attention', label: 'Requiere atención', count: attentionKnown ? attentionText : '–' },
+            { value: 'offline', label: 'Sin conexión', count: counts.offline },
             // Only once there is one (or a link asks for it), like Duplicates.
             ...(counts.wiped > 0 || status === 'wiped'
-              ? [{ value: 'wiped' as const, label: 'Wiped', count: counts.wiped }]
+              ? [{ value: 'wiped' as const, label: 'Borrados', count: counts.wiped }]
               : []),
           ]}
         />
         <Popover
-          label="Filters"
+          label="Filtros"
           align="start"
           trigger={
-            <Button icon={<IconFilter />} aria-label={filterCount ? `Filter, ${filterCount} on` : 'Filter'}>
-              Filter
+            <Button icon={<IconFilter />} aria-label={filterCount ? `Filtro, ${filterCount} activos` : 'Filtro'}>
+              Filtros
               {filterCount ? <span className="v2-devices-filtercount">{filterCount}</span> : null}
             </Button>
           }
         >
           <div className="v2-devices-filters">
-            <Field label="Type">
+            <Field label="Tipo">
               <Select value={type} onChange={(e) => setType(e.target.value as 'all' | DeviceKind)}>
-                <option value="all">All types</option>
+                <option value="all">Todos los tipos</option>
                 {typeOptions.map((k) => (
                   <option key={k} value={k}>
                     {DEVICE_KIND_LABEL[k]}
@@ -1005,20 +1005,20 @@ export function DevicesPage() {
                 ))}
               </Select>
             </Field>
-            <Field label="Configuration">
+            <Field label="Configuración">
               <Select value={configFilter} onChange={(e) => setConfigFilter(e.target.value)}>
-                <option value="all">All configurations</option>
+                <option value="all">Todas las configuraciones</option>
                 {configOptions.list.map(([id, name]) => (
                   <option key={id} value={id}>
                     {name}
                   </option>
                 ))}
-                {configOptions.unassigned ? <option value="none">Unassigned</option> : null}
+                {configOptions.unassigned ? <option value="none">Sin asignar</option> : null}
               </Select>
             </Field>
             <Field label="Android">
               <Select value={android} onChange={(e) => setAndroid(e.target.value)}>
-                <option value="all">All versions</option>
+                <option value="all">Todas las versiones</option>
                 {androidOptions.map((a) => (
                   <option key={a} value={a}>
                     {a}
@@ -1027,7 +1027,7 @@ export function DevicesPage() {
               </Select>
             </Field>
             {view === 'cards' ? (
-              <Field label="Sort">
+              <Field label="Ordenar">
                 <Select
                   value={sort.key}
                   onChange={(e) => {
@@ -1048,10 +1048,10 @@ export function DevicesPage() {
                 label={
                   <span className="v2-devices-filters__dup">
                     <span>
-                      Only duplicates <span className="v2-num v2-secondary">{dupTotal}</span>
+                      Solo duplicados <span className="v2-num v2-secondary">{dupTotal}</span>
                     </span>
                     <span className="v2-devices-filters__help">
-                      Devices that share a hardware ID with another row: likely one device enrolled more than once.
+                      Dispositivos que comparten un ID de hardware con otra fila: probablemente sea un mismo dispositivo inscrito más de una vez.
                     </span>
                   </span>
                 }
@@ -1061,7 +1061,7 @@ export function DevicesPage() {
             ) : null}
             {filterCount ? (
               <Button variant="ghost" size="sm" className="v2-devices-filters__clear" onClick={clearMenuFilters}>
-                Clear filters
+                Limpiar filtros
               </Button>
             ) : null}
           </div>
@@ -1069,12 +1069,12 @@ export function DevicesPage() {
         <span className="v2-devices-toolbar__spacer" />
         {!narrow ? (
           <Segmented<View>
-            aria-label="View"
+            aria-label="Vista"
             value={view}
             onChange={setView}
             options={[
-              { value: 'table', label: 'Table', icon: <IconTable /> },
-              { value: 'cards', label: 'Cards', icon: <IconCards /> },
+              { value: 'table', label: 'Tabla', icon: <IconTable /> },
+              { value: 'cards', label: 'Tarjetas', icon: <IconCards /> },
             ]}
           />
         ) : null}

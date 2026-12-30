@@ -112,7 +112,7 @@ export function DeviceTabs({ tabs, active, select, idBase }: DeviceTabsState & {
         items={items}
         value={active ?? ''}
         onChange={(id, via) => select(id, { replace: via === 'keyboard' })}
-        aria-label="Device sections"
+        aria-label="Secciones del dispositivo"
         idBase={idBase}
       />
       {open ? (

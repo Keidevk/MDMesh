@@ -28,12 +28,13 @@ import './KioskPreview.css';
 
 /** The devices the preview shows, by their short and long side in dp. */
 export const DEVICES = {
-  phone: { label: 'Phone', short: 360, long: 780 },
-  tablet43: { label: 'Tablet 4:3', short: 768, long: 1024 },
-  tablet1610: { label: 'Tablet 16:10', short: 800, long: 1280 },
+  phone: { label: 'Teléfono', short: 360, long: 780 },
+  tablet43: { label: 'Tableta 4:3', short: 768, long: 1024 },
+  tablet1610: { label: 'Tableta 16:10', short: 800, long: 1280 },
 } as const;
 export type Model = keyof typeof DEVICES;
 export type Orientation = 'portrait' | 'landscape';
+const ORIENTATION_LABEL: Record<Orientation, string> = { portrait: 'vertical', landscape: 'horizontal' };
 export interface View {
   model: Model;
   orientation: Orientation;
@@ -52,7 +53,7 @@ const ALL_VIEWS: readonly View[] = (Object.keys(DEVICES) as Model[]).flatMap((mo
 );
 
 export const viewKey = (v: View) => `${v.model}-${v.orientation}`;
-export const viewLabel = (v: View) => `${DEVICES[v.model].label}, ${v.orientation}`;
+export const viewLabel = (v: View) => `${DEVICES[v.model].label}, ${ORIENTATION_LABEL[v.orientation]}`;
 export function viewWindow(v: View): { w: number; h: number } {
   const d = DEVICES[v.model];
   return v.orientation === 'portrait' ? { w: d.short, h: d.long } : { w: d.long, h: d.short };
@@ -82,11 +83,11 @@ const LARGE_BEZEL = 10;
 const THUMB_BEZEL = 4;
 const cameraOf = (v: View): 'top' | 'left' | null => (v.model !== 'phone' ? null : v.orientation === 'portrait' ? 'top' : 'left');
 
-const ratioText = (r: number) => (Number.isFinite(r) ? `${(Math.floor(r * 10) / 10).toFixed(1)}:1` : 'n/a');
+const ratioText = (r: number) => (Number.isFinite(r) ? `${(Math.floor(r * 10) / 10).toFixed(1)}:1` : 'N/D');
 
 /** "a", "a and b", "a, b and c". */
 function listNames(names: string[]): string {
-  return names.length < 2 ? names.join('') : `${names.slice(0, -1).join(', ')} and ${names[names.length - 1]}`;
+  return names.length < 2 ? names.join('') : `${names.slice(0, -1).join(', ')} y ${names[names.length - 1]}`;
 }
 
 /** Thumbnails: a shared screen height (px) and the number of columns, from the width the list has. */
@@ -106,8 +107,8 @@ export function thumbnailGrid(width: number): { columns: 1 | 2; height: number }
 /** What a view reads: text contrast (with plates) and the dim. */
 export function readout(l: Legibility): { text: string; dim: string; pass: boolean } {
   const pass = l.textRatio >= TEXT_MIN;
-  const text = `Text ${ratioText(l.textRatio)} ${pass ? 'Pass' : 'Fail'}${l.onPlate ? ' (on plate)' : ''}`;
-  const dim = l.dim === 0 ? 'Image not dimmed' : `Image dimmed ${Math.round((l.dim / SCRIM_STEPS) * 100)}%`;
+  const text = `Texto ${ratioText(l.textRatio)} ${pass ? 'Cumple' : 'No cumple'}${l.onPlate ? ' (sobre placa)' : ''}`;
+  const dim = l.dim === 0 ? 'Imagen sin atenuar' : `Imagen atenuada ${Math.round((l.dim / SCRIM_STEPS) * 100)}%`;
   return { text, dim, pass };
 }
 
@@ -290,13 +291,13 @@ export function KioskBackgroundPreview({
   const weakViews = shown.filter(weakExit);
   const status = (m: Measured | undefined) =>
     !m
-      ? 'Measuring…'
+      ? 'Midiendo…'
       : m.kind === 'unloaded'
-        ? 'The image could not be loaded to measure it'
+        ? 'No se pudo cargar la imagen para medirla'
         : m.kind === 'unreadable'
-          ? 'Contrast unavailable in this browser'
+          ? 'Contraste no disponible en este navegador'
           : m.kind === 'pinned'
-            ? `${pinned} pinned`
+            ? `${pinned} fijada`
             : null;
 
   return (
@@ -306,42 +307,43 @@ export function KioskBackgroundPreview({
       open={open}
       onToggle={(e) => setOpen(e.currentTarget.open)}
     >
-      <summary id={headingId}>Preview on devices</summary>
+      <summary id={headingId}>Vista previa en dispositivos</summary>
       {isPinned ? (
         <p className="v2-kbg__lede">
-          This kiosk pins {pinned}, which opens over the image and covers the screen, so devices show the image only
-          behind the splash while it opens and the hold screen if it keeps closing.{' '}
-          {fit === 'fit' ? 'There the whole image is shown, letterboxed with the background color.' : 'There the image fills the screen, cropped around its focal point.'}
+          Este kiosco fija {pinned}, que se abre sobre la imagen y cubre la pantalla, así que los dispositivos muestran
+          la imagen solo detrás de la pantalla de inicio mientras se abre y de la pantalla de espera si se sigue
+          cerrando.{' '}
+          {fit === 'fit' ? 'Allí se muestra la imagen completa, con franjas del color de fondo.' : 'Allí la imagen llena la pantalla, recortada alrededor de su punto focal.'}
         </p>
       ) : (
         <p className="v2-kbg__lede">
-          {fit === 'fit' ? 'The whole image is shown, letterboxed with the background color.' : 'The image fills the screen, cropped around its focal point.'} Text sits on a plate of the background color where the image
-          behind it is too bright or busy (solid over texture), and the image is dimmed by at most 30% for the Exit button.
+          {fit === 'fit' ? 'Se muestra la imagen completa, con franjas del color de fondo.' : 'La imagen llena la pantalla, recortada alrededor de su punto focal.'} El texto se apoya en una placa del color de fondo donde la imagen
+          detrás es demasiado clara o recargada (sólida sobre textura), y la imagen se atenúa como máximo un 30 % para el botón Salir.
         </p>
       )}
       {!isPinned && apps.length === 0 ? (
         <Callout tone="info" icon={<IconInfo size={16} />}>
-          This kiosk has no apps shown in kiosk yet, so devices show only the title and a note to add apps.
+          Este kiosco aún no tiene aplicaciones mostradas en el kiosco, así que los dispositivos muestran solo el título y una nota para agregar aplicaciones.
         </Callout>
       ) : null}
       {Math.min(width, height) < SOFT_EDGE ? (
         <Callout tone="info" icon={<IconInfo size={16} />}>
-          The image is {Math.min(width, height)} px on its short side, so it may look soft on large tablets.
+          La imagen tiene {Math.min(width, height)} px en su lado corto, así que puede verse borrosa en tabletas grandes.
         </Callout>
       ) : null}
       {weakViews.length ? (
         <Callout tone="warn" icon={<IconWarning size={16} />}>
-          In {listNames(weakViews.map((v) => `${DEVICES[v.model].label} ${v.orientation}`.toLowerCase()))}, the image is too bright behind the Exit button
-          for it to stand out at 3:1, even dimmed 30%. A calmer or darker image at the bottom of the screen helps.
+          En {listNames(weakViews.map((v) => `${DEVICES[v.model].label} ${ORIENTATION_LABEL[v.orientation]}`.toLowerCase()))}, la imagen es demasiado clara detrás del botón Salir
+          para que destaque a 3:1, incluso atenuada un 30 %. Una imagen más calmada u oscura en la parte inferior de la pantalla ayuda.
         </Callout>
       ) : null}
       <div className="v2-kbg__toolbar">
         <Segmented
-          aria-label="Device"
+          aria-label="Dispositivo"
           size="md"
           options={[
-            { value: 'phone', label: 'Phone' },
-            { value: 'tablet', label: 'Tablet' },
+            { value: 'phone', label: 'Teléfono' },
+            { value: 'tablet', label: 'Tableta' },
           ]}
           value={view.model === 'phone' ? 'phone' : 'tablet'}
           onChange={(v) => select({ model: v === 'phone' ? 'phone' : lastTablet, orientation: view.orientation })}
@@ -350,18 +352,18 @@ export function KioskBackgroundPreview({
           size="sm"
           onClick={rotate}
           aria-disabled={turning != null}
-          aria-label={`Rotate to ${view.orientation === 'portrait' ? 'landscape' : 'portrait'}`}
+          aria-label={`Girar a ${view.orientation === 'portrait' ? 'horizontal' : 'vertical'}`}
         >
-          <IconSync size={14} /> Rotate
+          <IconSync size={14} /> Girar
         </Button>
         {/* Its place is kept while hidden (a view that doesn't scroll), so nothing in the row moves. */}
         <div className={`v2-kbg__scroll-slot${scrollable ? '' : ' is-hidden'}`} inert={!scrollable} aria-hidden={!scrollable || undefined}>
           <Segmented
-            aria-label="Grid scroll"
+            aria-label="Desplazamiento de la cuadrícula"
             size="md"
             options={[
-              { value: 'top', label: 'Top' },
-              { value: 'end', label: 'End of list' },
+              { value: 'top', label: 'Inicio' },
+              { value: 'end', label: 'Fin de la lista' },
             ]}
             value={atEnd ? 'end' : 'top'}
             onChange={(v) => setAtEnd(v === 'end')}
@@ -383,7 +385,7 @@ export function KioskBackgroundPreview({
         <p className="v2-kbg__large-readout" aria-live="polite">
           <span className="v2-kbg__shape-name">
             {viewLabel(view)}
-            {scrolled ? ', end of list' : ''}
+            {scrolled ? ', fin de la lista' : ''}
           </span>
           {big ? (
             <>
@@ -399,7 +401,7 @@ export function KioskBackgroundPreview({
       <ul
         ref={thumbList}
         className="v2-kbg__thumbs"
-        aria-label="Screen shapes"
+        aria-label="Formatos de pantalla"
         style={{ gridTemplateColumns: thumbs.columns === 2 ? 'auto auto' : 'auto' }}
       >
         {THUMBNAILS.map((t) => {
@@ -444,9 +446,9 @@ export function KioskBackgroundPreview({
       </ul>
       {isPinned ? null : (
         <p className="v2-kbg__footnote">
-          Text contrast is the worst case: against every pixel under each text. Layout shown at 360 dp wide for phones, in
-          Roboto, Android’s default font; real devices vary in width and font, and other scripts (such as Chinese or Arabic)
-          are shown in this browser’s fonts.
+          El contraste del texto es el peor caso: frente a cada píxel debajo de cada texto. El diseño se muestra a 360 dp de ancho para teléfonos, en
+          Roboto, la fuente predeterminada de Android; los dispositivos reales varían en ancho y fuente, y otros alfabetos (como chino o árabe)
+          se muestran con las fuentes de este navegador.
         </p>
       )}
     </details>
@@ -489,7 +491,7 @@ function ExitWarning() {
   return (
     <span className="v2-kbg__readout is-warn">
       <IconWarning size={14} />
-      <span>Exit button under 3:1</span>
+      <span>Botón Salir por debajo de 3:1</span>
     </span>
   );
 }
@@ -564,10 +566,10 @@ function LargeScreen({
   const boxW = Math.max(w * scale, nextBox?.w ?? 0);
   const boxH = Math.max(h * scale, nextBox?.h ?? 0);
   const r = legibility ? readout(legibility) : null;
-  const how = fit.mode === 'fit' ? 'the whole image, letterboxed' : 'the image filling the screen, cropped around its focal point';
+  const how = fit.mode === 'fit' ? 'la imagen completa, con franjas' : 'la imagen llenando la pantalla, recortada alrededor de su punto focal';
   const description = pinned != null
-    ? `${viewLabel(view)}: ${pinned} pinned, open over ${how}`
-    : `${viewLabel(view)}${scrolled ? ', scrolled to the end of the list' : ''}: ${how}${r ? `, ${r.dim.toLowerCase()}, ${r.text.toLowerCase()}` : ''}`;
+    ? `${viewLabel(view)}: ${pinned} fijada, abierta sobre ${how}`
+    : `${viewLabel(view)}${scrolled ? ', desplazada al final de la lista' : ''}: ${how}${r ? `, ${r.dim.toLowerCase()}, ${r.text.toLowerCase()}` : ''}`;
   return (
     <div ref={frame} className="v2-kbg__large">
       <div className="v2-kbg__large-figure" style={{ width: Math.floor(boxW + 2 * LARGE_BEZEL) }}>
@@ -758,7 +760,7 @@ function PlacedLauncher({
             lineHeight: `${layout.exit.button.h * s - 2 * Math.max(1, s)}px`,
           }}
         >
-          {tiny(layout.exit.size) ? bar(layout.exit.button.w * 0.5, layout.exit.button.h * 0.5) : 'Exit kiosk'}
+          {tiny(layout.exit.size) ? bar(layout.exit.button.w * 0.5, layout.exit.button.h * 0.5) : 'Salir del kiosco'}
         </span>
       ) : null}
     </>

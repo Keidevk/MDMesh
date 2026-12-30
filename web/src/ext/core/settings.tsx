@@ -45,11 +45,11 @@ function coreSection(key: CoreSection, title: string): SettingsSectionContributi
  * `title` is the section nav's label; each body renders its card with that heading.
  */
 export const CORE_SETTINGS_SECTIONS: readonly SettingsSectionContribution[] = [
-  coreSection('account', 'Account'),
-  { ...coreSection('users', 'Users & roles'), requires: CORE_ACTION_ACCESS.manageUsers },
-  coreSection('server', 'Server'),
-  coreSection('updates', 'Updates'),
-  coreSection('agentRollout', 'Agent rollout'),
-  coreSection('enrollment', 'Enrollment'),
-  coreSection('appearance', 'Appearance'),
+  coreSection('account', 'Cuenta'),
+  { ...coreSection('users', 'Usuarios y roles'), requires: CORE_ACTION_ACCESS.manageUsers },
+  coreSection('server', 'Servidor'),
+  coreSection('updates', 'Actualizaciones'),
+  coreSection('agentRollout', 'Despliegue del agente'),
+  coreSection('enrollment', 'Inscripción'),
+  coreSection('appearance', 'Apariencia'),
 ];

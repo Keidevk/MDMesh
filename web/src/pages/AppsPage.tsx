@@ -69,7 +69,7 @@ export function AppsPage() {
         if (seq === deploySeq.current) setDeploy(subject);
       })
       .catch((e) => {
-        if (seq === deploySeq.current) toast.push('err', 'Cannot deploy', errorText(e));
+        if (seq === deploySeq.current) toast.push('err', 'No se pudo desplegar', errorText(e));
       })
       .finally(() => {
         if (seq === deploySeq.current) setDeployingId(null);
@@ -95,19 +95,19 @@ export function AppsPage() {
 
   const tabs = (
     <LinkTabs
-      aria-label="App source"
+      aria-label="Origen de la aplicación"
       className="v2-apps-tabs"
       items={[
         {
           key: 'library',
           to: paths.apps,
-          label: 'Library',
+          label: 'Biblioteca',
           icon: <IconLibrary />,
           count: library.apps ? library.apps.length : undefined,
           active: source === 'library',
         },
         ...(sources.custom
-          ? [{ key: 'custom', to: `${paths.apps}?source=custom`, label: 'Custom APK', icon: <IconUpload />, active: source === 'custom' }]
+          ? [{ key: 'custom', to: `${paths.apps}?source=custom`, label: 'APK personalizado', icon: <IconUpload />, active: source === 'custom' }]
           : []),
         ...(sources.fdroid
           ? [{ key: 'fdroid', to: `${paths.apps}?source=fdroid`, label: 'F-Droid', icon: <IconAndroid />, active: source === 'fdroid' }]
@@ -118,7 +118,7 @@ export function AppsPage() {
 
   return (
     <>
-      <PageHeader title="Apps" subtitle="Apps in the library can be added to a configuration or pushed straight to devices." />
+      <PageHeader title="Aplicaciones" subtitle="Las aplicaciones de la biblioteca se pueden agregar a una configuración o desplegar directamente en dispositivos." />
 
       {source === 'library' ? (
         <AppsLibrary

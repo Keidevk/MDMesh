@@ -59,32 +59,32 @@ describe('Settings → Updates: missing security fixes', () => {
 
   it('names the skipped release, links its page, and keeps the update below', async () => {
     render({ missedSecurity: ['0.3.7'] });
-    const notice = await screen.findByRole('region', { name: 'Missing security fixes' });
+    const notice = await screen.findByRole('region', { name: 'Correcciones de seguridad faltantes' });
     expect(notice.textContent).toContain(
-      '0.3.7 fixed security issues this server doesn’t have yet. It runs 0.3.6, and updating to 0.3.8 includes those fixes.',
+      '0.3.7 corrigió problemas de seguridad que este servidor aún no tiene. Ejecuta 0.3.6 y actualizar a 0.3.8 incluye esas correcciones.',
     );
-    expect(within(notice).getByRole('link', { name: 'What 0.3.7 fixed ↗' }).getAttribute('href')).toBe(
+    expect(within(notice).getByRole('link', { name: 'Qué corrigió 0.3.7 ↗' }).getAttribute('href')).toBe(
       'https://github.com/MDMesh-app/MDMesh/releases/tag/v0.3.7',
     );
     expect(notice.classList.contains('v2-notice--warn')).toBe(true);
     // Above the ready release, whose Update button is still there.
-    const ready = screen.getByText(/is ready/).closest('.v2-settings-upd') as HTMLElement;
+    const ready = screen.getByText(/está lista/).closest('.v2-settings-upd') as HTMLElement;
     expect(notice.compareDocumentPosition(ready) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
-    expect(screen.getByRole('button', { name: 'Update server and console' })).toBeTruthy();
+    expect(screen.getByRole('button', { name: 'Actualizar servidor y consola' })).toBeTruthy();
   });
 
   it('names several and links the releases list', async () => {
     render({ current: '0.3.5', missedSecurity: ['0.3.6', '0.3.7'] });
-    const notice = await screen.findByRole('region', { name: 'Missing security fixes' });
-    expect(notice.textContent).toContain('0.3.6 and 0.3.7 fixed security issues');
-    expect(within(notice).getByRole('link', { name: 'Release notes ↗' }).getAttribute('href')).toBe(
+    const notice = await screen.findByRole('region', { name: 'Correcciones de seguridad faltantes' });
+    expect(notice.textContent).toContain('0.3.6 y 0.3.7 corrigieron problemas de seguridad');
+    expect(within(notice).getByRole('link', { name: 'Notas de la versión ↗' }).getAttribute('href')).toBe(
       'https://github.com/MDMesh-app/MDMesh/releases',
     );
   });
 
   it('is absent when nothing is skipped or the supervisor predates the field', async () => {
     render({ missedSecurity: [] });
-    await screen.findByText(/is ready/);
-    expect(screen.queryByRole('region', { name: 'Missing security fixes' })).toBeNull();
+    await screen.findByText(/está lista/);
+    expect(screen.queryByRole('region', { name: 'Correcciones de seguridad faltantes' })).toBeNull();
   });
 });

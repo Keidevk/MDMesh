@@ -51,30 +51,30 @@ export function addressProblem(origin: string, baseUrl: string | null): AddressP
     server = null;
   }
   const serverOrigin = server && server.protocol.startsWith('http') ? server.origin : null;
-  const openThere = serverOrigin && serverOrigin !== here.origin ? ` Open the console at ${serverOrigin} and make the code there.` : '';
+  const openThere = serverOrigin && serverOrigin !== here.origin ? ` Abre la consola en ${serverOrigin} y crea el código allí.` : '';
 
   if (isLoopback(host)) {
     return {
       severity: 'blocks',
-      text: `This console is open at ${here.origin}, which only this computer can reach, so a device that scans this code can't enroll.${openThere || ' Open the console at the server’s public https:// address and make the code there.'}`,
+      text: `Esta consola está abierta en ${here.origin}, a la que solo puede llegar esta computadora, así que un dispositivo que escanee este código no puede inscribirse.${openThere || ' Abre la consola en la dirección pública https:// del servidor y crea el código allí.'}`,
     };
   }
   if (here.protocol !== 'https:') {
     return {
       severity: 'blocks',
-      text: `This console is open over http://. Android 9 and later enroll only over https://, so most devices that scan this code can't reach the server.${openThere || ' Open the console at its https:// address and make the code there.'}`,
+      text: `Esta consola está abierta por http://. Android 9 y versiones posteriores solo se inscriben por https://, así que la mayoría de los dispositivos que escaneen este código no podrán llegar al servidor.${openThere || ' Abre la consola en su dirección https:// y crea el código allí.'}`,
     };
   }
   if (serverOrigin && serverOrigin !== here.origin) {
     return {
       severity: 'caution',
-      text: `This console is open at ${here.origin}, but the server's address is ${serverOrigin}. The code gives devices ${here.origin}, and they keep it until a factory reset.${openThere}`,
+      text: `Esta consola está abierta en ${here.origin}, pero la dirección del servidor es ${serverOrigin}. El código da a los dispositivos ${here.origin}, y lo conservan hasta un restablecimiento de fábrica.${openThere}`,
     };
   }
   if (isPrivate(host)) {
     return {
       severity: 'caution',
-      text: `Devices that scan this code use ${here.origin}, a local address: they enroll only on this network, and keep that address until a factory reset.`,
+      text: `Los dispositivos que escaneen este código usan ${here.origin}, una dirección local: solo se inscriben en esta red y conservan esa dirección hasta un restablecimiento de fábrica.`,
     };
   }
   return null;
@@ -88,23 +88,23 @@ export function wifiProblem(wifi: WifiConfig | undefined): string | null {
   if (!wifi || !wifi.ssid.trim()) return null;
   const security = wifi.security ?? (wifi.password ? 'WPA' : 'NONE');
   if (security === 'EAP') {
-    return "Enterprise (EAP) Wi-Fi can't be joined from a QR code, so it is left out: connect the device to Wi-Fi on its screen, or use a WPA or open network here.";
+    return "El Wi-Fi empresarial (EAP) no se puede unir desde un código QR, así que se omite: conecta el dispositivo al Wi-Fi en su pantalla o usa aquí una red WPA o abierta.";
   }
   if (security !== 'NONE' && !wifi.password) {
-    return 'Enter the Wi-Fi password, or choose Open. Until then the network is left out of the code and the device asks for Wi-Fi on its screen.';
+    return 'Ingresa la contraseña de Wi-Fi o elige Abierta. Hasta entonces la red se omite del código y el dispositivo pide Wi-Fi en su pantalla.';
   }
   if (security === 'WPA' && wifi.password) {
     const p = wifi.password;
     const hexKey = p.length === 64 && /^[0-9a-fA-F]+$/.test(p);
     if (p.length < 8 || (p.length > 63 && !hexKey)) {
-      return 'A WPA password has 8 to 63 characters (or is a 64-digit hex key), so the device could not join with this one. It is left out of the code until it is fixed.';
+      return 'Una contraseña WPA tiene de 8 a 63 caracteres (o es una clave hexadecimal de 64 dígitos), así que el dispositivo no pudo unirse con esta. Se omite del código hasta que se corrija.';
     }
   }
   if (security === 'WEP' && wifi.password) {
     const p = wifi.password;
     const ok = p.length === 5 || p.length === 13 || ((p.length === 10 || p.length === 26) && /^[0-9a-fA-F]+$/.test(p));
     if (!ok) {
-      return 'A WEP key has 5 or 13 characters, or 10 or 26 hex digits, so the device could not join with this one. It is left out of the code until it is fixed.';
+      return 'Una clave WEP tiene 5 o 13 caracteres, o 10 o 26 dígitos hexadecimales, así que el dispositivo no pudo unirse con esta. Se omite del código hasta que se corrija.';
     }
   }
   return null;

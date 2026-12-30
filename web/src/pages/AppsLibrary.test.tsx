@@ -44,32 +44,32 @@ describe('Library row actions', () => {
   it('keeps a lone Remove from library in the row’s “…”, not as a button', async () => {
     open();
     await loaded();
-    expect(main().queryByRole('button', { name: /^Remove from library/ })).toBeNull();
-    fireEvent.click(main().getByRole('button', { name: 'More for Scanner' }));
+    expect(main().queryByRole('button', { name: /^Quitar de la biblioteca/ })).toBeNull();
+    fireEvent.click(main().getByRole('button', { name: 'Más para Scanner' }));
     const menu = within(await screen.findByRole('menu'));
-    expect(menu.getAllByRole('menuitem').map((m) => m.textContent)).toEqual(['Remove from library']);
+    expect(menu.getAllByRole('menuitem').map((m) => m.textContent)).toEqual(['Quitar de la biblioteca']);
   });
 
   it('after removing an app, focus moves to the next row; a cancel returns it to the “…”', async () => {
     open();
     await loaded();
-    const more = main().getByRole('button', { name: 'More for Scanner' });
+    const more = main().getByRole('button', { name: 'Más para Scanner' });
     const pick = async () => {
       more.focus();
       fireEvent.keyDown(more, { key: 'Enter' });
-      fireEvent.click(within(await screen.findByRole('menu')).getByRole('menuitem', { name: 'Remove from library' }));
-      return within(await screen.findByRole('alertdialog', { name: 'Remove Scanner from the library?' }, LOAD));
+      fireEvent.click(within(await screen.findByRole('menu')).getByRole('menuitem', { name: 'Quitar de la biblioteca' }));
+      return within(await screen.findByRole('alertdialog', { name: '¿Quitar Scanner de la biblioteca?' }, LOAD));
     };
 
-    fireEvent.click((await pick()).getByRole('button', { name: 'Cancel' }));
+    fireEvent.click((await pick()).getByRole('button', { name: 'Cancelar' }));
     await waitFor(() => expect(screen.queryByRole('alertdialog')).toBeNull());
     await waitFor(() => expect(document.activeElement).toBe(more));
 
-    fireEvent.click((await pick()).getByRole('button', { name: 'Remove from library' }));
+    fireEvent.click((await pick()).getByRole('button', { name: 'Quitar de la biblioteca' }));
     await waitFor(() => expect(main().queryByText('com.acme.scanner')).toBeNull(), LOAD);
     const legacyRow = main().getByText('com.acme.legacy').closest('tr')!;
     await waitFor(() => expect(legacyRow.contains(document.activeElement)).toBe(true));
-    expect(await screen.findByText('Removed from Library', undefined, LOAD)).toBeTruthy();
+    expect(await screen.findByText('Quitada de la Biblioteca', undefined, LOAD)).toBeTruthy();
     await settled();
   });
 });

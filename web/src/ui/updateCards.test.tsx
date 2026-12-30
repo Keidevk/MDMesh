@@ -13,7 +13,7 @@ const STATUS: UpdateStatus = {
   error: null, apply: null, auto: false, apk: null, applySupported: true, missedSecurity: ['0.1.13'],
   release: { notes: null, url: 'https://github.com/MDMesh-app/MDMesh/releases/tag/v0.1.15', publishedAt: null },
 };
-const LINE = 'Includes security fixes from 0.1.13 that this server is missing.';
+const LINE = 'Incluye correcciones de seguridad de 0.1.13 que le faltan a este servidor.';
 
 function stub(status: UpdateStatus) {
   vi.stubGlobal('fetch', vi.fn(async (input: RequestInfo | URL) => {
@@ -32,17 +32,17 @@ describe('sidebar update card', () => {
   it('is amber and names the skipped release, without calling the offered one a security release', async () => {
     sidebar(STATUS);
     const card = (await screen.findByText(LINE)).closest('.v2-updcard') as HTMLElement;
-    expect(card.querySelector('.v2-updcard__title')?.textContent).toBe('Update 0.1.15');
+    expect(card.querySelector('.v2-updcard__title')?.textContent).toBe('Actualización 0.1.15');
     expect(card.querySelector('.v2-updcard__dot.is-warn')).toBeTruthy();
   });
   it('still tells someone who can’t apply it who can', async () => {
     sidebar(STATUS, ROLES.user);
-    expect(await screen.findByText(`${LINE} An admin can apply it.`)).toBeTruthy();
+    expect(await screen.findByText(`${LINE} Un administrador puede aplicarla.`)).toBeTruthy();
   });
   it('reads as before when nothing is skipped', async () => {
     sidebar({ ...STATUS, missedSecurity: [] });
-    const card = (await screen.findByText(/Verified release/)).closest('.v2-updcard') as HTMLElement;
-    expect(card.querySelector('.v2-updcard__title')?.textContent).toBe('Server update 0.1.15');
+    const card = (await screen.findByText(/Versión verificada/)).closest('.v2-updcard') as HTMLElement;
+    expect(card.querySelector('.v2-updcard__title')?.textContent).toBe('Actualización del servidor 0.1.15');
     expect(card.querySelector('.v2-updcard__dot.is-ok')).toBeTruthy();
   });
 });
@@ -53,12 +53,12 @@ describe('Overview Server card', () => {
     renderInConsole(<ServerCard status={STATUS} />);
     const line = screen.getByText(LINE).closest('.v2-ov-srv__line') as HTMLElement;
     expect(line.classList.contains('is-warn')).toBe(true);
-    expect(screen.queryByText(/Signature verified/)).toBeNull();
+    expect(screen.queryByText(/Firma verificada/)).toBeNull();
   });
   it('keeps the verified line when nothing is skipped', () => {
     stub(STATUS);
     renderInConsole(<ServerCard status={{ ...STATUS, missedSecurity: undefined }} />);
-    expect(screen.getByText(/Signature verified/)).toBeTruthy();
+    expect(screen.getByText(/Firma verificada/)).toBeTruthy();
     expect(screen.queryByText(LINE)).toBeNull();
   });
 });

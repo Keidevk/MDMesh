@@ -48,7 +48,7 @@ const SECURITY_VALUES: WifiSecurity[] = ['WPA', 'WEP', 'NONE', 'EAP'];
  * falls back to the debug agent's package and checksum (we only read the flag here; the payload is built there).
  */
 const RELEASE_BUILD = !!(import.meta.env as Record<string, string | undefined>).VITE_AGENT_CHECKSUM;
-const SERVER_SETTING = 'Use the server default';
+const SERVER_SETTING = 'Usar la configuración predeterminada del servidor';
 const METHOD_TABS = 'v2-enroll-method';
 
 type Method = 'qr' | 'token';
@@ -70,14 +70,14 @@ interface Minted {
 const USES_OPTIONS = [1, 10, 25, 100];
 /** How long a code is valid. */
 const VALID_OPTIONS: { hours: number; label: string }[] = [
-  { hours: 24, label: '24 hours' },
-  { hours: 72, label: '3 days' },
-  { hours: 168, label: '7 days' },
-  { hours: 720, label: '30 days' },
+  { hours: 24, label: '24 horas' },
+  { hours: 72, label: '3 días' },
+  { hours: 168, label: '7 días' },
+  { hours: 720, label: '30 días' },
 ];
 
 function usesText(n: number): string {
-  return n === 1 ? 'One device, then it stops working' : `Up to ${n} devices, then it stops working`;
+  return n === 1 ? 'Un dispositivo y luego deja de funcionar' : `Hasta ${n} dispositivos y luego deja de funcionar`;
 }
 
 /** Codes for a batch this page replaced that may still work: how many, and when the last of them expires. */
@@ -89,21 +89,21 @@ interface Replaced {
 /** What to say about the codes this page replaced. */
 function replacedText(r: Replaced): string {
   if (r.count === 1) {
-    return `The code for a batch you replaced still works ${r.until ? `until ${fmtExpiry(r.until)}` : 'until it expires'}, for anyone who has it.`;
+    return `El código de un lote que reemplazaste sigue funcionando ${r.until ? `hasta ${fmtExpiry(r.until)}` : 'hasta que expire'}, para cualquiera que lo tenga.`;
   }
-  return `The ${r.count} codes for a batch you replaced still work ${r.until ? `until ${fmtExpiry(r.until)}` : 'until they expire'}, for anyone who has them.`;
+  return `Los ${r.count} códigos de un lote que reemplazaste siguen funcionando ${r.until ? `hasta ${fmtExpiry(r.until)}` : 'hasta que expiren'}, para cualquiera que los tenga.`;
 }
 
 /** Why stopping the codes failed, in words. */
 function revokeError(err: unknown): string {
   if (err instanceof ApiError) {
     if (err.httpStatus === 404 || err.httpStatus === 405)
-      return "This server can't stop codes. Update it, or wait for the codes to expire.";
+      return "Este servidor no puede detener códigos. Actualízalo o espera a que los códigos venzan.";
     if (err.message === 'error.permission.denied')
-      return "Your account can't stop codes: it needs permission to edit devices.";
-    return err.message || "Couldn't stop the codes.";
+      return "Tu cuenta no puede detener códigos: necesita permiso para editar dispositivos.";
+    return err.message || "No se pudieron detener los códigos.";
   }
-  return "Couldn't stop the codes.";
+  return "No se pudieron detener los códigos.";
 }
 
 function readDefault(): string {
@@ -116,17 +116,17 @@ function readDefault(): string {
 
 /** Sentences for the token errors the server is known to send; anything else is shown as it comes (classic). */
 function tokenError(err: unknown): string {
-  if (err instanceof ApiError && err.httpStatus === 0) return 'Cannot reach the server.';
+  if (err instanceof ApiError && err.httpStatus === 0) return 'No se puede llegar al servidor.';
   if (err instanceof ApiError) {
     if (err.message === 'error.configuration.not.found')
-      return "That configuration doesn't exist any more, or your account can't use it. Pick another one.";
+      return "Esa configuración ya no existe o tu cuenta no puede usarla. Elige otra.";
     if (err.message === 'error.permission.denied')
-      return "Your account can't enroll devices: it needs permission to edit devices.";
-    if (err.message === 'error.agent.token.maxUses') return 'A code can enroll 1 to 1000 devices.';
-    if (err.message === 'error.agent.token.validHours') return 'A code can be valid for 1 hour to 30 days.';
-    return err.message || 'Couldn’t make a code.';
+      return "Tu cuenta no puede inscribir dispositivos: necesita permiso para editar dispositivos.";
+    if (err.message === 'error.agent.token.maxUses') return 'Un código puede inscribir de 1 a 1000 dispositivos.';
+    if (err.message === 'error.agent.token.validHours') return 'Un código puede ser válido de 1 hora a 30 días.';
+    return err.message || 'No se pudo crear un código.';
   }
-  return 'Couldn’t make a code.';
+  return 'No se pudo crear un código.';
 }
 
 /** Token expiry, short enough for the summary box: a token lives 30 days at most, so no year ("Oct 16, 1:54 PM"). */
@@ -139,11 +139,11 @@ function fmtExpiry(ms: number): string {
 /** "in 7 days", "in 24 hours", "in 5 minutes", "in under a minute". */
 function untilText(ms: number, now: number): string {
   const min = Math.floor((ms - now) / 60_000);
-  if (min < 1) return 'in under a minute';
-  if (min < 60) return `in ${min} minute${min === 1 ? '' : 's'}`;
+  if (min < 1) return 'en menos de un minuto';
+  if (min < 60) return `en ${min} minuto${min === 1 ? '' : 's'}`;
   const hr = Math.round(min / 60);
-  if (hr >= 48) return `in ${Math.round(hr / 24)} days`;
-  return `in ${hr} hour${hr === 1 ? '' : 's'}`;
+  if (hr >= 48) return `en ${Math.round(hr / 24)} días`;
+  return `en ${hr} hora${hr === 1 ? '' : 's'}`;
 }
 
 /** The clock, every `everyMs`, and also right at `at` (a code's expiry), so an expired code is never left up. */
@@ -168,12 +168,12 @@ const MINT_SETTLE_MS = 300;
 
 function qrSteps(wifiInCode: boolean): ReactNode[] {
   return [
-    'Factory-reset the device, or start with one fresh from the box.',
-    'On the first welcome screen, tap the same spot six times.',
+    'Restablece el dispositivo de fábrica o empieza con uno nuevo recién sacado de la caja.',
+    'En la primera pantalla de bienvenida, toca el mismo punto seis veces.',
     wifiInCode
-      ? 'Scan this code when the camera opens.'
-      : 'Scan this code when the camera opens. Connect to Wi-Fi if the device asks.',
-    'Wait a few minutes while the agent installs. The device then appears below, and under Devices.',
+      ? 'Escanea este código cuando se abra la cámara.'
+      : 'Escanea este código cuando se abra la cámara. Conéctate a Wi-Fi si el dispositivo lo pide.',
+    'Espera unos minutos mientras se instala el agente. Luego el dispositivo aparece abajo y en Dispositivos.',
   ];
 }
 
@@ -203,7 +203,7 @@ function useArrivalNews(arrivals: Arrival[], active: boolean, watching: boolean)
     if (!active) return;
     const lines = arrivalNews(seen.current, arrivals);
     seen.current = arrivals;
-    if (wasWatching.current && !watching) lines.push('Stopped looking for new devices after 30 minutes.');
+    if (wasWatching.current && !watching) lines.push('Se dejó de buscar dispositivos nuevos después de 30 minutos.');
     wasWatching.current = watching;
     if (!lines.length) return;
     const id = ++seq.current;
@@ -365,7 +365,7 @@ export function EnrollPage() {
         shown.current = next;
         setToken(next);
         if (createdAt != null) setSince((s) => s ?? createdAt);
-      } else setTokError('The server did not return a token.');
+      } else setTokError('El servidor no devolvió un token.');
     } catch (err) {
       if (seq === mintSeq.current) setTokError(tokenError(err));
     } finally {
@@ -408,8 +408,8 @@ export function EnrollPage() {
       const n = typeof res.revoked === 'number' ? res.revoked : null;
       toast.push(
         'ok',
-        'Codes stopped',
-        n === null ? 'Every enrollment code stopped working. A new code is ready.' : `${n} code${n === 1 ? '' : 's'} stopped working. A new code is ready.`,
+        'Códigos detenidos',
+        n === null ? 'Todos los códigos de inscripción dejaron de funcionar. Hay un código nuevo listo.' : `${n} código${n === 1 ? '' : 's'} ${n === 1 ? 'dejó' : 'dejaron'} de funcionar. Hay un código nuevo listo.`,
       );
       void generate(cfgId, false, uses, validHours);
     } catch (err) {
@@ -423,17 +423,17 @@ export function EnrollPage() {
     setStopOpen(true);
   };
 
-  const givesName = selected?.name ?? (cfgId ? `Configuration #${cfgId}` : 'Server default');
+  const givesName = selected?.name ?? (cfgId ? `Configuración #${cfgId}` : 'Predeterminada del servidor');
   // What the code does, not what was asked: an older server ignores both choices and makes a single-use 24 h code.
   const limitsIgnored = !!token && !token.limitsApplied && (uses !== 1 || validHours !== 24);
   let devicesHelp: string;
   if (limitsIgnored) {
     devicesHelp =
-      'This server makes single-use codes, valid for 24 hours, whatever is chosen here. Update it to set up a batch with one code.';
+      'Este servidor crea códigos de un solo uso, válidos por 24 horas, sin importar lo que se elija aquí. Actualízalo para configurar un lote con un solo código.';
   } else if (uses === 1) {
-    devicesHelp = 'One device, then the code stops working: the one to send a customer.';
+    devicesHelp = 'Un dispositivo y luego el código deja de funcionar: el que se envía a un cliente.';
   } else {
-    devicesHelp = `Anyone with this code can enroll up to ${uses} devices until it expires, or until you stop all codes. Share it only with whoever sets them up.`;
+    devicesHelp = `Cualquiera que tenga este código puede inscribir hasta ${uses} dispositivos hasta que venza o hasta que detengas todos los códigos. Compártelo solo con quien los configure.`;
   }
   const ssid = wifiSsid.trim();
   const wifiIssue = wifiOn ? wifiProblem({ ssid: wifiSsid, password: wifiPass, security: wifiSec }) : null;
@@ -460,56 +460,56 @@ export function EnrollPage() {
   let expiresValue: ReactNode = busy ? (
     <>
       <Skeleton width="12em" />
-      <span className="v2-visually-hidden">Making a code…</span>
+      <span className="v2-visually-hidden">Creando un código…</span>
     </>
   ) : (
     '—'
   );
   if (token?.expiresAt) {
     expiresValue = expired ? (
-      <span className="v2-enroll__expired">Expired {fmtExpiry(token.expiresAt)}</span>
+      <span className="v2-enroll__expired">Venció {fmtExpiry(token.expiresAt)}</span>
     ) : (
       `${fmtExpiry(token.expiresAt)} (${untilText(token.expiresAt, now)})`
     );
   }
   const facts = (withWifi: boolean): KeyValueItem[] => [
     // What the code carries, named plainly (the picker's "Use the server default" is an instruction, not a name).
-    { key: 'configuration', label: 'Configuration', value: givesName },
+    { key: 'configuration', label: 'Configuración', value: givesName },
     ...(withWifi && wifiOn
-      ? [{ key: 'wifi', label: 'Joins Wi-Fi', value: wifiIssue ? 'Not in the code (see Wi-Fi above)' : ssid || 'No network name yet' }]
+      ? [{ key: 'wifi', label: 'Se conecta a Wi-Fi', value: wifiIssue ? 'No está en el código (ver Wi-Fi arriba)' : ssid || 'Aún no hay nombre de red' }]
       : []),
-    { key: 'use', label: 'Use', value: usesText(token?.maxUses ?? uses) },
-    { key: 'expires', label: 'Expires', value: expiresValue },
+    { key: 'use', label: 'Uso', value: usesText(token?.maxUses ?? uses) },
+    { key: 'expires', label: 'Vence', value: expiresValue },
   ];
 
   const agentVersion = RELEASE_BUILD && update?.apk?.available ? update.apk.version : null;
 
   const configHelp = configsFailed ? (
     <>
-      Couldn&rsquo;t load configurations, so the code uses the server default.{' '}
+      No se pudieron cargar las configuraciones, así que el código usa la predeterminada del servidor.{' '}
       <LinkButton tone="inline" onClick={loadConfigs}>
-        Retry
+        Reintentar
       </LinkButton>
     </>
   ) : (
-    'New devices start with it. The code is tied to it, so pick before you share it.'
+    'Los dispositivos nuevos empiezan con ella. El código está vinculado a ella, así que elígela antes de compartirlo.'
   );
 
   const chooseCard = (
     <Card gap={16} aria-labelledby="v2-enroll-choose" className="v2-enroll__choose">
-      <CardHeader number={1} title="Choose what the device gets" titleId="v2-enroll-choose" />
-      <Field label="Configuration" help={configHelp}>
+      <CardHeader number={1} title="Elige lo que recibe el dispositivo" titleId="v2-enroll-choose" />
+      <Field label="Configuración" help={configHelp}>
         <Select value={cfgId} onChange={(e) => setCfgId(e.target.value)} disabled={configs === null}>
           {configs === null ? (
-            <option value={cfgId}>Loading configurations…</option>
+            <option value={cfgId}>Cargando configuraciones…</option>
           ) : (
             <>
               <option value="">{SERVER_SETTING}</option>
-              {configsFailed && cfgId ? <option value={cfgId}>{`Configuration #${cfgId}`}</option> : null}
+              {configsFailed && cfgId ? <option value={cfgId}>{`Configuración #${cfgId}`}</option> : null}
               {configs.map((c) => (
                 <option key={String(c.id)} value={String(c.id)}>
                   {c.name}
-                  {String(c.id) === defaultId ? ' (default)' : ''}
+                  {String(c.id) === defaultId ? ' (predeterminada)' : ''}
                 </option>
               ))}
             </>
@@ -518,16 +518,16 @@ export function EnrollPage() {
       </Field>
 
       <div className="v2-enroll__limits">
-        <Field label="Devices" help={devicesHelp}>
+        <Field label="Dispositivos" help={devicesHelp}>
           <Select value={String(uses)} onChange={(e) => setUses(Number(e.target.value))}>
             {USES_OPTIONS.map((n) => (
               <option key={n} value={String(n)}>
-                {n === 1 ? 'One device' : `Up to ${n} devices`}
+                {n === 1 ? 'Un dispositivo' : `Hasta ${n} dispositivos`}
               </option>
             ))}
           </Select>
         </Field>
-        <Field label="Valid for">
+        <Field label="Válido por">
           <Select value={String(validHours)} onChange={(e) => setValidHours(Number(e.target.value))}>
             {VALID_OPTIONS.map((o) => (
               <option key={o.hours} value={String(o.hours)}>
@@ -542,10 +542,10 @@ export function EnrollPage() {
         <div className="v2-enroll__wifirow">
           <div className="v2-enroll__wifitext">
             <span id="v2-enroll-wifi" className="v2-enroll__wifilabel">
-              Join Wi-Fi during setup
+              Conectarse a Wi-Fi durante la configuración
             </span>
             <span id="v2-enroll-wifi-help" className="v2-enroll__help">
-              Only needed if the device can&rsquo;t reach the server on mobile data.
+              Solo es necesario si el dispositivo no puede llegar al servidor por datos móviles.
             </span>
           </div>
           <Toggle
@@ -559,16 +559,16 @@ export function EnrollPage() {
         {wifiOn ? (
           <>
             <div className="v2-enroll__wifigrid">
-              <Field label="Network name">
+              <Field label="Nombre de la red">
                 <Input
                   value={wifiSsid}
                   onChange={(e) => setWifiSsid(e.target.value)}
-                  placeholder="Office-WiFi"
+                  placeholder="Oficina-WiFi"
                   autoComplete="off"
                   spellCheck={false}
                 />
               </Field>
-              <Field label="Security">
+              <Field label="Seguridad">
                 <Select
                   value={wifiSec}
                   aria-describedby={wifiIssue ? 'v2-enroll-wifi-issue' : undefined}
@@ -576,12 +576,12 @@ export function EnrollPage() {
                 >
                   <option value="WPA">WPA / WPA2</option>
                   <option value="WEP">WEP</option>
-                  <option value="NONE">Open</option>
-                  {wifiSec === 'EAP' ? <option value="EAP">EAP (from the configuration)</option> : null}
+                  <option value="NONE">Abierta</option>
+                  {wifiSec === 'EAP' ? <option value="EAP">EAP (de la configuración)</option> : null}
                 </Select>
               </Field>
               {wifiSec !== 'NONE' ? (
-                <Field label="Wi-Fi password" className="v2-enroll__wide">
+                <Field label="Contraseña de Wi-Fi" className="v2-enroll__wide">
                   <Input
                     type="password"
                     value={wifiPass}
@@ -601,12 +601,12 @@ export function EnrollPage() {
                 </Callout>
               ) : wifiSec !== 'NONE' ? (
                 <Callout tone="warn" icon={<IconWarning size={16} />}>
-                  The Wi-Fi password is written into the QR code. Anyone who photographs the code can read it.
+                  La contraseña de Wi-Fi se escribe en el código QR. Cualquiera que fotografíe el código puede leerla.
                 </Callout>
               ) : null}
             </div>
             <span className="v2-enroll__help">
-              {wifiFrom ? `Filled in from ${wifiFrom}. ` : ''}Changes here only affect this code.
+              {wifiFrom ? `Completado desde ${wifiFrom}. ` : ''}Los cambios aquí solo afectan a este código.
             </span>
           </>
         ) : null}
@@ -618,12 +618,12 @@ export function EnrollPage() {
     payload && !expired ? (
       <QrPanel
         value={payload}
-        label={`Enrollment QR code for ${givesName}`}
+        label={`Código QR de inscripción para ${givesName}`}
         onNewCode={newCode}
         newCodeBusy={busy}
-        fullScreenTitle={`Scan to enroll: ${givesName}`}
-        fullScreenNote={`${(token?.maxUses ?? 1) === 1 ? 'Single-use' : `For up to ${token?.maxUses} devices`}.${
-          token?.expiresAt ? ` Expires ${fmtExpiry(token.expiresAt)}.` : ''
+        fullScreenTitle={`Escanea para inscribir: ${givesName}`}
+        fullScreenNote={`${(token?.maxUses ?? 1) === 1 ? 'Un solo uso' : `Para hasta ${token?.maxUses} dispositivos`}.${
+          token?.expiresAt ? ` Vence ${fmtExpiry(token.expiresAt)}.` : ''
         }`}
       />
     ) : (
@@ -632,17 +632,17 @@ export function EnrollPage() {
           {busy ? (
             <>
               <Skeleton height="100%" className="v2-enroll__qrskel" />
-              <span className="v2-visually-hidden">Making a code…</span>
+              <span className="v2-visually-hidden">Creando un código…</span>
             </>
           ) : expired ? (
-            'This code has expired.'
+            'Este código ha vencido.'
           ) : (
-            'No code yet.'
+            'Aún no hay código.'
           )}
         </div>
         <div className="v2-qr__actions">
           <Button icon={<IconSync size={14} />} onClick={newCode} disabled={busy}>
-            {busy ? 'Making a code…' : 'New code'}
+            {busy ? 'Creando un código…' : 'Nuevo código'}
           </Button>
         </div>
       </div>
@@ -652,17 +652,17 @@ export function EnrollPage() {
     <Card gap={16} aria-labelledby="v2-enroll-device" className="v2-enroll__device">
       <CardHeader
         number={2}
-        title="Enroll the device"
+        title="Inscribir el dispositivo"
         titleId="v2-enroll-device"
         actions={
           <Tabs
             size="md"
             idBase={METHOD_TABS}
-            aria-label="Method"
+            aria-label="Método"
             value={method}
             onChange={setMethod}
             items={[
-              { key: 'qr', label: 'QR code' },
+              { key: 'qr', label: 'Código QR' },
               { key: 'token', label: 'Token' },
             ]}
           />
@@ -678,20 +678,20 @@ export function EnrollPage() {
         <Callout tone="alert" role="alert" icon={<IconAlert />} className="v2-errorstate">
           <span className="v2-errorstate__text">{tokError}</span>
           <Button size="sm" onClick={newCode} disabled={busy}>
-            Retry
+            Reintentar
           </Button>
         </Callout>
       ) : null}
       {expired && !busy ? (
         <Callout tone="warn" icon={<IconWarning size={16} />} role="status">
-          This code has expired. Make a new one before you enroll a device.
+          Este código ha vencido. Crea uno nuevo antes de inscribir un dispositivo.
         </Callout>
       ) : null}
       {replaced && !(replaced.until && replaced.until <= now) ? (
         <Callout tone="warn" icon={<IconWarning size={16} />} role="status">
           {replacedText(replaced)}{' '}
           <LinkButton tone="inline" onClick={openStop}>
-            Stop all codes
+            Detener todos los códigos
           </LinkButton>
         </Callout>
       ) : null}
@@ -703,40 +703,40 @@ export function EnrollPage() {
               <KeyValueList variant="facts" items={facts(true)} className="v2-enroll__facts" />
             </div>
             <details className="v2-enroll__how">
-              <summary>How to scan the code</summary>
+              <summary>Cómo escanear el código</summary>
               <NumberedSteps steps={qrSteps(wifiInCode)} />
             </details>
           </div>
         ) : (
           <div className="v2-enroll__token">
             {token && !expired ? (
-              <Field label="Enrollment token">
+              <Field label="Token de inscripción">
                 <CopyField
                   value={token.value}
-                  onCopied={() => toast.push('ok', 'Token copied', 'Enrollment token copied to clipboard.')}
+                  onCopied={() => toast.push('ok', 'Token copiado', 'Token de inscripción copiado al portapapeles.')}
                 />
               </Field>
             ) : busy ? (
               <div role="status" className="v2-enroll__tokenwait">
                 <Skeleton height="control" />
-                <span className="v2-visually-hidden">Making a token…</span>
+                <span className="v2-visually-hidden">Creando un token…</span>
               </div>
             ) : (
               <span className="v2-enroll__tokenwait" role="status">
-                {expired ? 'This token has expired.' : 'No token yet.'}
+                {expired ? 'Este token ha vencido.' : 'Aún no hay token.'}
               </span>
             )}
             <div>
               <Button icon={<IconSync size={14} />} onClick={newCode} disabled={busy}>
-                {busy && token ? 'Making a token…' : 'New token'}
+                {busy && token ? 'Creando un token…' : 'Nuevo token'}
               </Button>
             </div>
             <KeyValueList variant="facts" items={facts(false)} />
             <p className="v2-enroll__note">
-              For headless or scripted provisioning: pass it as{' '}
-              <span className="v2-mono">com.mdmesh.ENROLL_TOKEN</span>, with{' '}
-              <span className="v2-mono">com.mdmesh.SERVER_URL</span> set to the server address. Scanning the QR code
-              is the usual way.
+              Para aprovisionamiento sin interfaz o por script: pásalo como{' '}
+              <span className="v2-mono">com.mdmesh.ENROLL_TOKEN</span>, con{' '}
+              <span className="v2-mono">com.mdmesh.SERVER_URL</span> configurado con la dirección del servidor. Escanear el código QR
+              es la forma habitual.
             </p>
           </div>
         )}
@@ -755,21 +755,21 @@ export function EnrollPage() {
       <div className="v2-cardhead">
         <div className="v2-cardhead__text">
           <h2 id="v2-enroll-arrivals" className="v2-cardhead__title v2-enroll__arrivalshead" tabIndex={-1} ref={arrivalsHead}>
-            Enrolled while this page is open
+            Inscritos mientras esta página está abierta
           </h2>
         </div>
       </div>
       {!watching ? (
         <span className="v2-enroll__help">
-          Stopped looking for new devices after 30 minutes.{' '}
+          Se dejó de buscar dispositivos nuevos después de 30 minutos.{' '}
           <LinkButton tone="inline" onClick={lookAgain}>
-            Look again
+            Buscar de nuevo
           </LinkButton>
         </span>
       ) : null}
       {arrivals.length === 0 ? (
         watching ? (
-          <span className="v2-enroll__help">No device yet. A device shows here within seconds of enrolling.</span>
+          <span className="v2-enroll__help">Aún no hay dispositivos. Un dispositivo aparece aquí en segundos tras inscribirse.</span>
         ) : null
       ) : (
         <ul className="v2-enroll__arrivallist" aria-labelledby="v2-enroll-arrivals">
@@ -787,36 +787,36 @@ export function EnrollPage() {
   const codesCard = (
     <Card gap={12} aria-labelledby="v2-enroll-codes" className="v2-enroll__codes">
       <CardHeader
-        title="Enrollment codes"
+        title="Códigos de inscripción"
         titleId="v2-enroll-codes"
         actions={
           <Button size="sm" variant="danger" onClick={openStop}>
-            Stop all codes
+            Detener todos los códigos
           </Button>
         }
       />
       <span className="v2-enroll__help">
-        A code shared further than meant? Stop every code that still works; enrolled devices stay enrolled.
+        ¿Compartiste un código más de lo previsto? Detén todos los códigos que aún funcionan; los dispositivos ya inscritos siguen inscritos.
       </span>
       {!RELEASE_BUILD ? (
         <Callout tone="warn" icon={<IconWarning size={16} />}>
-          No verified agent release was found when this console was built, so the code expects the debug build of
-          the agent. Host a debug agent APK at the Agent address below, or re-run the installer once a release is
-          published.
+          No se encontró una versión verificada del agente al compilar esta consola, así que el código espera la
+          compilación de depuración del agente. Aloja un APK de agente de depuración en la dirección del agente que
+          aparece abajo, o vuelve a ejecutar el instalador cuando se publique una versión.
         </Callout>
       ) : null}
       <dl className="v2-enroll__foot">
         <div>
-          <dt>Server</dt>
+          <dt>Servidor</dt>
           <dd className="v2-mono">{serverBaseUrl()}</dd>
         </div>
         <div>
-          <dt>Agent</dt>
+          <dt>Agente</dt>
           <dd className="v2-mono">{agentApkUrl()}</dd>
         </div>
         {agentVersion ? (
           <div>
-            <dt>Version</dt>
+            <dt>Versión</dt>
             <dd>{agentVersion}</dd>
           </div>
         ) : null}
@@ -837,7 +837,7 @@ export function EnrollPage() {
 
   return (
     <>
-      <PageHeader title="Enroll a device" subtitle="Set up a new or factory-reset Android device so Celluclock manages it." />
+      <PageHeader title="Inscribir un dispositivo" subtitle="Configura un dispositivo Android nuevo o restablecido de fábrica para que Celluclock lo administre." />
       <Grid className="v2-enroll">
         {/* QR first on phones: the person is usually holding the device to scan. */}
         {mobile ? setupCells.reverse() : setupCells}
@@ -848,18 +848,18 @@ export function EnrollPage() {
         open={stopOpen}
         size="sm"
         role="alertdialog"
-        title="Stop all enrollment codes?"
-        description="Every code that still works stops now: this one, codes you replaced, and codes other admins made, printed or shared ones too. Devices already enrolled stay enrolled. A new code is made for your choices."
+        title="¿Detener todos los códigos de inscripción?"
+        description="Todos los códigos que aún funcionan se detienen ahora: este, los códigos que reemplazaste y los que crearon otros administradores, impresos o compartidos también. Los dispositivos ya inscritos siguen inscritos. Se crea un código nuevo para tus selecciones."
         onClose={() => {
           if (!stopping) setStopOpen(false);
         }}
         footer={
           <>
             <Button size="lg" disabled={stopping} onClick={() => setStopOpen(false)}>
-              Cancel
+              Cancelar
             </Button>
             <Button size="lg" variant="danger-primary" disabled={stopping} onClick={() => void stopAll()}>
-              {stopping ? 'Stopping…' : 'Stop all codes'}
+              {stopping ? 'Deteniendo…' : 'Detener todos los códigos'}
             </Button>
           </>
         }

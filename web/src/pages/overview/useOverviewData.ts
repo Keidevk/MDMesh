@@ -65,8 +65,8 @@ export interface OverviewData {
 /** Same wording as the classic useDevices hook. */
 function messageFor(err: unknown): string {
   if (err instanceof ApiError) {
-    if (err.httpStatus === 401 || err.httpStatus === 403) return 'Your session has expired. Sign in again.';
-    if (err.httpStatus === 0) return 'Cannot reach the server.';
+    if (err.httpStatus === 401 || err.httpStatus === 403) return 'Tu sesión expiró. Inicia sesión de nuevo.';
+    if (err.httpStatus === 0) return 'No se puede conectar con el servidor.';
   }
   return LOAD_DEVICES_FAILED;
 }

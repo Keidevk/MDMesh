@@ -112,11 +112,30 @@ function Blocks({ blocks, onNavigate }: { blocks: Block[]; onNavigate: () => voi
 
 const size = (s: NotesSection) => s.blocks.reduce((n, b) => n + (b.kind === 'list' ? b.items.length : 1), 0);
 
+const SECTION_TITLES: Readonly<Record<string, string>> = {
+  New: 'Nuevo',
+  'Heads-up': 'Atención',
+  Upgrading: 'Actualización',
+  Fixes: 'Correcciones',
+  Security: 'Seguridad',
+  'Under the hood': 'Bajo el capó',
+  'CI / release': 'CI / publicación',
+};
+
+/** A section's heading as the dialog shows it, its CHANGELOG.md label in Spanish with any "(…)" suffix kept. */
+function sectionTitle(title: string): string {
+  for (const [label, translated] of Object.entries(SECTION_TITLES)) {
+    if (title === label) return translated;
+    if (title.startsWith(`${label} (`)) return translated + title.slice(label.length);
+  }
+  return title;
+}
+
 function Section({ section, onNavigate }: { section: NotesSection; onNavigate: () => void }) {
   // A plain block under its heading, not a landmark: a dialog full of regions is noise to a screen reader.
   return (
     <div className="v2-whatsnew__section">
-      <h3 className="v2-whatsnew__h">{section.title}</h3>
+      <h3 className="v2-whatsnew__h">{sectionTitle(section.title)}</h3>
       <Blocks blocks={section.blocks} onNavigate={onNavigate} />
     </div>
   );
@@ -149,7 +168,7 @@ export function NotesView({ notes, onNavigate }: { notes: Notes; onNavigate: () 
             aria-controls={moreId}
             onClick={() => setMore((v) => !v)}
           >
-            Under the hood ({hoodCount})
+            Bajo el capó ({hoodCount})
             <IconChevronDown className={more ? 'v2-whatsnew__chev is-open' : 'v2-whatsnew__chev'} />
           </LinkButton>
           <div id={moreId} hidden={!more} className="v2-whatsnew__folded">

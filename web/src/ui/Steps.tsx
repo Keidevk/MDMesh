@@ -33,7 +33,7 @@ export interface StepperProps {
 }
 
 /** Inline progress: a numbered mark and label per step, joined by a hairline; the current one has `aria-current="step"`. */
-export function Stepper({ steps, current, className, 'aria-label': ariaLabel = 'Progress' }: StepperProps) {
+export function Stepper({ steps, current, className, 'aria-label': ariaLabel = 'Progreso' }: StepperProps) {
   return (
     <ol aria-label={ariaLabel} className={cx('v2-stepper', className)}>
       {steps.map((s, i) => {
@@ -42,7 +42,7 @@ export function Stepper({ steps, current, className, 'aria-label': ariaLabel = '
           <li key={i} aria-current={state === 'current' ? 'step' : undefined} className={cx('v2-stepper__step', `is-${state}`)}>
             <StepMark n={i + 1} state={state} />
             <span className="v2-stepper__label">
-              {state === 'done' ? <span className="v2-visually-hidden">Done: </span> : null}
+              {state === 'done' ? <span className="v2-visually-hidden">Listo: </span> : null}
               {s}
             </span>
           </li>
@@ -84,7 +84,7 @@ export function RolloutSteps({ steps, className }: { steps: ReadonlyArray<Rollou
       {steps.map((s, i) => {
         const busy = s.busy ?? 0;
         const wait = s.total === null ? 1 : Math.max(0, s.total - s.done - busy);
-        const of = s.ofLabel ?? (s.total === null ? 'of the rest of the fleet' : `of ${s.total} updated`);
+        const of = s.ofLabel ?? (s.total === null ? 'del resto de la flota' : `de ${s.total} actualizados`);
         const mark: MarkState = s.stateTone === 'ok' ? 'done' : s.active ? 'current' : 'todo';
         return (
           <li key={s.key} className={cx('v2-rollout__step', s.active && 'is-active')}>

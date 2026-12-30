@@ -5,7 +5,7 @@ import { ApiError } from './client';
 describe('bundleErrorText', () => {
   it('says what a refused bundle upload means', () => {
     expect(bundleErrorText(new ApiError('error.bundle.tooLarge', 'ERROR', 200))).toBe(
-      'The bundle’s APKs unpack to more than 4 GB.',
+      'Los APK del paquete superan los 4 GB al descomprimirse.',
     );
   });
 

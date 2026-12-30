@@ -56,13 +56,13 @@ export function parseOutcomes(detail: string | null | undefined): ConfigOutcomes
  * Block for a wipe, holding a newer configuration that didn't fully apply, or failing to re-apply it after a restart.
  */
 export const DEVICE_RESET_REVISION = '0'.repeat(64);
-export const DEVICE_RESET_LABEL = 'Out of date on the device';
+export const DEVICE_RESET_LABEL = 'Desactualizada en el dispositivo';
 
 /** Device events that leave the configuration out of date on the device, and what each means for it. */
 const STALE_CAUSES: Readonly<Record<string, string>> = {
-  storageRecovered: 'The device restored settings its storage had damaged.',
-  wipeNotStarted: 'A factory reset didn’t start, so the device went back to its settings.',
-  configReapplyFailed: 'The device couldn’t fully apply its configuration again after a restart.',
+  storageRecovered: 'El dispositivo restauró ajustes que su almacenamiento había dañado.',
+  wipeNotStarted: 'No se inició un restablecimiento de fábrica, así que el dispositivo volvió a sus ajustes.',
+  configReapplyFailed: 'El dispositivo no pudo aplicar completamente su configuración de nuevo después de reiniciarse.',
 };
 
 /**
@@ -98,21 +98,21 @@ export function staleCause(
 }
 
 /** In sync, but the agent skipped some settings on purpose (e.g. Wi-Fi radio Off while Wi-Fi is the only network). */
-export const SOME_DEFERRED_LABEL = 'In sync (some settings deferred)';
+export const SOME_DEFERRED_LABEL = 'Sincronizado (algunos ajustes diferidos)';
 
 /** One-line verdict for badges. Pure, so it can be unit-tested. */
 export function summarizeStatus(s: ConfigStatus | null): { tone: 'ok' | 'warn' | 'alert' | 'idle'; label: string } {
-  if (!s || s.configurationId == null) return { tone: 'idle', label: 'No configuration' };
-  if (!s.supported) return { tone: 'warn', label: 'Agent too old' };
+  if (!s || s.configurationId == null) return { tone: 'idle', label: 'Sin configuración' };
+  if (!s.supported) return { tone: 'warn', label: 'Agente desactualizado' };
   if (s.inSync) {
     const outcomes = parseOutcomes(s.lastCommand?.detail)?.outcomes ?? {};
     const deferred = Object.values(outcomes).some((o) => o.startsWith('deferred'));
-    return deferred ? { tone: 'warn', label: SOME_DEFERRED_LABEL } : { tone: 'ok', label: 'In sync' };
+    return deferred ? { tone: 'warn', label: SOME_DEFERRED_LABEL } : { tone: 'ok', label: 'Sincronizado' };
   }
   const st = s.lastCommand?.status;
-  if (st === 'pending' || st === 'delivered') return { tone: 'warn', label: 'Applying…' };
-  if (st === 'failed') return { tone: 'alert', label: 'Apply failed' };
-  if (!s.appliedRevision) return { tone: 'idle', label: 'Not reported yet' };
+  if (st === 'pending' || st === 'delivered') return { tone: 'warn', label: 'Aplicando…' };
+  if (st === 'failed') return { tone: 'alert', label: 'Error al aplicar' };
+  if (!s.appliedRevision) return { tone: 'idle', label: 'Sin reportar' };
   if (s.appliedRevision === DEVICE_RESET_REVISION) return { tone: 'warn', label: DEVICE_RESET_LABEL };
-  return { tone: 'warn', label: 'Out of sync' };
+  return { tone: 'warn', label: 'Desincronizado' };
 }

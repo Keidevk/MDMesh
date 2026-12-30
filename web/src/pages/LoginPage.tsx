@@ -55,7 +55,7 @@ export function LoginPage() {
     try {
       u = await signIn(username, password);
     } catch (err) {
-      setError(isUnreachable(err) ? UNREACHABLE : isTooManyAttempts(err) ? TOO_MANY : 'Wrong username or password.');
+      setError(isUnreachable(err) ? UNREACHABLE : isTooManyAttempts(err) ? TOO_MANY : 'Usuario o contraseña incorrectos.');
       return;
     } finally {
       setBusy(false);
@@ -73,30 +73,30 @@ export function LoginPage() {
   const notice = error
     ? null
     : state?.passwordChanged
-      ? { tone: 'ok' as const, icon: <IconCheck size={16} />, text: 'Password updated. Sign in with your new password.' }
+      ? { tone: 'ok' as const, icon: <IconCheck size={16} />, text: 'Contraseña actualizada. Inicia sesión con tu nueva contraseña.' }
       : state?.resetExpired
         ? {
             tone: 'info' as const,
             icon: <IconClock size={16} />,
-            text: 'That password change expired. Sign in again to set your password.',
+            text: 'Ese cambio de contraseña caducó. Inicia sesión de nuevo para establecer tu contraseña.',
           }
         : state?.sessionExpired
           ? {
               tone: 'info' as const,
               icon: <IconClock size={16} />,
-              text: 'Your session expired. Sign in again to pick up where you left off.',
+              text: 'Tu sesión expiró. Inicia sesión de nuevo para continuar donde estabas.',
             }
           : null;
 
   return (
-    <AuthLayout title="Sign in" onSubmit={onSubmit} footer={<AuthFooter showVersion />}>
+    <AuthLayout title="Iniciar sesión" onSubmit={onSubmit} footer={<AuthFooter showVersion />}>
       {notice ? (
         <Callout tone={notice.tone} icon={notice.icon} role="status">
           {notice.text}
         </Callout>
       ) : null}
 
-      <Field label="Username" error={missing.user ? 'Enter your username.' : undefined}>
+      <Field label="Usuario" error={missing.user ? 'Ingresa tu usuario.' : undefined}>
         <Input
           ref={userRef}
           size="lg"
@@ -115,7 +115,7 @@ export function LoginPage() {
         />
       </Field>
 
-      <Field label="Password" error={missing.pw ? 'Enter your password.' : undefined}>
+      <Field label="Contraseña" error={missing.pw ? 'Ingresa tu contraseña.' : undefined}>
         <PasswordInput
           ref={pwRef}
           name="password"
@@ -136,7 +136,7 @@ export function LoginPage() {
       ) : null}
 
       <Button type="submit" variant="primary" size="lg" disabled={busy}>
-        {busy ? 'Signing in…' : 'Sign in'}
+        {busy ? 'Iniciando sesión…' : 'Iniciar sesión'}
       </Button>
     </AuthLayout>
   );

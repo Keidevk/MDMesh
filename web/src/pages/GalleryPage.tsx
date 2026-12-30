@@ -97,15 +97,15 @@ const SWATCHES = [
 
 const TYPE: Array<[string, string, CSSProperties]> = [
   ['display 40 Mono 500', '248', { fontFamily: 'var(--font-mono)', fontSize: 'var(--fs-display)', fontWeight: 500, letterSpacing: 'var(--ls-display)', lineHeight: 1 }],
-  ['h1 28/600', 'Overview', { fontSize: 'var(--fs-h1)', fontWeight: 600, letterSpacing: 'var(--ls-h1)', lineHeight: 'var(--lh-h1)' }],
+  ['h1 28/600', 'Resumen', { fontSize: 'var(--fs-h1)', fontWeight: 600, letterSpacing: 'var(--ls-h1)', lineHeight: 'var(--lh-h1)' }],
   ['stat 24 Mono 500', '226/248', { fontFamily: 'var(--font-mono)', fontSize: 'var(--fs-stat)', fontWeight: 500, lineHeight: 1.1 }],
-  ['title 17/600', 'Choose what the device gets', { fontSize: 'var(--fs-title)', fontWeight: 600 }],
-  ['h2 16/600', 'Needs attention', { fontSize: 'var(--fs-h2)', fontWeight: 600 }],
-  ['lead 15 text-2', 'Most of the fleet is healthy.', { fontSize: 'var(--fs-lead)', color: 'var(--text-2)' }],
-  ['body 14', 'Courier and site phones. Location reporting on.', {}],
-  ['control 13.5', 'Kiosk settings change on 2 devices.', { fontSize: 'var(--fs-control)' }],
-  ['sm 13 secondary', 'Only needed if the device can’t reach the server.', { fontSize: 'var(--fs-sm)', color: 'var(--secondary)' }],
-  ['meta 12.5', '117 in sync · 9 agent too old', { fontSize: 'var(--fs-meta)', color: 'var(--warn-ink)' }],
+  ['title 17/600', 'Elige lo que recibe el dispositivo', { fontSize: 'var(--fs-title)', fontWeight: 600 }],
+  ['h2 16/600', 'Requiere atención', { fontSize: 'var(--fs-h2)', fontWeight: 600 }],
+  ['lead 15 text-2', 'La mayor parte de la flota está sana.', { fontSize: 'var(--fs-lead)', color: 'var(--text-2)' }],
+  ['body 14', 'Teléfonos de mensajeros y sedes. Reporte de ubicación activado.', {}],
+  ['control 13.5', 'La configuración de kiosco cambia en 2 dispositivos.', { fontSize: 'var(--fs-control)' }],
+  ['sm 13 secondary', 'Solo es necesario si el dispositivo no puede conectarse al servidor.', { fontSize: 'var(--fs-sm)', color: 'var(--secondary)' }],
+  ['meta 12.5', '117 sincronizados · 9 con agente desactualizado', { fontSize: 'var(--fs-meta)', color: 'var(--warn-ink)' }],
   ['small 12 mono', 'com.northfork.menuboard', { fontSize: 'var(--fs-small)', fontFamily: 'var(--font-mono)', color: 'var(--secondary)' }],
 ];
 
@@ -135,21 +135,21 @@ interface DemoDevice {
 }
 
 const DEVICES: DemoDevice[] = [
-  { id: 1, number: 'KSK-0151', name: 'Wayfinding, level 2', kind: 'kiosk', model: 'Galaxy Tab A8', status: 'attention', reason: 'Config apply failed', config: 'Managed Launcher', sync: 'applyFailed', android: '13', battery: 100, seen: '3m ago' },
-  { id: 2, number: 'TAB-0217', name: 'Warehouse scanner 4', kind: 'scanner', model: 'Zebra TC52', status: 'attention', reason: 'Battery low, not charging', config: 'Background (Agent) Mode', sync: 'inSync', android: '11', battery: 9, seen: '4m ago' },
-  { id: 3, number: 'PHN-0031', name: 'Courier, route 12', kind: 'phone', model: 'Pixel 7a', status: 'online', reason: 'On mobile data', config: 'Field Phones', sync: 'applying', android: '14', battery: 63, seen: '1m ago' },
-  { id: 4, number: 'TAB-0220', name: 'Front desk tablet', kind: 'tablet', model: 'Lenovo Tab M10', status: 'online', reason: 'On Wi-Fi', config: 'Unassigned', sync: 'noConfiguration', android: '13', battery: 31, seen: '6m ago' },
-  { id: 5, number: 'KSK-0150', name: 'Cafeteria menu board', kind: 'signage', model: 'Xiaomi Redmi Pad', status: 'offline', reason: 'Never reported its config', config: 'MIUI (Xiaomi Redmi)', sync: 'notReported', android: '12', battery: null, seen: '2d ago' },
+  { id: 1, number: 'KSK-0151', name: 'Orientación, nivel 2', kind: 'kiosk', model: 'Galaxy Tab A8', status: 'attention', reason: 'Falló la aplicación de la configuración', config: 'Launcher administrado', sync: 'applyFailed', android: '13', battery: 100, seen: 'hace 3 min' },
+  { id: 2, number: 'TAB-0217', name: 'Escáner de almacén 4', kind: 'scanner', model: 'Zebra TC52', status: 'attention', reason: 'Batería baja, no está cargando', config: 'Modo segundo plano (agente)', sync: 'inSync', android: '11', battery: 9, seen: 'hace 4 min' },
+  { id: 3, number: 'PHN-0031', name: 'Mensajero, ruta 12', kind: 'phone', model: 'Pixel 7a', status: 'online', reason: 'Con datos móviles', config: 'Teléfonos de campo', sync: 'applying', android: '14', battery: 63, seen: 'hace 1 min' },
+  { id: 4, number: 'TAB-0220', name: 'Tableta de recepción', kind: 'tablet', model: 'Lenovo Tab M10', status: 'online', reason: 'Con Wi-Fi', config: 'Sin asignar', sync: 'noConfiguration', android: '13', battery: 31, seen: 'hace 6 min' },
+  { id: 5, number: 'KSK-0150', name: 'Cartelera de menú de cafetería', kind: 'signage', model: 'Xiaomi Redmi Pad', status: 'offline', reason: 'Nunca reportó su configuración', config: 'MIUI (Xiaomi Redmi)', sync: 'notReported', android: '12', battery: null, seen: 'hace 2 días' },
 ];
 
 const DERIVE_EXAMPLES: Array<[string, DeviceKindInput]> = [
-  ['kiosk configuration', { kioskMode: true, model: 'SM-X200', screenWidthPx: 1920, screenHeightPx: 1200, densityDpi: 240 }],
-  ['kiosk on a TV box', { kioskActive: true, manufacturer: 'Xiaomi', model: 'MiBOX4' }],
-  ['Zebra handheld', { manufacturer: 'Zebra Technologies', model: 'TC52' }],
+  ['configuración de kiosco', { kioskMode: true, model: 'SM-X200', screenWidthPx: 1920, screenHeightPx: 1200, densityDpi: 240 }],
+  ['kiosco en un TV box', { kioskActive: true, manufacturer: 'Xiaomi', model: 'MiBOX4' }],
+  ['terminal Zebra', { manufacturer: 'Zebra Technologies', model: 'TC52' }],
   ['sw 800dp', { model: 'Lenovo TB-X606F', screenWidthPx: 1200, screenHeightPx: 1920, densityDpi: 240 }],
   ['sw 411dp', { model: 'Pixel 7a', screenWidthPx: 1080, screenHeightPx: 2400, densityDpi: 420 }],
-  ['no telemetry, name', { name: 'Front desk tablet' }],
-  ['admin override', { override: 'signage', model: 'Pixel 7a' }],
+  ['sin telemetría, nombre', { name: 'Tableta de recepción' }],
+  ['anulación de administrador', { override: 'signage', model: 'Pixel 7a' }],
 ];
 
 /* ------------------------------------------------------------------------------------------------------------- */
@@ -181,7 +181,7 @@ export default function GalleryPage() {
   const columns: Column<DemoDevice>[] = [
     {
       key: 'device',
-      header: 'Device',
+      header: 'Dispositivo',
       cell: (d) => (
         <span className="gal-devcell">
           <DeviceTile kind={d.kind} tile={40} />
@@ -196,7 +196,7 @@ export default function GalleryPage() {
     },
     {
       key: 'status',
-      header: 'Status',
+      header: 'Estado',
       cell: (d) => (
         <span className="gal-stack">
           <StatusPill status={d.status} />
@@ -206,7 +206,7 @@ export default function GalleryPage() {
     },
     {
       key: 'config',
-      header: 'Configuration',
+      header: 'Configuración',
       cell: (d) => (
         <span className="gal-stack gal-stack--2">
           <span>{d.config}</span>
@@ -217,7 +217,7 @@ export default function GalleryPage() {
     { key: 'android', header: 'Android', mono: true, cell: (d) => d.android },
     {
       key: 'battery',
-      header: 'Battery',
+      header: 'Batería',
       cell: (d) => (
         <span className="gal-battery">
           <ProgressBar size="mini" value={d.battery ?? 0} tone={batteryTone(d.battery ?? 100)} />
@@ -227,24 +227,24 @@ export default function GalleryPage() {
         </span>
       ),
     },
-    { key: 'seen', header: 'Last seen', sortable: true, cell: (d) => <span style={{ color: 'var(--text-2)' }}>{d.seen}</span> },
+    { key: 'seen', header: 'Visto por última vez', sortable: true, cell: (d) => <span style={{ color: 'var(--text-2)' }}>{d.seen}</span> },
     {
       key: 'actions',
-      header: 'Actions',
+      header: 'Acciones',
       headerHidden: true,
       shrink: true,
       cell: (d) => (
         <span className="gal-actions">
-          <IconButton label={`Sync ${d.number} now`}>
+          <IconButton label={`Sincronizar ${d.number} ahora`}>
             <Icons.IconSync />
           </IconButton>
           <Menu
-            label={`More actions for ${d.number}`}
+            label={`Más acciones para ${d.number}`}
             items={[
-              { key: 'lock', label: 'Lock', onSelect: () => {} },
-              { key: 'ring', label: 'Ring', onSelect: () => {} },
+              { key: 'lock', label: 'Bloquear', onSelect: () => {} },
+              { key: 'ring', label: 'Hacer sonar', onSelect: () => {} },
               'separator',
-              { key: 'del', label: 'Delete', danger: true, onSelect: () => {} },
+              { key: 'del', label: 'Eliminar', danger: true, onSelect: () => {} },
             ]}
           />
         </span>
@@ -255,23 +255,23 @@ export default function GalleryPage() {
   return (
     <>
       <PageHeader
-        title="Component gallery"
-        subtitle="Every component in every state. Development builds only."
+        title="Galería de componentes"
+        subtitle="Cada componente en cada estado. Solo compilaciones de desarrollo."
         actions={
           <Segmented<ThemePreference>
-            aria-label="Theme"
+            aria-label="Tema"
             value={preference}
             onChange={setPreference}
             options={[
-              { value: 'light', label: 'Light' },
-              { value: 'dark', label: 'Dark' },
-              { value: 'system', label: 'Match system' },
+              { value: 'light', label: 'Claro' },
+              { value: 'dark', label: 'Oscuro' },
+              { value: 'system', label: 'Igual que el sistema' },
             ]}
           />
         }
       />
 
-      <Section id="tokens" title="Colour and type" note="Tokens from web/src/tokens.css; the dark values are derived from the light ones.">
+      <Section id="tokens" title="Color y tipografía" note="Tokens de web/src/tokens.css; los valores oscuros se derivan de los claros.">
         <div className="gal-swatches">
           {SWATCHES.map((s) => (
             <div key={s} className="gal-swatch">
@@ -290,7 +290,7 @@ export default function GalleryPage() {
         </div>
       </Section>
 
-      <Section id="buttons" title="Button" note="Variants × sizes (xs sm md lg xl hero), with and without icons, disabled.">
+      <Section id="buttons" title="Button" note="Variantes × tamaños (xs sm md lg xl hero), con y sin iconos, deshabilitado.">
         {VARIANTS.map((v) => (
           <Row key={v} label={v}>
             {SIZES.map((s) => (
@@ -299,268 +299,268 @@ export default function GalleryPage() {
               </Button>
             ))}
             <Button variant={v} icon={v === 'primary' ? <Icons.IconPlus /> : <Icons.IconSliders />}>
-              With icon
+              Con icono
             </Button>
             <Button variant={v} disabled>
-              Disabled
+              Deshabilitado
             </Button>
           </Row>
         ))}
-        <Row label="links / strong">
+        <Row label="enlaces / strong">
           <ButtonLink to="/enroll" variant="primary" size="hero" icon={<Icons.IconPlus />}>
-            Enroll device
+            Inscribir dispositivo
           </ButtonLink>
           <Button strong size="md">
-            Roll out agent 0.3.3 to 9
+            Desplegar el agente 0.3.3 en 9
           </Button>
           <Button variant="danger" size="lg" icon={<Icons.IconTrash size={14} />}>
-            Delete
+            Eliminar
           </Button>
           <Button variant="subtle" size="lg" icon={<Icons.IconRing />}>
-            Ring
+            Hacer sonar
           </Button>
         </Row>
         <div style={{ maxWidth: 336 }}>
           <Button variant="primary" size="auth">
-            Sign in
+            Iniciar sesión
           </Button>
         </div>
       </Section>
 
-      <Section id="iconbuttons" title="IconButton" note="sm 30 r8 · md 32 r9 · lg 34 r9; strong border; disabled.">
+      <Section id="iconbuttons" title="IconButton" note="sm 30 r8 · md 32 r9 · lg 34 r9; borde fuerte; deshabilitado.">
         <Row>
-          <IconButton size="sm" label="Remove">
+          <IconButton size="sm" label="Quitar">
             <Icons.IconClose />
           </IconButton>
-          <IconButton size="md" label="Sync now">
+          <IconButton size="md" label="Sincronizar ahora">
             <Icons.IconSync />
           </IconButton>
-          <IconButton size="lg" label="Switch to dark mode">
+          <IconButton size="lg" label="Cambiar a modo oscuro">
             <Icons.IconMoon />
           </IconButton>
-          <IconButton size="lg" label="Sign out">
+          <IconButton size="lg" label="Cerrar sesión">
             <Icons.IconSignOut />
           </IconButton>
-          <IconButton size="md" tone="strong" label="Show password">
+          <IconButton size="md" tone="strong" label="Mostrar contraseña">
             <Icons.IconEye />
           </IconButton>
-          <IconButton size="md" label="More" disabled>
+          <IconButton size="md" label="Más" disabled>
             <Icons.IconMore />
           </IconButton>
         </Row>
       </Section>
 
-      <Section id="segmented" title="Segmented, TriState, TwoState" note="radiogroup with roving tabindex; arrow keys select.">
+      <Section id="segmented" title="Segmented, TriState, TwoState" note="Radiogroup con tabindex móvil; las flechas seleccionan.">
         <Row label="sm">
           <Segmented
             size="sm"
-            aria-label="Filter activity"
+            aria-label="Filtrar actividad"
             value={act}
             onChange={setAct}
             options={[
-              { value: 'all', label: 'All' },
-              { value: 'commands', label: 'Commands' },
-              { value: 'events', label: 'Device events' },
+              { value: 'all', label: 'Todo' },
+              { value: 'commands', label: 'Comandos' },
+              { value: 'events', label: 'Eventos de dispositivos' },
             ]}
           />
         </Row>
         <Row label="lg + counts">
           <Segmented
             size="lg"
-            aria-label="Status"
+            aria-label="Estado"
             value={seg}
             onChange={setSeg}
             options={[
-              { value: 'all', label: 'All', count: 248 },
-              { value: 'online', label: 'Online', count: 211 },
-              { value: 'attention', label: 'Attention', count: 14 },
-              { value: 'offline', label: 'Offline', count: 23 },
+              { value: 'all', label: 'Todos', count: 248 },
+              { value: 'online', label: 'En línea', count: 211 },
+              { value: 'attention', label: 'Atención', count: 14 },
+              { value: 'offline', label: 'Sin conexión', count: 23 },
             ]}
           />
           <Segmented
             size="lg"
-            aria-label="View"
+            aria-label="Vista"
             value={view}
             onChange={setView}
             options={[
-              { value: 'table', label: 'Table', icon: <Icons.IconTable /> },
-              { value: 'cards', label: 'Cards', icon: <Icons.IconCards /> },
+              { value: 'table', label: 'Tabla', icon: <Icons.IconTable /> },
+              { value: 'cards', label: 'Tarjetas', icon: <Icons.IconCards /> },
             ]}
           />
         </Row>
-        <Row label="md, nothing set">
+        <Row label="md, sin selección">
           <Segmented
-            aria-label="Icon size"
+            aria-label="Tamaño del icono"
             value={iconSize}
             onChange={setIconSize}
             options={[
-              { value: 's', label: 'Small' },
-              { value: 'm', label: 'Medium' },
-              { value: 'l', label: 'Large' },
+              { value: 's', label: 'Pequeño' },
+              { value: 'm', label: 'Mediano' },
+              { value: 'l', label: 'Grande' },
             ]}
           />
           <Segmented
-            aria-label="Disabled example"
+            aria-label="Ejemplo deshabilitado"
             disabled
             value="a"
             onChange={() => {}}
             options={[
-              { value: 'a', label: 'Always-on' },
-              { value: 'b', label: 'Battery-saver' },
+              { value: 'a', label: 'Siempre encendido' },
+              { value: 'b', label: 'Ahorro de batería' },
             ]}
           />
         </Row>
         <Row label="TriState">
-          <TriState aria-label="Wi-Fi settings" value={tri} onChange={setTri} />
-          <TriState aria-label="Screenshots" value={tri2} onChange={setTri2} segments={ALLOW_BLOCK_SEGMENTS} />
+          <TriState aria-label="Configuración de Wi-Fi" value={tri} onChange={setTri} />
+          <TriState aria-label="Capturas de pantalla" value={tri2} onChange={setTri2} segments={ALLOW_BLOCK_SEGMENTS} />
           <TriState
-            aria-label="Wi-Fi radio"
+            aria-label="Radio de Wi-Fi"
             value={null}
             onChange={() => {}}
             segments={[
-              { value: null, label: 'Not managed' },
-              { value: true, label: 'On' },
-              { value: false, label: 'Off' },
+              { value: null, label: 'No administrado' },
+              { value: true, label: 'Activado' },
+              { value: false, label: 'Desactivado' },
             ]}
           />
         </Row>
         <Row label="TwoState">
-          <TwoState aria-label="Home button" value={flag} onChange={setFlag} />
-          <TwoState aria-label="Kiosk exit" value={exit} onChange={setExit} labels={['Visible button', 'Hidden gesture']} falseFirst />
-          <TwoState aria-label="System info" value={true} onChange={() => {}} labels={['Show', 'Hide']} />
+          <TwoState aria-label="Botón de inicio" value={flag} onChange={setFlag} />
+          <TwoState aria-label="Salida de kiosco" value={exit} onChange={setExit} labels={['Botón visible', 'Gesto oculto']} falseFirst />
+          <TwoState aria-label="Información del sistema" value={true} onChange={() => {}} labels={['Mostrar', 'Ocultar']} />
         </Row>
       </Section>
 
-      <Section id="toggle" title="Toggle" note="role=switch; the off track carries a 1px ring (contrast).">
+      <Section id="toggle" title="Toggle" note="role=switch; el riel desactivado lleva un anillo de 1px (contraste).">
         <Row>
-          <Toggle aria-label="Kiosk mode" checked={on} onChange={setOn} />
-          <Toggle aria-label="Install updates automatically" checked={off} onChange={setOff} />
-          <Toggle aria-label="Join Wi-Fi" checked={on} onChange={setOn} showState={false} />
-          <Toggle aria-label="Join Wi-Fi off" checked={off} onChange={setOff} showState={false} />
-          <Toggle aria-label="Disabled" checked={false} onChange={() => {}} disabled />
-          <Toggle aria-label="Disabled on" checked onChange={() => {}} disabled />
+          <Toggle aria-label="Modo kiosco" checked={on} onChange={setOn} />
+          <Toggle aria-label="Instalar actualizaciones automáticamente" checked={off} onChange={setOff} />
+          <Toggle aria-label="Conectarse a Wi-Fi" checked={on} onChange={setOn} showState={false} />
+          <Toggle aria-label="Conectarse a Wi-Fi desactivado" checked={off} onChange={setOff} showState={false} />
+          <Toggle aria-label="Deshabilitado" checked={false} onChange={() => {}} disabled />
+          <Toggle aria-label="Deshabilitado activado" checked onChange={() => {}} disabled />
         </Row>
       </Section>
 
-      <Section id="tabs" title="Tabs" note="role=tablist; arrows move and activate.">
+      <Section id="tabs" title="Tabs" note="role=tablist; las flechas mueven y activan.">
         <Tabs
-          aria-label="Device sections"
+          aria-label="Secciones del dispositivo"
           idBase="gal-tabs"
           value={tab}
           onChange={setTab}
           items={[
             { key: 'control', label: 'Control', icon: <Icons.IconControl /> },
-            { key: 'telemetry', label: 'Telemetry', icon: <Icons.IconPulse /> },
-            { key: 'activity', label: 'Activity', icon: <Icons.IconHistory />, count: 12 },
-            { key: 'location', label: 'Location', icon: <Icons.IconPin /> },
+            { key: 'telemetry', label: 'Telemetría', icon: <Icons.IconPulse /> },
+            { key: 'activity', label: 'Actividad', icon: <Icons.IconHistory />, count: 12 },
+            { key: 'location', label: 'Ubicación', icon: <Icons.IconPin /> },
           ]}
         />
         <TabPanel idBase="gal-tabs" tabKey={tab}>
-          <span className="gal-sub">Panel for “{tab}”.</span>
+          <span className="gal-sub">Panel de “{tab}”.</span>
         </TabPanel>
       </Section>
 
-      <Section id="inputs" title="Inputs" note="Text inputs rest on the 3:1 --input-border; read-only on the page fill.">
+      <Section id="inputs" title="Inputs" note="Los campos de texto se apoyan en --input-border 3:1; los de solo lectura, en el relleno de la página.">
         <div className="gal-grid">
-          <Field label="Name">
-            <Input defaultValue="Cafeteria Signage" />
+          <Field label="Nombre">
+            <Input defaultValue="Cartelera de cafetería" />
           </Field>
-          <Field label="Display name" help="What admins see in Celluclock.">
-            <Input defaultValue="Route Planner" />
+          <Field label="Nombre visible" help="Lo que ven los administradores en Celluclock.">
+            <Input defaultValue="Planificador de rutas" />
           </Field>
-          <Field label="Package name" help="Read from the file.">
+          <Field label="Nombre del paquete" help="Leído del archivo.">
             <Input readOnly mono defaultValue="com.northfork.routes" />
           </Field>
-          <Field label="SHA-256 checksum" help="✓ Worked out from the uploaded file." helpTone="ok">
+          <Field label="Suma de verificación SHA-256" help="✓ Calculada a partir del archivo subido." helpTone="ok">
             <Input readOnly mono defaultValue="9f2c7a41e0b3…4d18c6e2" />
           </Field>
-          <Field label="Type it again" error="The passwords don’t match.">
+          <Field label="Escríbela de nuevo" error="Las contraseñas no coinciden.">
             <Input type="password" size="lg" defaultValue="harbour-lantern-4" />
           </Field>
-          <Field label="Exit PIN">
+          <Field label="PIN de salida">
             <Input type="password" size="sm" mono tone="warn" defaultValue="12345678" />
           </Field>
-          <Field label="Description">
-            <Textarea defaultValue="Menu boards pinned to Menu Board. Status bar and buttons hidden." />
+          <Field label="Descripción">
+            <Textarea defaultValue="Carteleras fijadas a Menu Board. Barra de estado y botones ocultos." />
           </Field>
-          <Field label="Network name" size="sm">
+          <Field label="Nombre de la red" size="sm">
             <Input defaultValue="Lobby-Staff" />
           </Field>
-          <Field label="Disabled">
-            <Input disabled defaultValue="Not editable" />
+          <Field label="Deshabilitado">
+            <Input disabled defaultValue="No editable" />
           </Field>
         </div>
         <Row label="Select xs sm md lg">
-          <Select size="xs" aria-label="xs" defaultValue="Install">
-            <option>Install</option>
-            <option>Remove</option>
-            <option>Do not install</option>
+          <Select size="xs" aria-label="xs" defaultValue="Instalar">
+            <option>Instalar</option>
+            <option>Quitar</option>
+            <option>No instalar</option>
           </Select>
           <Select size="sm" aria-label="sm">
             <option>Menu Board 1.8.2</option>
           </Select>
           <Select size="md" aria-label="md">
-            <option>Field Phones</option>
+            <option>Teléfonos de campo</option>
           </Select>
           <Select size="lg" aria-label="lg">
-            <option>Field Phones (default)</option>
+            <option>Teléfonos de campo (predeterminada)</option>
           </Select>
         </Row>
-        <Row label="Toolbar">
-          <SearchInput className="gal-search" aria-label="Search devices" placeholder="Search name, number, serial, model" value={q} onChange={setQ} />
-          <LabelledSelect label="Type">
-            <option>All</option>
-            <option>Kiosk</option>
+        <Row label="Barra de herramientas">
+          <SearchInput className="gal-search" aria-label="Buscar dispositivos" placeholder="Buscar nombre, número, serie, modelo" value={q} onChange={setQ} />
+          <LabelledSelect label="Tipo">
+            <option>Todos</option>
+            <option>Kiosco</option>
           </LabelledSelect>
-          <LabelledSelect label="Configuration">
-            <option>All</option>
+          <LabelledSelect label="Configuración">
+            <option>Todas</option>
           </LabelledSelect>
         </Row>
         <Row label="Checkbox">
-          <Checkbox aria-label="Unchecked" />
-          <Checkbox aria-label="Checked" checked={checked} onChange={(e) => setChecked(e.target.checked)} />
-          <Checkbox aria-label="Indeterminate" indeterminate />
-          <Checkbox aria-label="Card size" size={17} defaultChecked />
-          <Checkbox label="Shown" defaultChecked />
-          <Checkbox label="Not installed" disabled />
+          <Checkbox aria-label="Sin marcar" />
+          <Checkbox aria-label="Marcado" checked={checked} onChange={(e) => setChecked(e.target.checked)} />
+          <Checkbox aria-label="Indeterminado" indeterminate />
+          <Checkbox aria-label="Tamaño de tarjeta" size={17} defaultChecked />
+          <Checkbox label="Mostrado" defaultChecked />
+          <Checkbox label="No instalado" disabled />
         </Row>
       </Section>
 
-      <Section id="rows" title="FieldRow" note="Editor and Settings setting rows, with Changed chip, eyebrow and a warning below.">
+      <Section id="rows" title="FieldRow" note="Filas de ajustes del editor y de Configuración, con chip de cambio, antetítulo y una advertencia debajo.">
         <div>
-          <FieldRow label="Kiosk mode" help="When off, the settings below are ignored and the device uses its normal launcher.">
+          <FieldRow label="Modo kiosco" help="Cuando está desactivado, se ignoran los ajustes de abajo y el dispositivo usa su launcher normal.">
             {({ labelId }) => <Toggle aria-labelledby={labelId} checked={on} onChange={setOn} />}
           </FieldRow>
           <div className="gal-eyebrowrow">
-            <Eyebrow help="Only applies in kiosk mode">Buttons and system screens</Eyebrow>
+            <Eyebrow help="Solo se aplica en modo kiosco">Botones y pantallas del sistema</Eyebrow>
           </div>
-          <FieldRow label="Home button" help="The Android home button or gesture." adornment={<ChangedChip />}>
+          <FieldRow label="Botón de inicio" help="El botón o gesto de inicio de Android." adornment={<ChangedChip />}>
             {({ labelId }) => <TwoState aria-labelledby={labelId} value={flag} onChange={setFlag} />}
           </FieldRow>
-          <FieldRow label="Wi-Fi settings" help="Block locks the Wi-Fi settings so users cannot change networks.">
+          <FieldRow label="Configuración de Wi-Fi" help="Bloquear impide que los usuarios cambien de red en la configuración de Wi-Fi.">
             {({ labelId }) => <TriState aria-labelledby={labelId} value={tri} onChange={setTri} />}
           </FieldRow>
           <FieldRow
-            label="Exit PIN"
-            help="Staff enter this on the device to leave kiosk mode."
+            label="PIN de salida"
+            help="El personal lo ingresa en el dispositivo para salir del modo kiosco."
             below={
               <Callout tone="warn" icon={<Icons.IconWarning size={16} />}>
-                This is still the well-known default PIN. Anyone who knows it can leave kiosk mode.
+                Este sigue siendo el PIN predeterminado conocido. Cualquiera que lo sepa puede salir del modo kiosco.
               </Callout>
             }
           >
-            <Input type="password" size="sm" mono tone="warn" defaultValue="12345678" aria-label="Exit PIN" />
+            <Input type="password" size="sm" mono tone="warn" defaultValue="12345678" aria-label="PIN de salida" />
           </FieldRow>
-          <FieldRow label="Icon size" help="How large app icons appear." disabled>
+          <FieldRow label="Tamaño del icono" help="Qué tan grandes aparecen los iconos de las aplicaciones." disabled>
             {({ labelId }) => (
               <Segmented
                 aria-labelledby={labelId}
                 value={iconSize}
                 onChange={setIconSize}
                 options={[
-                  { value: 's', label: 'Small' },
-                  { value: 'm', label: 'Medium' },
-                  { value: 'l', label: 'Large' },
+                  { value: 's', label: 'Pequeño' },
+                  { value: 'm', label: 'Mediano' },
+                  { value: 'l', label: 'Grande' },
                 ]}
               />
             )}
@@ -568,7 +568,7 @@ export default function GalleryPage() {
         </div>
       </Section>
 
-      <Section id="badges" title="Badge" note="Tones × sizes.">
+      <Section id="badges" title="Badge" note="Tonos × tamaños.">
         {BADGE_SIZES.map((s) => (
           <Row key={s} label={s}>
             {BADGE_TONES.map((t) => (
@@ -578,66 +578,66 @@ export default function GalleryPage() {
             ))}
           </Row>
         ))}
-        <Row label="in use">
+        <Row label="en uso">
           <Badge tone="neutral" icon={<Icons.IconLockSmall />}>
-            Built-in
+            Integrado
           </Badge>
           <Badge tone="outline" size="md">
-            Kiosk
+            Kiosco
           </Badge>
           <Badge tone="ok" size="md" icon={<Icons.IconCheck size={12} strokeWidth={2} />}>
-            Signature verified
+            Firma verificada
           </Badge>
           <Badge tone="warn" size="md">
-            Missing
+            Falta
           </Badge>
           <Badge tone="warn" size="xs">
-            2× hardware ID
+            2× ID de hardware
           </Badge>
           <Badge tone="quiet" size="xs">
-            Later
+            Más tarde
           </Badge>
           <Badge tone="neutral" size="md" mono square>
             .apks
           </Badge>
           <Badge tone="ok" size="lg">
-            ✓ File
+            ✓ Archivo
           </Badge>
           <Badge tone="ink" size="lg">
-            2 Check details
+            2 Revisar datos
           </Badge>
           <Badge tone="alert" size="lg">
-            1 config failed
+            1 configuración fallida
           </Badge>
         </Row>
       </Section>
 
-      <Section id="status" title="StatusPill, StatusText, StatusDot" note="Shape-coded: circle ok, diamond attention, square failed, hollow ring offline.">
-        <Row label="pill">
+      <Section id="status" title="StatusPill, StatusText, StatusDot" note="Codificado por forma: círculo correcto, rombo atención, cuadrado fallido, anillo hueco sin conexión.">
+        <Row label="píldora">
           {STATUSES.map((s) => (
             <StatusPill key={s} status={s} />
           ))}
         </Row>
-        <Row label="pill, no dot">
+        <Row label="píldora, sin punto">
           <StatusPill status="failed" dot={false} />
           <StatusPill status="done" dot={false} />
           <StatusPill status="expired" dot={false} />
         </Row>
-        <Row label="sync">
+        <Row label="sincronización">
           {(['inSync', 'applying', 'applyFailed', 'agentTooOld', 'notReported', 'noConfiguration'] as const).map((s) => (
             <StatusText key={s} status={s} />
           ))}
         </Row>
-        <Row label="reason">
-          <StatusText variant="reason" tone="alert">Configuration failed to apply</StatusText>
-          <StatusText variant="reason" tone="warn">Battery 9%, not charging</StatusText>
-          <StatusText variant="reason" tone="idle">Offline, never reported config</StatusText>
+        <Row label="motivo">
+          <StatusText variant="reason" tone="alert">No se pudo aplicar la configuración</StatusText>
+          <StatusText variant="reason" tone="warn">Batería 9%, no está cargando</StatusText>
+          <StatusText variant="reason" tone="idle">Sin conexión, nunca reportó la configuración</StatusText>
         </Row>
         <Row label="meta">
           <StatusText variant="meta" status="attention" />
           <StatusText variant="meta" status="online" />
         </Row>
-        <Row label="dots">
+        <Row label="puntos">
           {(['ok', 'warn', 'alert', 'idle'] as const).map((t) =>
             ([6, 7, 8] as const).map((s) => <StatusDot key={`${t}${s}`} tone={t} size={s} />),
           )}
@@ -647,72 +647,72 @@ export default function GalleryPage() {
       <Section id="cards" title="Card, Notice, Callout">
         <div className="gal-cards">
           <Card>
-            <CardHeader title="Server" actions={<a href="#cards">Manage</a>} />
-            <p className="gal-sub" style={{ marginTop: 12 }}>Default card: 20×24, r16, flat.</p>
+            <CardHeader title="Servidor" actions={<a href="#cards">Administrar</a>} />
+            <p className="gal-sub" style={{ marginTop: 12 }}>Tarjeta predeterminada: 20×24, r16, plana.</p>
           </Card>
           <Card tone="alert">
-            <CardHeader title="Configuration didn’t fully apply" subtitle="Alert tone" />
+            <CardHeader title="La configuración no se aplicó por completo" subtitle="Tono de alerta" />
           </Card>
           <Card tone="dashed">
-            <CardHeader title="Headwind launcher only" subtitle="Dashed tone" actions={<Button size="lg">Show settings</Button>} />
+            <CardHeader title="Solo para el launcher de Headwind" subtitle="Tono discontinuo" actions={<Button size="lg">Mostrar configuración</Button>} />
           </Card>
           <Card tone="selected">
-            <CardHeader title="Selected card" subtitle="1.5px ink outline" />
+            <CardHeader title="Tarjeta seleccionada" subtitle="Contorno de tinta de 1.5px" />
           </Card>
         </div>
         <Notice
-          aria-label="Needs attention"
+          aria-label="Requiere atención"
           icon={<Icons.IconWarning />}
           action={
             <Button strong size="md">
-              Roll out agent 0.3.3 to 9
+              Desplegar el agente 0.3.3 en 9
             </Button>
           }
         >
-          <strong>14 need attention</strong>
+          <strong>14 requieren atención</strong>
           <span className="gal-items">
-            <Badge tone="alert" size="lg">1 config failed</Badge>
-            <Badge tone="warn" size="lg">9 agent out of date</Badge>
+            <Badge tone="alert" size="lg">1 configuración fallida</Badge>
+            <Badge tone="warn" size="lg">9 agentes desactualizados</Badge>
           </span>
         </Notice>
-        <Notice tone="alert" icon={<Icons.IconAlert />} aria-label="Alert notice">
+        <Notice tone="alert" icon={<Icons.IconAlert />} aria-label="Aviso de alerta">
           <span>
-            <strong>Menu Board has no SHA-256 checksum.</strong> Add the checksum before deploying it again.
+            <strong>Menu Board no tiene suma de verificación SHA-256.</strong> Agrega la suma de verificación antes de desplegarlo de nuevo.
           </span>
         </Notice>
         <div className="gal-grid">
           <Callout tone="info" role="status" icon={<Icons.IconClock size={16} />}>
-            Your session expired. Sign in again to pick up where you left off.
+            Tu sesión expiró. Inicia sesión de nuevo para continuar donde lo dejaste.
           </Callout>
           <Callout tone="warn" icon={<Icons.IconWarning size={16} />}>
-            The Wi-Fi password is written into the QR code.
+            La contraseña de Wi-Fi está escrita en el código QR.
           </Callout>
           <Callout tone="alert" icon={<Icons.IconAlert size={16} />}>
-            The server rejected the change.
+            El servidor rechazó el cambio.
           </Callout>
           <Callout tone="ok" icon={<Icons.IconCheck size={16} />}>
-            Read successfully · split bundle with 3 parts · 41.0 MB
+            Leído correctamente · paquete dividido con 3 partes · 41.0 MB
           </Callout>
         </div>
       </Section>
 
       <Card padding="list" clip aria-labelledby="gal-table-h">
-        <CardHeader inset title="Table" titleId="gal-table-h" subtitle="Selection, sortable header, glyph tiles, pills, battery bars." />
+        <CardHeader inset title="Tabla" titleId="gal-table-h" subtitle="Selección, encabezado ordenable, mosaicos de glifos, píldoras, barras de batería." />
         <BulkSelectionBar count={selected.size} total={DEVICES.length} onSelectAll={() => setSelected(new Set(DEVICES.map((d) => d.id)))} onClear={() => setSelected(new Set())}>
-          <Button icon={<Icons.IconPlay />}>Run action</Button>
+          <Button icon={<Icons.IconPlay />}>Ejecutar acción</Button>
           <Button variant="danger" icon={<Icons.IconTrash />}>
-            Delete
+            Eliminar
           </Button>
         </BulkSelectionBar>
         <Table
-          aria-label="Devices"
+          aria-label="Dispositivos"
           columns={columns}
           rows={DEVICES}
           rowKey={(d) => d.id}
           minWidth={960}
           selection={{
             selected,
-            rowLabel: (d) => `Select ${d.number}`,
+            rowLabel: (d) => `Seleccionar ${d.number}`,
             onToggle: (k) =>
               setSelected((s) => {
                 const n = new Set(s);
@@ -729,45 +729,45 @@ export default function GalleryPage() {
         />
       </Card>
 
-      <Card padding="list" clip aria-label="Empty table">
-        <Table aria-label="Empty" columns={columns.slice(0, 3)} rows={[]} rowKey={(d) => d.id} empty="No devices match these filters." />
+      <Card padding="list" clip aria-label="Tabla vacía">
+        <Table aria-label="Vacía" columns={columns.slice(0, 3)} rows={[]} rowKey={(d) => d.id} empty="Ningún dispositivo coincide con estos filtros." />
       </Card>
 
-      <Section id="secnav" title="SectionNav" note="Scroll-spy by default; here controlled. Real #anchors, aria-current=location.">
+      <Section id="secnav" title="SectionNav" note="Scroll-spy por defecto; aquí controlado. Anclas # reales, aria-current=location.">
         <div className="gal-secnav">
           <SectionLayout
             nav={
               <SectionNav
-                aria-label="Sections"
+                aria-label="Secciones"
                 activeId="kiosk"
                 items={[
-                  { id: 'g-identity', label: 'Identity' },
-                  { id: 'g-apps', label: 'Apps', meta: '3' },
-                  { id: 'kiosk', label: 'Kiosk', meta: '2 changed' },
-                  { id: 'g-updates', label: 'Updates', meta: '1 ready', metaTone: 'ok' },
-                  { id: 'g-rollout', label: 'Agent rollout', meta: 'Running', metaTone: 'warn' },
+                  { id: 'g-identity', label: 'Identidad' },
+                  { id: 'g-apps', label: 'Aplicaciones', meta: '3' },
+                  { id: 'kiosk', label: 'Kiosco', meta: '2 cambios' },
+                  { id: 'g-updates', label: 'Actualizaciones', meta: '1 lista', metaTone: 'ok' },
+                  { id: 'g-rollout', label: 'Despliegue del agente', meta: 'En curso', metaTone: 'warn' },
                 ]}
               />
             }
           >
             <Card>
-              <CardHeader title="Kiosk" subtitle="Lock the screen to the apps marked “Show in kiosk”." />
+              <CardHeader title="Kiosco" subtitle="Bloquea la pantalla en las aplicaciones marcadas como “Mostrar en kiosco”." />
             </Card>
           </SectionLayout>
         </div>
       </Section>
 
-      <Section id="savebar" title="StickySaveBar" note="Sticky 16px from the bottom of the content column.">
+      <Section id="savebar" title="StickySaveBar" note="Fijo a 16px del borde inferior de la columna de contenido.">
         <div className="gal-savebar">
           <StickySaveBar
             count={count}
-            message="Kiosk settings change on 2 devices. Their launcher restarts on the next sync."
+            message="La configuración de kiosco cambia en 2 dispositivos. Su launcher se reinicia en la próxima sincronización."
             onDiscard={() => setCount(0)}
             onSave={() => setCount(0)}
           />
           {count === 0 ? (
             <Button size="sm" onClick={() => setCount(3)}>
-              Show the bar again
+              Mostrar la barra de nuevo
             </Button>
           ) : null}
         </div>
@@ -777,33 +777,33 @@ export default function GalleryPage() {
         <div className="gal-cards">
           <Card padding="rail">
             <KeyValueGroup
-              title="Status"
+              title="Estado"
               items={[
-                { label: 'Battery', value: '100% · charging' },
-                { label: 'Kiosk', value: 'Running · Wayfinder 2.4.1' },
+                { label: 'Batería', value: '100% · cargando' },
+                { label: 'Kiosco', value: 'En ejecución · Wayfinder 2.4.1' },
               ]}
             />
             <KeyValueGroup
-              title="Network"
+              title="Red"
               last
               items={[
-                { label: 'Local IP', value: '10.20.4.51', mono: true },
-                { label: 'Public IP', value: '203.0.113.24', mono: true },
+                { label: 'IP local', value: '10.20.4.51', mono: true },
+                { label: 'IP pública', value: '203.0.113.24', mono: true },
               ]}
             >
               <a href="#kv" style={{ paddingTop: 12, fontSize: 13, fontWeight: 600 }}>
-                Open location in Maps ↗
+                Abrir ubicación en Maps ↗
               </a>
             </KeyValueGroup>
           </Card>
           <Card>
-            <CardHeader title="Account" />
+            <CardHeader title="Cuenta" />
             <KeyValueList
               variant="rows"
               items={[
-                { label: 'Name', value: 'Fleet Admin' },
-                { label: 'Login', value: 'admin', mono: true },
-                { label: 'Role', value: 'Super admin' },
+                { label: 'Nombre', value: 'Administrador de flota' },
+                { label: 'Usuario', value: 'admin', mono: true },
+                { label: 'Rol', value: 'Superadministrador' },
               ]}
             />
           </Card>
@@ -811,30 +811,30 @@ export default function GalleryPage() {
             <KeyValueList
               variant="facts"
               items={[
-                { label: 'Gives', value: <strong style={{ fontWeight: 500 }}>Field Phones</strong> },
-                { label: 'Use', value: 'One device, then it stops working' },
-                { label: 'Expires', value: '14 Oct 2026, 16:20 (in 24 hours)' },
+                { label: 'Otorga', value: <strong style={{ fontWeight: 500 }}>Teléfonos de campo</strong> },
+                { label: 'Uso', value: 'Un dispositivo y luego deja de funcionar' },
+                { label: 'Vence', value: '14 oct 2026, 16:20 (en 24 horas)' },
               ]}
             />
             <MetaGrid
               boxed
               columns="minmax(0, 1.6fr) repeat(2, minmax(0, 1fr))"
               cells={[
-                { label: 'Main app', value: 'Menu Board 1.8.2' },
-                { label: 'Apps', value: '1', mono: true },
-                { label: 'Devices', value: '2', mono: true },
+                { label: 'Aplicación principal', value: 'Menu Board 1.8.2' },
+                { label: 'Aplicaciones', value: '1', mono: true },
+                { label: 'Dispositivos', value: '2', mono: true },
               ]}
             />
           </Card>
           <Card padding="none" clip>
             <div style={{ padding: 16 }} className="gal-sub">
-              Device card footer strip
+              Franja inferior de tarjeta de dispositivo
             </div>
             <MetaGrid
               cells={[
                 { label: 'Android', value: '13', mono: true },
                 {
-                  label: 'Battery',
+                  label: 'Batería',
                   value: (
                     <span className="gal-battery">
                       <span className="v2-num">97%</span>
@@ -842,7 +842,7 @@ export default function GalleryPage() {
                     </span>
                   ),
                 },
-                { label: 'Last seen', value: '2m ago' },
+                { label: 'Visto por última vez', value: 'hace 2 min' },
               ]}
             />
           </Card>
@@ -852,7 +852,7 @@ export default function GalleryPage() {
       <Section id="bars" title="StackedBar, ProgressBar">
         <StackedBar
           variant="fleet"
-          label="211 online, 14 need attention, 23 offline"
+          label="211 en línea, 14 requieren atención, 23 sin conexión"
           segments={[
             { value: 211, tone: 'ok' },
             { value: 14, tone: 'warn' },
@@ -865,12 +865,12 @@ export default function GalleryPage() {
             { value: 1, tone: 'warn' },
             { value: 1, tone: 'alert' },
           ]}
-          label="39 in sync, 1 applying, 1 failed"
+          label="39 sincronizados, 1 aplicando, 1 fallido"
         />
-        <StackedBar track segments={[{ value: 1, tone: 'ok' }, { value: 0, tone: 'warn' }, { value: 2, tone: 'pending' }]} label="1 in sync, 2 not reported" />
-        <ProgressBar value={96.4} label="Agent 0.3.3 on 239 of 248" />
-        <ProgressBar value={3.2} tone="warn" label="Agent 0.2.9 on 8 of 248" />
-        <Row label="battery">
+        <StackedBar track segments={[{ value: 1, tone: 'ok' }, { value: 0, tone: 'warn' }, { value: 2, tone: 'pending' }]} label="1 sincronizado, 2 sin reportar" />
+        <ProgressBar value={96.4} label="Agente 0.3.3 en 239 de 248" />
+        <ProgressBar value={3.2} tone="warn" label="Agente 0.2.9 en 8 de 248" />
+        <Row label="batería">
           {[9, 22, 63, 100].map((b) => (
             <span key={b} className="gal-battery">
               <ProgressBar size="mini" value={b} tone={batteryTone(b)} />
@@ -885,52 +885,52 @@ export default function GalleryPage() {
       <Section id="empty" title="EmptyState">
         <EmptyState
           icon={<Icons.IconDevices />}
-          title="No devices yet"
+          title="Aún no hay dispositivos"
           action={
             <ButtonLink to="/enroll" variant="primary" size="lg" icon={<Icons.IconPlus />}>
-              Enroll device
+              Inscribir dispositivo
             </ButtonLink>
           }
         >
-          Enroll a device with a QR code or a token. It shows up here after its first check-in.
+          Inscribe un dispositivo con un código QR o un token. Aparece aquí después de su primer registro.
         </EmptyState>
       </Section>
 
-      <Section id="overlays" title="Modal, Toast" note="Escape closes the modal; focus is trapped and restored.">
+      <Section id="overlays" title="Modal, Toast" note="Escape cierra el modal; el foco queda atrapado y luego se restaura.">
         <Row>
-          <Button onClick={() => setModal(true)}>Open modal</Button>
-          <Button onClick={() => toast.push('ok', 'Command sent', 'KSK-0151 will sync on its next check-in.')}>Toast: ok</Button>
-          <Button onClick={() => toast.push('err', 'Couldn’t save', 'The server rejected the change.')}>Toast: error</Button>
+          <Button onClick={() => setModal(true)}>Abrir modal</Button>
+          <Button onClick={() => toast.push('ok', 'Comando enviado', 'KSK-0151 se sincronizará en su próximo registro.')}>Toast: correcto</Button>
+          <Button onClick={() => toast.push('err', 'No se pudo guardar', 'El servidor rechazó el cambio.')}>Toast: error</Button>
         </Row>
         <Modal
           open={modal}
           onClose={() => setModal(false)}
-          title="Change configuration"
-          description="2 devices will switch on their next sync."
+          title="Cambiar configuración"
+          description="2 dispositivos cambiarán en su próxima sincronización."
           footer={
             <>
               <Button size="xl" onClick={() => setModal(false)}>
-                Cancel
+                Cancelar
               </Button>
               <Button size="xl" variant="primary" onClick={() => setModal(false)}>
-                Change configuration
+                Cambiar configuración
               </Button>
             </>
           }
         >
-          <Field label="Configuration">
+          <Field label="Configuración">
             <Select>
-              <option>Field Phones</option>
-              <option>Managed Launcher</option>
+              <option>Teléfonos de campo</option>
+              <option>Launcher administrado</option>
             </Select>
           </Field>
           <Callout tone="warn" icon={<Icons.IconWarning size={16} />}>
-            Kiosk settings change on these devices. Their launcher restarts.
+            La configuración de kiosco cambia en estos dispositivos. Su launcher se reinicia.
           </Callout>
         </Modal>
       </Section>
 
-      <Section id="glyphs" title="DeviceGlyph" note="Five types, tiles 38/40/44/60, and the type derivation.">
+      <Section id="glyphs" title="DeviceGlyph" note="Cinco tipos, mosaicos 38/40/44/60 y la derivación de tipo.">
         <Row label="22px">
           {KINDS.map((k) => (
             <span key={k} className="gal-glyph">
@@ -939,7 +939,7 @@ export default function GalleryPage() {
             </span>
           ))}
         </Row>
-        <Row label="tiles">
+        <Row label="mosaicos">
           {([38, 40, 44, 60] as const).map((t) => (
             <DeviceTile key={t} kind={KINDS[t % 5]} tile={t} />
           ))}
@@ -959,13 +959,13 @@ export default function GalleryPage() {
       </Section>
 
       <Section id="header" title="Breadcrumb">
-        <Breadcrumb items={[{ label: 'Devices', to: '/devices' }, { label: 'KSK-0151', mono: true }]} />
-        <Breadcrumb items={[{ label: 'Configurations', to: '/configurations' }, { label: 'Cafeteria Signage' }]} />
+        <Breadcrumb items={[{ label: 'Dispositivos', to: '/devices' }, { label: 'KSK-0151', mono: true }]} />
+        <Breadcrumb items={[{ label: 'Configuraciones', to: '/configurations' }, { label: 'Cartelera de cafetería' }]} />
       </Section>
 
       <GalleryMore />
 
-      <Section id="icons" title="Icons" note="web/src/ui/icons.tsx (paths from the boards).">
+      <Section id="icons" title="Iconos" note="web/src/ui/icons.tsx (trayectos de los tableros).">
         <div className="gal-icons">
           {Object.entries(Icons)
             .filter(([name]) => name.startsWith('Icon'))

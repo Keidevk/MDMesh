@@ -59,6 +59,6 @@ describe('suspectDevices', () => {
 describe('a configuration out of date on the device', () => {
   it('is an issue with a neutral reason, not the Wi-Fi self-heal', () => {
     expect(issueKind({ tone: 'warn', label: DEVICE_RESET_LABEL })).toBe('reset');
-    expect(ISSUE_REASON.reset).toBe('Configuration out of date on the device');
+    expect(ISSUE_REASON.reset).toBe('Configuración desactualizada en el dispositivo');
   });
 });

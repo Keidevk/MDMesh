@@ -4,29 +4,29 @@ import type { CommandHistoryItem } from '../api/commands';
 import { classifyOutcome, outcomeSummary } from './configOutcomes';
 
 const COMMAND_NAMES: Record<string, string> = {
-  'config.apply': 'Apply configuration',
-  'config.sync': 'Sync configuration',
-  'device.lock': 'Lock',
-  'device.reboot': 'Reboot',
-  'device.wipe': 'Factory reset',
-  'device.unenroll': 'Unenroll',
-  'device.passcodeReset': 'Reset passcode',
-  'device.alert': 'Send alert',
-  'device.lockscreenMessage': 'Lock-screen message',
-  'device.ring': 'Ring',
-  'device.ringStop': 'Stop ringing',
-  'device.powerMode': 'Connection mode',
-  'device.locationMode': 'Location mode',
-  'kiosk.enter': 'Enter kiosk',
-  'kiosk.exit': 'Exit kiosk',
-  'kiosk.clearPinLockout': 'Clear PIN lockout',
-  'app.install': 'Install app',
-  'app.uninstall': 'Uninstall app',
-  'apps.scan': 'Scan apps',
-  'apps.icons': 'Fetch app icons',
-  'policy.apply': 'Apply policy',
-  'remote.startSession': 'Start remote session',
-  'remote.stopSession': 'Stop remote session',
+  'config.apply': 'Aplicar configuración',
+  'config.sync': 'Sincronizar configuración',
+  'device.lock': 'Bloquear',
+  'device.reboot': 'Reiniciar',
+  'device.wipe': 'Restablecer de fábrica',
+  'device.unenroll': 'Desvincular',
+  'device.passcodeReset': 'Restablecer código de acceso',
+  'device.alert': 'Enviar alerta',
+  'device.lockscreenMessage': 'Mensaje de pantalla de bloqueo',
+  'device.ring': 'Hacer sonar',
+  'device.ringStop': 'Detener sonido',
+  'device.powerMode': 'Modo de conexión',
+  'device.locationMode': 'Modo de ubicación',
+  'kiosk.enter': 'Entrar al kiosco',
+  'kiosk.exit': 'Salir del kiosco',
+  'kiosk.clearPinLockout': 'Desbloquear bloqueo de PIN',
+  'app.install': 'Instalar aplicación',
+  'app.uninstall': 'Desinstalar aplicación',
+  'apps.scan': 'Escanear aplicaciones',
+  'apps.icons': 'Obtener íconos de aplicaciones',
+  'policy.apply': 'Aplicar política',
+  'remote.startSession': 'Iniciar sesión remota',
+  'remote.stopSession': 'Detener sesión remota',
 };
 
 export function commandName(type: string): string {
@@ -55,12 +55,14 @@ export function commandDetail(c: CommandHistoryItem): string | undefined {
           const list = Object.entries(j.outcomes as Record<string, string>).map(([k, v]) => classifyOutcome(k, String(v)));
           const bad = list.filter((o) => o.kind === 'failed');
           summary = bad.length
-            ? bad.map((o) => (o.reason ? `${o.label}: ${o.reason}` : `${o.label} failed`)).join('; ')
+            ? bad.map((o) => (o.reason ? `${o.label}: ${o.reason}` : `${o.label} falló`)).join('; ')
             : outcomeSummary(list).replace(/\.$/, '');
         } else if (Array.isArray(j.apps)) {
-          summary = `${j.apps.length} app${j.apps.length === 1 ? '' : 's'} found`;
+          const n = j.apps.length;
+          summary = `${n} ${n === 1 ? 'aplicación encontrada' : 'aplicaciones encontradas'}`;
         } else if (Array.isArray(j.icons)) {
-          summary = `${j.icons.length} icon${j.icons.length === 1 ? '' : 's'}`;
+          const n = j.icons.length;
+          summary = `${n} ${n === 1 ? 'ícono' : 'íconos'}`;
         }
       } catch {
         /* not JSON after all: show the text */
@@ -73,40 +75,40 @@ export function commandDetail(c: CommandHistoryItem): string | undefined {
 
 /** Device event type → label (the device page's event list, the v0.3 console's EventTimeline wording). */
 export const EVENT_LABELS: Record<string, string> = {
-  boot: 'Booted',
-  appInstalled: 'App installed',
-  appUninstalled: 'App uninstalled',
-  commandResult: 'Command',
-  connectivityChange: 'Network change',
-  lowBattery: 'Low battery',
-  enrolled: 'Enrolled',
-  kioskPinLockout: 'Exit PIN locked',
-  kioskCrashLoop: 'Kiosk app keeps closing',
-  kioskExit: 'Left kiosk mode',
-  kioskReturn: 'Returned to kiosk mode',
-  wipeNotStarted: 'Factory reset didn’t start',
-  storageRecovered: 'Storage recovered',
-  configReapplyFailed: 'Config re-apply failed',
-  eventsDropped: 'Events dropped',
+  boot: 'Iniciado',
+  appInstalled: 'Aplicación instalada',
+  appUninstalled: 'Aplicación desinstalada',
+  commandResult: 'Comando',
+  connectivityChange: 'Cambio de red',
+  lowBattery: 'Batería baja',
+  enrolled: 'Inscrito',
+  kioskPinLockout: 'PIN de salida bloqueado',
+  kioskCrashLoop: 'La aplicación de kiosco se cierra repetidamente',
+  kioskExit: 'Salió del modo kiosco',
+  kioskReturn: 'Volvió al modo kiosco',
+  wipeNotStarted: 'El restablecimiento de fábrica no se inició',
+  storageRecovered: 'Almacenamiento recuperado',
+  configReapplyFailed: 'Error al volver a aplicar la configuración',
+  eventsDropped: 'Eventos descartados',
 };
 
 /** The same events as a verb phrase after the device name ("KIOSK-FRONT booted"), the v0.3 console's Dashboard wording. */
 export const EVENT_VERBS: Record<string, string> = {
-  boot: 'booted',
-  appInstalled: 'installed an app',
-  appUninstalled: 'removed an app',
-  commandResult: 'ran a command',
-  connectivityChange: 'changed network',
-  lowBattery: 'reported low battery',
-  enrolled: 'enrolled',
-  kioskPinLockout: 'locked the exit PIN',
-  kioskCrashLoop: 'reported the kiosk app keeps closing',
-  kioskExit: 'left kiosk mode',
-  kioskReturn: 'returned to kiosk mode',
-  wipeNotStarted: 'didn’t start its factory reset',
-  storageRecovered: 'recovered damaged storage',
-  configReapplyFailed: 'failed to re-apply its configuration',
-  eventsDropped: 'dropped events it could not send',
+  boot: 'se inició',
+  appInstalled: 'instaló una aplicación',
+  appUninstalled: 'eliminó una aplicación',
+  commandResult: 'ejecutó un comando',
+  connectivityChange: 'cambió de red',
+  lowBattery: 'reportó batería baja',
+  enrolled: 'se inscribió',
+  kioskPinLockout: 'bloqueó el PIN de salida',
+  kioskCrashLoop: 'reportó que la aplicación de kiosco se cierra repetidamente',
+  kioskExit: 'salió del modo kiosco',
+  kioskReturn: 'volvió al modo kiosco',
+  wipeNotStarted: 'no inició su restablecimiento de fábrica',
+  storageRecovered: 'recuperó el almacenamiento dañado',
+  configReapplyFailed: 'no pudo volver a aplicar su configuración',
+  eventsDropped: 'descartó eventos que no pudo enviar',
 };
 
 /** A commandResult event's detail is "<commandId>:<status>" (agent CheckInCoordinator); null for anything else. */
@@ -117,19 +119,19 @@ export function parseCommandResult(detail: string | null | undefined): { id: str
 
 /** A command's reported step, as words after its name ("Lock: done"). */
 const STEP_WORDS: Record<string, string> = {
-  done: 'done',
-  failed: 'failed',
-  expired: 'expired',
-  unsupported: 'not supported',
-  accepted: 'running',
-  delivered: 'delivered',
-  pending: 'pending',
+  done: 'listo',
+  failed: 'falló',
+  expired: 'expirado',
+  unsupported: 'no compatible',
+  accepted: 'en ejecución',
+  delivered: 'entregado',
+  pending: 'pendiente',
 };
 
 /** The agent's fixed sentences for the on-device kiosk exit and return (KioskLauncherActivity, StatusViewModel). */
 const KIOSK_DETAILS: Record<string, string> = {
-  'exited on-device': 'With the exit PIN, on the device',
-  'returned on-device': 'From the device',
+  'exited on-device': 'Con el PIN de salida, en el dispositivo',
+  'returned on-device': 'Desde el dispositivo',
 };
 
 /**
@@ -150,7 +152,7 @@ export function eventDetail(
       const status = r.status.toLowerCase();
       const step = STEP_WORDS[status] ?? status;
       const c = commands?.find((x) => String(x.id) === r.id);
-      if (!c) return `Command #${r.id}: ${step}`;
+      if (!c) return `Comando #${r.id}: ${step}`;
       // The history holds the command's last result: its detail belongs to this event only when this is that step.
       const more = c.status === status ? commandDetail(c) : c.subject || undefined;
       return `${commandName(c.type)}: ${step}${more ? ` · ${more}` : ''}`;

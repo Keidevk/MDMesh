@@ -65,13 +65,13 @@ describe('activity wording', () => {
   it('Overview: names the command and its result, labels kiosk exit and return, never shows the description', async () => {
     stubApi(api);
     renderInConsole(<AppRoutes />, { path: '/' });
-    const feed = within(await screen.findByRole('list', { name: 'Recent activity' }, LOAD));
-    await feed.findByText('Lock: done', undefined, LOAD);
+    const feed = within(await screen.findByRole('list', { name: 'Actividad reciente' }, LOAD));
+    await feed.findByText('Bloquear: listo', undefined, LOAD);
     const rows = feed.getAllByRole('listitem').map((li) => li.textContent ?? '');
-    expect(rows[0]).toContain('WH-1 ran a command Lock: done');
-    expect(rows[1]).toContain('Install app: failed · com.acme.scan · checksum mismatch');
-    expect(rows[2]).toContain('WH-1 left kiosk mode With the exit PIN, on the device');
-    expect(rows[4]).toContain('WH-1 returned to kiosk mode From the device');
+    expect(rows[0]).toContain('WH-1 ejecutó un comando Bloquear: listo');
+    expect(rows[1]).toContain('Instalar aplicación: falló · com.acme.scan · checksum mismatch');
+    expect(rows[2]).toContain('WH-1 salió del modo kiosco Con el PIN de salida, en el dispositivo');
+    expect(rows[4]).toContain('WH-1 volvió al modo kiosco Desde el dispositivo');
     expect(rows.some((r) => r.includes('Front desk'))).toBe(false);
     expect(rows.some((r) => r.includes('1234') || r.includes('kioskExit'))).toBe(false);
     await settled();
@@ -87,13 +87,13 @@ describe('activity wording', () => {
       return base(input, init);
     });
     renderInConsole(<AppRoutes />, { path: '/' });
-    const feed = within(await screen.findByRole('list', { name: 'Recent activity' }, LOAD));
-    await feed.findByText('Command #1234: done', undefined, LOAD);
-    expect(feed.getByText('Command #1300: failed')).toBeTruthy();
+    const feed = within(await screen.findByRole('list', { name: 'Actividad reciente' }, LOAD));
+    await feed.findByText('Comando #1234: listo', undefined, LOAD);
+    expect(feed.getByText('Comando #1300: falló')).toBeTruthy();
     expect(feed.getAllByRole('listitem').length).toBe(5);
-    expect(feed.getByText('With the exit PIN, on the device')).toBeTruthy();
+    expect(feed.getByText('Con el PIN de salida, en el dispositivo')).toBeTruthy();
     release();
-    await feed.findByText('Lock: done', undefined, LOAD);
+    await feed.findByText('Bloquear: listo', undefined, LOAD);
     await settled();
   });
 
@@ -101,8 +101,8 @@ describe('activity wording', () => {
     const api_ = holdHistories();
     renderInConsole(<AppRoutes />, { path: '/' });
     api_.release();
-    const feed = within(await screen.findByRole('list', { name: 'Recent activity' }, LOAD));
-    await feed.findByText('Lock: done', undefined, LOAD);
+    const feed = within(await screen.findByRole('list', { name: 'Actividad reciente' }, LOAD));
+    await feed.findByText('Bloquear: listo', undefined, LOAD);
     await settled();
 
     api_.hold();
@@ -110,35 +110,35 @@ describe('activity wording', () => {
     returnLater(6);
     await waitFor(() => expect(api_.calls('/events')).toBeGreaterThan(events), LOAD);
     await waitFor(() => expect(api_.calls('/commands')).toBe(2), LOAD); // the new feed asked for the history again
-    expect(feed.getByText('Lock: done')).toBeTruthy();
-    expect(feed.queryByText('Command #1234: done')).toBeNull();
+    expect(feed.getByText('Bloquear: listo')).toBeTruthy();
+    expect(feed.queryByText('Comando #1234: listo')).toBeNull();
     api_.release();
     await settled();
-    expect(feed.getByText('Lock: done')).toBeTruthy();
+    expect(feed.getByText('Bloquear: listo')).toBeTruthy();
   });
 
   it('Overview: a light refresh while the histories load doesn’t drop them', async () => {
     const api_ = holdHistories();
     renderInConsole(<AppRoutes />, { path: '/' });
-    const feed = within(await screen.findByRole('list', { name: 'Recent activity' }, LOAD));
-    await feed.findByText('Command #1234: done', undefined, LOAD);
+    const feed = within(await screen.findByRole('list', { name: 'Actividad reciente' }, LOAD));
+    await feed.findByText('Comando #1234: listo', undefined, LOAD);
 
     const lists = api_.calls('/devices/search');
     returnLater(2);
     await waitFor(() => expect(api_.calls('/devices/search')).toBeGreaterThan(lists), LOAD);
     api_.release();
-    await feed.findByText('Lock: done', undefined, LOAD);
+    await feed.findByText('Bloquear: listo', undefined, LOAD);
     await settled();
   });
 
   it('device Activity tab: the same wording', async () => {
     stubApi(api);
     renderInConsole(<AppRoutes />, { path: '/devices/WH-1?tab=activity' });
-    const list = within(await screen.findByRole('list', { name: 'Device events' }, LOAD));
-    await waitFor(() => expect(list.getByText('Lock: done')).toBeTruthy(), LOAD);
-    expect(list.getByText('Install app: failed · com.acme.scan · checksum mismatch')).toBeTruthy();
-    expect(list.getByText('Left kiosk mode')).toBeTruthy();
-    expect(list.getByText('Returned to kiosk mode')).toBeTruthy();
+    const list = within(await screen.findByRole('list', { name: 'Eventos del dispositivo' }, LOAD));
+    await waitFor(() => expect(list.getByText('Bloquear: listo')).toBeTruthy(), LOAD);
+    expect(list.getByText('Instalar aplicación: falló · com.acme.scan · checksum mismatch')).toBeTruthy();
+    expect(list.getByText('Salió del modo kiosco')).toBeTruthy();
+    expect(list.getByText('Volvió al modo kiosco')).toBeTruthy();
     expect(list.queryByText('kioskExit')).toBeNull();
     await settled();
   });

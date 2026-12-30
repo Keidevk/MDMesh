@@ -17,7 +17,7 @@ const PAGE = 20;
 const FETCH = 100;
 
 const errorText = (e: unknown) =>
-  e instanceof Error && e.message && !/^error\./.test(e.message) ? e.message : 'The server could not do that. Try again.';
+  e instanceof Error && e.message && !/^error\./.test(e.message) ? e.message : 'El servidor no pudo hacerlo. Inténtalo de nuevo.';
 
 export function KioskGallery({
   open,
@@ -93,7 +93,7 @@ export function KioskGallery({
       for (const id of item.fileIds) await deleteKioskBackgroundImage(id);
       setItems((prev) => prev.filter((x) => x.sha256 !== item.sha256));
       setTotal((t) => t - 1);
-      setStatus(`${item.name} deleted.`);
+      setStatus(`${item.name} eliminada.`);
       setConfirming(null);
       setFocusNext(next ? { sha: next.sha256, role: 'use' } : { role: 'list' });
     } catch (e) {
@@ -110,9 +110,9 @@ export function KioskGallery({
       open={open}
       onClose={onClose}
       size="lg"
-      title="Uploaded images"
-      description="Kiosk background images uploaded before. Use one without uploading it again."
-      footer={<Button onClick={onClose}>Close</Button>}
+      title="Imágenes subidas"
+      description="Imágenes de fondo de kiosco subidas anteriormente. Usa una sin volver a subirla."
+      footer={<Button onClick={onClose}>Cerrar</Button>}
     >
       <div className="v2-kgal">
         <p className="v2-kgal__status" role="status" aria-live="polite">
@@ -123,14 +123,14 @@ export function KioskGallery({
             {error}
           </p>
         ) : null}
-        {!loading && items.length === 0 && !error ? <p className="v2-kgal__empty">No images uploaded yet.</p> : null}
-        <ul ref={list} className="v2-kgal__list" aria-label="Uploaded images" tabIndex={-1}>
+        {!loading && items.length === 0 && !error ? <p className="v2-kgal__empty">Aún no hay imágenes subidas.</p> : null}
+        <ul ref={list} className="v2-kgal__list" aria-label="Imágenes subidas" tabIndex={-1}>
           {items.map((item) => {
             const current = item.fileIds.includes(currentFileId ?? -1);
             const others = item.usedByCount - item.usedBy.length;
             const uses = item.usedByCount === 0
-              ? 'Not used'
-              : `Used by ${item.usedBy.map((u) => u.name).join(', ')}${others > 0 ? `${item.usedBy.length ? ' and ' : ''}${others} other${others === 1 ? '' : 's'}` : ''}`;
+              ? 'Sin usar'
+              : `Usada por ${item.usedBy.map((u) => u.name).join(', ')}${others > 0 ? `${item.usedBy.length ? ' y ' : ''}${others} más` : ''}`;
             return (
               <li key={item.sha256} className="v2-kgal__item" data-sha={item.sha256}>
                 <img className="v2-kgal__thumb" src={hostedPath(item.url)} alt="" width={96} height={64} loading="lazy" />
@@ -148,17 +148,17 @@ export function KioskGallery({
                 </div>
                 <div className="v2-kgal__actions">
                   {current ? (
-                    <span className="v2-kgal__current">In use here</span>
+                    <span className="v2-kgal__current">En uso aquí</span>
                   ) : (
-                    <Button size="sm" data-role="use" onClick={() => onChoose(item)} aria-label={`Use ${item.name}`}>
-                      Use
+                    <Button size="sm" data-role="use" onClick={() => onChoose(item)} aria-label={`Usar ${item.name}`}>
+                      Usar
                     </Button>
                   )}
                   {canDelete && item.usedByCount === 0 && !current ? (
                     confirming === item.sha256 ? (
-                      <span className="v2-kgal__confirm" role="group" aria-label={`Delete ${item.name}?`}>
-                        <Button size="sm" variant="danger-primary" data-role="confirm" onClick={() => void remove(item)} aria-label={`Delete ${item.name} for good`}>
-                          Delete for good
+                      <span className="v2-kgal__confirm" role="group" aria-label={`¿Eliminar ${item.name}?`}>
+                        <Button size="sm" variant="danger-primary" data-role="confirm" onClick={() => void remove(item)} aria-label={`Eliminar ${item.name} definitivamente`}>
+                          Eliminar definitivamente
                         </Button>
                         <Button
                           size="sm"
@@ -167,7 +167,7 @@ export function KioskGallery({
                             setFocusNext({ sha: item.sha256, role: 'delete' });
                           }}
                         >
-                          Keep
+                          Conservar
                         </Button>
                       </span>
                     ) : (
@@ -178,9 +178,9 @@ export function KioskGallery({
                           setConfirming(item.sha256);
                           setFocusNext({ sha: item.sha256, role: 'confirm' });
                         }}
-                        aria-label={`Delete ${item.name}`}
+                        aria-label={`Eliminar ${item.name}`}
                       >
-                        Delete
+                        Eliminar
                       </Button>
                     )
                   ) : null}
@@ -191,10 +191,10 @@ export function KioskGallery({
         </ul>
         {items.length < total ? (
           <Button size="sm" onClick={() => void loadUpTo(items.length + PAGE)} disabled={loading}>
-            {loading ? 'Loading…' : `Show more (${total - items.length})`}
+            {loading ? 'Cargando…' : `Mostrar más (${total - items.length})`}
           </Button>
         ) : loading && items.length === 0 ? (
-          <SkeletonRows count={3} compact label="Loading images…" />
+          <SkeletonRows count={3} compact label="Cargando imágenes…" />
         ) : null}
       </div>
     </Modal>

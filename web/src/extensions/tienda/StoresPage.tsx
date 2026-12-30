@@ -456,7 +456,7 @@ export function StoresPage() {
           <SkeletonRows count={3} label="Cargando administradores" />
         ) : adminCandidates.length === 0 ? (
           <EmptyState bare title="No hay usuarios para asignar">
-            Crea una cuenta en Settings → Users &amp; roles y asígnala aquí.
+            Crea una cuenta en Configuración → Usuarios y roles y asígnala aquí.
           </EmptyState>
         ) : (
           <fieldset className="x-tienda-adminlist">

@@ -33,12 +33,12 @@ export interface FileDropZoneProps {
 export function FileDropZone({
   onFile,
   accept,
-  title = 'Drop a file here, or choose one',
+  title = 'Suelta un archivo aquí o elige uno',
   hint,
-  buttonLabel = 'Choose a file',
+  buttonLabel = 'Elegir un archivo',
   disabled,
   busy,
-  busyLabel = 'Reading the file…',
+  busyLabel = 'Leyendo el archivo…',
   result,
   className,
 }: FileDropZoneProps) {

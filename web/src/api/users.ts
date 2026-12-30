@@ -77,26 +77,26 @@ export const saveRole = (role: UserRole) =>
 export const deleteRole = (id: number) => apiClient.del<void>(`/private/roles/${id}`);
 
 const messages: Record<string, string> = {
-  'error.duplicate.login': 'That login is already in use.',
-  'error.duplicate.email': 'That email address is already in use.',
-  'error.duplicate.role': 'A role with that name already exists.',
-  'error.role.protected': 'Administrator roles cannot be changed or deleted.',
-  'error.role.in.use': 'This role is assigned to users. Assign them another role before deleting it.',
-  'error.role.permission': 'The selected permissions are not valid. Reload the page and try again.',
-  'error.role.name': 'Enter a role name of up to 50 characters.',
-  'error.role.save': 'Could not save the role. Reload and try again.',
-  'error.role.delete': 'Could not delete the role. It may still be assigned to users.',
-  'error.password.empty': 'Enter a password for the new account.',
-  'error.password.wrong': 'Your current password is not correct.',
+  'error.duplicate.login': 'Ese nombre de usuario ya está en uso.',
+  'error.duplicate.email': 'Esa dirección de correo electrónico ya está en uso.',
+  'error.duplicate.role': 'Ya existe un rol con ese nombre.',
+  'error.role.protected': 'Los roles de administrador no se pueden cambiar ni eliminar.',
+  'error.role.in.use': 'Este rol está asignado a usuarios. Asígnales otro rol antes de eliminarlo.',
+  'error.role.permission': 'Los permisos seleccionados no son válidos. Recarga la página e inténtalo de nuevo.',
+  'error.role.name': 'Ingresa un nombre de rol de hasta 50 caracteres.',
+  'error.role.save': 'No se pudo guardar el rol. Recarga e inténtalo de nuevo.',
+  'error.role.delete': 'No se pudo eliminar el rol. Puede que todavía esté asignado a usuarios.',
+  'error.password.empty': 'Ingresa una contraseña para la nueva cuenta.',
+  'error.password.wrong': 'Tu contraseña actual no es correcta.',
   'error.password.impersonated': IMPERSONATED_MESSAGE,
   'error.permission.denied':
-    'Not allowed. You can give only the access you have, and change only accounts within your own access.',
-  'error.user.login': 'Enter a login.',
-  'error.user.not.found': 'This account no longer exists. Reload the page.',
-  "Can't remove self": 'You can’t delete your own account.',
+    'No permitido. Solo puedes otorgar el acceso que tienes y cambiar cuentas dentro de tu propio acceso.',
+  'error.user.login': 'Ingresa un usuario.',
+  'error.user.not.found': 'Esta cuenta ya no existe. Recarga la página.',
+  "Can't remove self": 'No puedes eliminar tu propia cuenta.',
 };
 export function managementError(error: unknown): string {
   if (isTooManyAttempts(error)) return TOO_MANY_MESSAGE;
-  const message = error instanceof Error ? error.message : 'Could not complete the operation.';
+  const message = error instanceof Error ? error.message : 'No se pudo completar la operación.';
   return messages[message] ?? message;
 }

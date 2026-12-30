@@ -128,15 +128,15 @@ export function AppsFdroid({
         type: 'app',
       });
       setAdded((m) => new Map(m).set(a.packageName, saved.id));
-      toast.push('ok', 'Added to Library', `${a.name} is in your Library — now assignable to a configuration.`);
+      toast.push('ok', 'Agregada a la Biblioteca', `${a.name} está en tu Biblioteca — ahora se puede asignar a una configuración.`);
       onLibraryChanged();
     } catch (e) {
       const existing = (await listApplications(a.packageName).catch(() => [])).find((x) => x.pkg === a.packageName);
       if (existing?.id) {
-        toast.push('ok', 'Already in Library', `${a.name} is already in your Library.`);
+        toast.push('ok', 'Ya está en la Biblioteca', `${a.name} ya está en tu Biblioteca.`);
         onLibraryChanged();
       } else {
-        toast.push('err', 'Could not add to Library', errorText(e) || 'The server rejected the save.');
+        toast.push('err', 'No se pudo agregar a la Biblioteca', errorText(e) || 'El servidor rechazó el guardado.');
       }
     } finally {
       setAdding((s) => {
@@ -157,8 +157,8 @@ export function AppsFdroid({
         <span className="v2-apps-toolbar__spacer" />
         <SearchInput
           className="v2-apps-fd__search"
-          aria-label="Search F-Droid"
-          placeholder="Search the F-Droid catalogue"
+          aria-label="Buscar en F-Droid"
+          placeholder="Buscar en el catálogo de F-Droid"
           value={q}
           onChange={setQ}
         />
@@ -167,17 +167,17 @@ export function AppsFdroid({
       <p className="v2-apps-fd__info">
         <IconInfo size={16} />
         <span>
-          {q.trim() ? 'Matches from the f-droid.org catalogue.' : 'The f-droid.org catalogue, A to Z.'} Devices download the app
-          straight from f-droid.org, and Celluclock checks it against the catalogue’s checksum.
+          {q.trim() ? 'Coincidencias del catálogo de f-droid.org.' : 'El catálogo de f-droid.org, de la A a la Z.'} Los dispositivos descargan la aplicación
+          directamente de f-droid.org y Celluclock la verifica con la suma de verificación del catálogo.
         </span>
       </p>
 
-      {error ? <ErrorState thing="the F-Droid catalogue" onRetry={() => setTick((t) => t + 1)} /> : null}
+      {error ? <ErrorState thing="el catálogo de F-Droid" onRetry={() => setTick((t) => t + 1)} /> : null}
 
       {apps === null ? (
-        <ul className="v2-apps-fd__grid" aria-busy="true" aria-label="F-Droid apps">
+        <ul className="v2-apps-fd__grid" aria-busy="true" aria-label="Aplicaciones de F-Droid">
           <li className="v2-visually-hidden" role="status">
-            Searching F-Droid…
+            Buscando en F-Droid…
           </li>
           {Array.from({ length: 6 }, (_, i) => (
             <li key={i} className="v2-apps-fd__card is-loading" aria-hidden="true">
@@ -198,12 +198,12 @@ export function AppsFdroid({
       ) : apps.length === 0 ? (
         error ? null : (
           <Card>
-            <EmptyState icon={<IconSearch />} title="No apps match your search" />
+            <EmptyState icon={<IconSearch />} title="Ninguna aplicación coincide con tu búsqueda" />
           </Card>
         )
       ) : (
         <>
-          <ul className="v2-apps-fd__grid" aria-label="F-Droid apps" aria-busy={searching || undefined}>
+          <ul className="v2-apps-fd__grid" aria-label="Aplicaciones de F-Droid" aria-busy={searching || undefined}>
             {visible.map((a) => {
               const inLib = byPkg.has(a.packageName) || added.has(a.packageName);
               const busy = adding.has(a.packageName);
@@ -226,23 +226,23 @@ export function AppsFdroid({
                         {inLib ? (
                           <span className="v2-apps-fd__inlib">
                             <IconCheck size={14} />
-                            In library
+                            En la biblioteca
                           </span>
                         ) : null}
                         <span className="v2-apps-fd__blocked">
                           <IconWarning size={14} />
-                          No checksum in the catalogue, can’t deploy
+                          Sin suma de verificación en el catálogo, no se puede desplegar
                         </span>
                       </>
                     ) : inLib ? (
                       <>
                         <span className="v2-apps-fd__inlib">
                           <IconCheck size={14} />
-                          In library
+                          En la biblioteca
                         </span>
                         {deployable(a) ? (
-                          <Button size="sm" onClick={() => deploy(a)} aria-label={`Deploy ${a.name}`}>
-                            Deploy
+                          <Button size="sm" onClick={() => deploy(a)} aria-label={`Desplegar ${a.name}`}>
+                            Desplegar
                           </Button>
                         ) : null}
                       </>
@@ -251,13 +251,13 @@ export function AppsFdroid({
                         {canAdd ? (
                           <Button size="sm" disabled={busy} onClick={() => void addToLibrary(a)}>
                             {/* The name starts with the visible words (2.5.3, label in name); the app's name follows. */}
-                            {busy ? 'Adding…' : 'Add to library'}
+                            {busy ? 'Agregando…' : 'Agregar a la biblioteca'}
                             <span className="v2-visually-hidden">{busy ? ` ${a.name}` : `: ${a.name}`}</span>
                           </Button>
                         ) : null}
                         {deployable(a) ? (
-                          <Button size="sm" variant="primary" onClick={() => deploy(a)} aria-label={`Deploy ${a.name}`}>
-                            Deploy
+                          <Button size="sm" variant="primary" onClick={() => deploy(a)} aria-label={`Desplegar ${a.name}`}>
+                            Desplegar
                           </Button>
                         ) : null}
                       </>
@@ -270,7 +270,7 @@ export function AppsFdroid({
           {shown < apps.length ? (
             <ShowMore onClick={() => setShown((n) => n + PAGE)} />
           ) : capped ? (
-            <p className="v2-apps-fd__capped">Showing the first {FETCH_LIMIT} matches. Search to narrow them down.</p>
+            <p className="v2-apps-fd__capped">Mostrando las primeras {FETCH_LIMIT} coincidencias. Busca para acotar los resultados.</p>
           ) : null}
         </>
       )}

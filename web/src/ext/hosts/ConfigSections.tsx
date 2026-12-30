@@ -110,7 +110,7 @@ function sectionState(entry: Entry, namespace: string, baseline: Configuration, 
   return { entry, namespace, anchor, stored, value, unreadable, dirty, count: dirty ? changesCount(entry, stored, value) : 0 };
 }
 
-const problems = (n: number) => (n === 1 ? '1 problem' : `${n} problems`);
+const problems = (n: number) => (n === 1 ? '1 problema' : `${n} problemas`);
 
 export interface ConfigSectionsHost {
   /** The section nav: core's entries with the editor's meta, extensions' with their changes or problems. */
@@ -232,7 +232,7 @@ export function useConfigSections({
     }
     for (const [key, { namespace, entry }] of pending.current) {
       if (shown.has(key)) continue;
-      toast.push('err', 'Changes dropped', `“${entry.contribution.title}” is no longer available to you, so its changes won’t be saved.`);
+      toast.push('err', 'Cambios descartados', `“${entry.contribution.title}” ya no está disponible para ti, así que sus cambios no se guardarán.`);
       drop(namespace);
     }
     pending.current = new Map(saved.map((s) => [s.entry.key, s]));
@@ -251,7 +251,7 @@ export function useConfigSections({
     return {
       id: anchor,
       label: entry.contribution.title,
-      meta: shown ? problems(shown) : count ? `${count} changed` : '',
+      meta: shown ? problems(shown) : count ? `${count} ${count === 1 ? 'cambio' : 'cambios'}` : '',
       metaTone: shown ? 'alert' : 'default',
     };
   });
@@ -282,10 +282,10 @@ export function useConfigSections({
       return card(
         <Callout tone="alert" role="alert" icon={<IconWarning size={16} />}>
           {baseline.id == null
-            ? `The template’s “${entry.contribution.title}” settings can’t be read here, and the server won’t create a configuration with them. ${
-                canCopy ? 'Duplicate the template instead.' : 'Someone whose role may duplicate configurations can duplicate the template instead.'
+            ? `La configuración “${entry.contribution.title}” de la plantilla no se puede leer aquí, y el servidor no creará una configuración con ella. ${
+                canCopy ? 'Duplica la plantilla en su lugar.' : 'Alguien cuyo rol pueda duplicar configuraciones puede duplicar la plantilla en su lugar.'
               }`
-            : `The saved “${entry.contribution.title}” settings can’t be read here, so saving keeps them as they are.`}
+            : `La configuración “${entry.contribution.title}” guardada no se puede leer aquí, así que al guardar se mantendrá tal como está.`}
         </Callout>,
         subtitle,
       );
@@ -302,7 +302,7 @@ export function useConfigSections({
     return card(
       <ExtensionBoundary
         entry={entry}
-        crashNote="Changes made here aren’t saved."
+        crashNote="Los cambios hechos aquí no se guardan."
         onCrash={(isCrashed) => onCrash(entry.key, isCrashed)}
       >
         {createElement(entry.contribution.component, props)}

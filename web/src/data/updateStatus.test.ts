@@ -44,24 +44,24 @@ describe('missedSecurity', () => {
 describe('copy', () => {
   it('joins one, two and three versions', () => {
     expect(joinVersions(['0.1.13'])).toBe('0.1.13');
-    expect(joinVersions(['0.1.13', '0.1.14'])).toBe('0.1.13 and 0.1.14');
-    expect(joinVersions(['0.1.12', '0.1.13', '0.1.14'])).toBe('0.1.12, 0.1.13 and 0.1.14');
+    expect(joinVersions(['0.1.13', '0.1.14'])).toBe('0.1.13 y 0.1.14');
+    expect(joinVersions(['0.1.12', '0.1.13', '0.1.14'])).toBe('0.1.12, 0.1.13 y 0.1.14');
   });
   it('words the sidebar and Overview line', () => {
-    expect(missedSecurityShort(['0.1.13'])).toBe('Includes security fixes from 0.1.13 that this server is missing.');
+    expect(missedSecurityShort(['0.1.13'])).toBe('Incluye correcciones de seguridad de 0.1.13 que le faltan a este servidor.');
     expect(missedSecurityShort(['0.1.13', '0.1.14'])).toBe(
-      'Includes security fixes from 0.1.13 and 0.1.14 that this server is missing.',
+      'Incluye correcciones de seguridad de 0.1.13 y 0.1.14 que le faltan a este servidor.',
     );
     expect(missedSecurityShort(['0.1.12', '0.1.13', '0.1.14'])).toBe(
-      'Includes security fixes from 0.1.12, 0.1.13 and 0.1.14 that this server is missing.',
+      'Incluye correcciones de seguridad de 0.1.12, 0.1.13 y 0.1.14 que le faltan a este servidor.',
     );
   });
   it('words the Updates notice', () => {
     expect(missedSecurityText(['0.1.13'], '0.1.12', '0.1.15')).toBe(
-      '0.1.13 fixed security issues this server doesn’t have yet. It runs 0.1.12, and updating to 0.1.15 includes those fixes.',
+      '0.1.13 corrigió problemas de seguridad que este servidor aún no tiene. Ejecuta 0.1.12 y actualizar a 0.1.15 incluye esas correcciones.',
     );
     expect(missedSecurityText(['0.1.13', '0.1.14'], '0.1.12', '0.1.15')).toBe(
-      '0.1.13 and 0.1.14 fixed security issues this server doesn’t have yet. It runs 0.1.12, and updating to 0.1.15 includes those fixes.',
+      '0.1.13 y 0.1.14 corrigieron problemas de seguridad que este servidor aún no tiene. Ejecuta 0.1.12 y actualizar a 0.1.15 incluye esas correcciones.',
     );
   });
 });
@@ -71,13 +71,13 @@ describe('missedSecurityLink', () => {
   it('links one missed release to its own page', () => {
     expect(missedSecurityLink(['0.1.13'], url)).toEqual({
       href: 'https://github.com/MDMesh-app/MDMesh/releases/tag/v0.1.13',
-      label: 'What 0.1.13 fixed',
+      label: 'Qué corrigió 0.1.13',
     });
   });
   it('links several to the releases list', () => {
     expect(missedSecurityLink(['0.1.13', '0.1.14'], url)).toEqual({
       href: 'https://github.com/MDMesh-app/MDMesh/releases',
-      label: 'Release notes',
+      label: 'Notas de la versión',
     });
   });
   it('follows a fork’s repository', () => {
@@ -102,16 +102,16 @@ describe('missedSecurityLink', () => {
 describe('updatesNavMeta (Settings section list)', () => {
   const apply = (phase: string) => ({ phase, fromVersion: '0.1.12', toVersion: '0.1.15', trigger: 'manual' as const, startedAt: 0, finishedAt: null, error: null });
   it('says "Security fixes" in amber when the update skips security releases', () => {
-    expect(updatesNavMeta(status())).toEqual({ meta: 'Security fixes', metaTone: 'warn' });
+    expect(updatesNavMeta(status())).toEqual({ meta: 'Correcciones de seguridad', metaTone: 'warn' });
   });
   it('says "1 ready" otherwise, and nothing with nothing on offer', () => {
-    expect(updatesNavMeta(status({ missedSecurity: [] }))).toEqual({ meta: '1 ready', metaTone: 'ok' });
+    expect(updatesNavMeta(status({ missedSecurity: [] }))).toEqual({ meta: '1 disponible', metaTone: 'ok' });
     expect(updatesNavMeta(status({ updateAvailable: false }))).toEqual({});
     expect(updatesNavMeta(null)).toEqual({});
   });
   it('puts a running or failed update first', () => {
-    expect(updatesNavMeta(status({ apply: apply('pull') }))).toEqual({ meta: 'Updating', metaTone: 'warn' });
-    expect(updatesNavMeta(status({ apply: apply('rolled_back') }))).toEqual({ meta: 'Failed', metaTone: 'alert' });
-    expect(updatesNavMeta(status({ apply: apply('done') }))).toEqual({ meta: 'Security fixes', metaTone: 'warn' });
+    expect(updatesNavMeta(status({ apply: apply('pull') }))).toEqual({ meta: 'Actualizando', metaTone: 'warn' });
+    expect(updatesNavMeta(status({ apply: apply('rolled_back') }))).toEqual({ meta: 'Fallido', metaTone: 'alert' });
+    expect(updatesNavMeta(status({ apply: apply('done') }))).toEqual({ meta: 'Correcciones de seguridad', metaTone: 'warn' });
   });
 });

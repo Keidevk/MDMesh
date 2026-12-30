@@ -71,7 +71,7 @@ export function useAppScan(number: string | undefined, history: readonly Command
     setQueued(null);
     setTimedOut(false);
     try {
-      await queue('App scan', () => ({ type: 'apps.scan' }), (cmdId) => {
+      await queue('Escaneo de aplicaciones', () => ({ type: 'apps.scan' }), (cmdId) => {
         if (mine === seq.current && cmdId != null) setQueued(String(cmdId));
       });
     } finally {
@@ -85,22 +85,22 @@ export function useAppScan(number: string | undefined, history: readonly Command
       progress?.state === 'failed'
         ? progress.reason
         : waiting && timedOut
-          ? 'Timed out waiting for the device (is it online?)'
+          ? 'Se agotó el tiempo de espera del dispositivo (¿está en línea?)'
           : null,
     start: () => void start(),
   };
 }
 
 const COLUMNS: ReadonlyArray<Column<AppInfo>> = [
-  { key: 'app', header: 'App', cell: (a) => a.label },
-  { key: 'pkg', header: 'Package', cell: (a) => a.pkg, mono: true },
+  { key: 'app', header: 'Aplicación', cell: (a) => a.label },
+  { key: 'pkg', header: 'Paquete', cell: (a) => a.pkg, mono: true },
   {
     key: 'version',
-    header: 'Version',
+    header: 'Versión',
     cell: (a) => `${a.versionName ?? DASH}${a.versionCode != null ? ` (${a.versionCode})` : ''}`,
     mono: true,
   },
-  { key: 'type', header: 'Type', cell: (a) => (a.system ? 'System' : 'User') },
+  { key: 'type', header: 'Tipo', cell: (a) => (a.system ? 'Sistema' : 'Usuario') },
 ];
 
 function downloadCsv(name: string, text: string) {
@@ -142,11 +142,11 @@ export function AppsTab({
   let empty: { title: string; text?: string } | null = null;
   if (!latest) {
     empty = {
-      title: 'No recent scan',
-      text: `The device’s recent commands hold no finished app scan.${scan ? ' Scan now asks it for its apps.' : ''}`,
+      title: 'Sin escaneo reciente',
+      text: `Los comandos recientes del dispositivo no incluyen un escaneo de aplicaciones finalizado.${scan ? ' Usa «Escanear ahora» para solicitarlas al dispositivo.' : ''}`,
     };
   } else if (all.length === 0) {
-    empty = { title: 'The last scan listed no apps', text: scan ? 'Give the device a moment after an update, then scan again.' : undefined };
+    empty = { title: 'El último escaneo no listó aplicaciones', text: scan ? 'Espera un momento después de una actualización y vuelve a escanear.' : undefined };
   }
 
   return (
@@ -154,17 +154,17 @@ export function AppsTab({
       <CardHeader
         inset
         spacing={8}
-        title="Installed apps"
+        title="Aplicaciones instaladas"
         titleId={titleId}
-        subtitle="The apps with a launcher icon, from the device’s latest scan."
+        subtitle="Las aplicaciones con icono en el lanzador, del último escaneo del dispositivo."
         actions={
           <>
             {latest ? (
               <span className="v2-device-meta">
-                {counted} app{counted === 1 ? '' : 's'}
+                {counted} {counted === 1 ? 'aplicación' : 'aplicaciones'}
                 {latest.scannedAt ? (
                   <>
-                    {' · scanned '}
+                    {' · escaneado '}
                     <RelativeTime value={latest.scannedAt} />
                   </>
                 ) : null}
@@ -172,15 +172,15 @@ export function AppsTab({
             ) : null}
             {/* X7: nothing to export until a scan lists apps. */}
             {all.length ? (
-              <Tooltip content="All apps, system ones included">
+              <Tooltip content="Todas las aplicaciones, incluidas las del sistema">
                 <Button size="sm" icon={<IconDownload size={16} />} onClick={() => downloadCsv(`apps-${number}.csv`, appsCsv(all))}>
-                  Export CSV
+                  Exportar CSV
                 </Button>
               </Tooltip>
             ) : null}
             {scan ? (
               <Button size="sm" icon={<IconSync />} disabled={scan.scanning} onClick={scan.start}>
-                {scan.scanning ? 'Scanning…' : 'Scan now'}
+                {scan.scanning ? 'Escaneando…' : 'Escanear ahora'}
               </Button>
             ) : null}
           </>
@@ -195,25 +195,25 @@ export function AppsTab({
           ) : null}
           {scan?.scanning ? (
             <p className="v2-device-meta" role="status">
-              Asking the device for its apps…
+              Solicitando las aplicaciones al dispositivo…
             </p>
           ) : null}
           {all.length ? (
             <div className="v2-device-apps__tools">
               <SearchInput
                 className="v2-device-apps__search"
-                aria-label="Search apps"
-                placeholder="Search name or package"
+                aria-label="Buscar aplicaciones"
+                placeholder="Buscar nombre o paquete"
                 value={query}
                 onChange={setQuery}
               />
-              <Checkbox label="Show system apps" checked={showSystem} onChange={(e) => setShowSystem(e.target.checked)} />
+              <Checkbox label="Mostrar aplicaciones del sistema" checked={showSystem} onChange={(e) => setShowSystem(e.target.checked)} />
             </div>
           ) : null}
         </div>
       ) : null}
       {!loaded && !all.length ? (
-        <SkeletonRows compact count={5} label="Loading the last scan" />
+        <SkeletonRows compact count={5} label="Cargando el último escaneo" />
       ) : empty ? (
         <div className="v2-device-cmds__empty">
           <EmptyState bare icon={<IconApps />} title={empty.title}>
@@ -222,12 +222,12 @@ export function AppsTab({
         </div>
       ) : (
         <Table
-          aria-label="Installed apps"
+          aria-label="Aplicaciones instaladas"
           columns={COLUMNS}
           rows={shown}
           rowKey={(a) => a.pkg}
           minWidth={560}
-          empty={`No apps match.${systemHidden ? ' System apps are hidden.' : ''}`}
+          empty={`No hay aplicaciones que coincidan.${systemHidden ? ' Las aplicaciones del sistema están ocultas.' : ''}`}
         />
       )}
     </Card>

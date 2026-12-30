@@ -27,24 +27,24 @@ export function PageCrash({ error, onRetry }: { error: unknown; onRetry: () => v
     <Card role="alert">
       <EmptyState
         icon={<IconWarning size={18} />}
-        title={chunk ? 'Couldn’t load this page' : 'This page ran into a problem'}
+        title={chunk ? 'No se pudo cargar esta página' : 'Esta página tuvo un problema'}
         action={
           chunk ? (
             <Button variant="primary" size="lg" onClick={() => window.location.reload()}>
-              Reload
+              Recargar
             </Button>
           ) : (
             <Button variant="primary" size="lg" onClick={onRetry}>
-              Retry
+              Reintentar
             </Button>
           )
         }
       >
         {chunk
-          ? 'The console was probably updated while this tab was open. Reload to get the current version.'
+          ? 'Es probable que la consola se haya actualizado mientras esta pestaña estaba abierta. Recarga para obtener la versión actual.'
           : import.meta.env.DEV
             ? detail
-            : 'The rest of the console still works. Retry, or reload the page.'}
+            : 'El resto de la consola sigue funcionando. Reintenta o recarga la página.'}
       </EmptyState>
     </Card>
   );

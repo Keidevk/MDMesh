@@ -28,7 +28,7 @@ export const hasNoPin = (c: Configuration) => c.kioskMode === true && !c.passwor
 /** The exit PIN rule, as the server checks it (KioskExitPin): 6 to 12 digits, or no PIN. */
 export const EXIT_PIN_MIN = 6;
 export const EXIT_PIN_MAX = 12;
-export const EXIT_PIN_RULE = `The exit PIN must be ${EXIT_PIN_MIN} to ${EXIT_PIN_MAX} digits, or empty for no exit on the device.`;
+export const EXIT_PIN_RULE = `El PIN de salida debe tener entre ${EXIT_PIN_MIN} y ${EXIT_PIN_MAX} dígitos, o estar vacío para no tener salida en el dispositivo.`;
 
 const pinText = (pin: unknown): string => (pin == null ? '' : String(pin));
 
@@ -85,7 +85,7 @@ export const NEW_CONFIG_DEFAULTS: Partial<Configuration> = {
  */
 export function cloneForNew(base: Configuration | null, baseApps?: ConfigApp[]): Configuration {
   if (!base) return { ...NEW_CONFIG_DEFAULTS, name: '', applications: [] } as Configuration;
-  const c: Configuration = { ...base, name: `${base.name} copy` };
+  const c: Configuration = { ...base, name: `${base.name} copia` };
   delete c.id;
   delete c.qrCodeKey;
   // The server treats an omitted action as an older client's "keep the stored value" request. A new

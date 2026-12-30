@@ -149,14 +149,14 @@ export function OverviewPage() {
   return (
     <CoreOverviewProvider parts={core}>
       <PageHeader
-        title="Overview"
+        title="Resumen"
         subtitle={showSubtitle ? <Subtitle data={data} counts={counts} now={now} /> : null}
         actions={
           <>
             <UpdatedAt loadedAt={data.loadedAt} failed={!!data.error} />
             {canEnroll ? (
               <ButtonLink to={paths.enroll} variant="primary" size="lg" icon={<IconPlus />}>
-                Enroll device
+                Inscribir dispositivo
               </ButtonLink>
             ) : null}
           </>
@@ -165,8 +165,8 @@ export function OverviewPage() {
 
       {data.error ? (
         <ErrorState
-          thing="the fleet"
-          detail={[data.error === LOAD_DEVICES_FAILED ? null : data.error, data.loadedAt !== null ? 'Showing the last data loaded.' : null]
+          thing="la flota"
+          detail={[data.error === LOAD_DEVICES_FAILED ? null : data.error, data.loadedAt !== null ? 'Mostrando los últimos datos cargados.' : null]
             .filter(Boolean)
             .join(' ') || undefined}
           onRetry={data.refresh}
@@ -177,30 +177,30 @@ export function OverviewPage() {
       {firstRun ? (
         <Card aria-labelledby="v2-ov-first" className="v2-ov-first">
           <CardHeader
-            title="Enroll your first device"
+            title="Inscribe tu primer dispositivo"
             titleId="v2-ov-first"
-            subtitle="The fleet, its health and its activity show here once a device reports in."
+            subtitle="La flota, su estado y su actividad aparecerán aquí cuando un dispositivo informe."
           />
           <NumberedSteps
             steps={[
               <>
-                Pick what new devices get in <Link to={paths.configurations}>Configurations</Link> (the default one works to
-                start).
+                Elige lo que recibirán los dispositivos nuevos en <Link to={paths.configurations}>Configuraciones</Link> (la predeterminada funciona para
+                empezar).
               </>,
-              <>Make an enrollment code on the Enroll page.</>,
-              <>Factory-reset the device and scan the code at its welcome screen, or type the token on a device that's set up.</>,
+              <>Crea un código de inscripción en la página Inscribir.</>,
+              <>Restablece el dispositivo de fábrica y escanea el código en su pantalla de bienvenida, o escribe el token en un dispositivo ya configurado.</>,
             ]}
           />
           <div>
             <ButtonLink to={paths.enroll} variant="primary" icon={<IconPlus />}>
-              Enroll device
+              Inscribir dispositivo
             </ButtonLink>
           </div>
         </Card>
       ) : null}
       {/* First run hides the fleet and core's stats (all zeros), not an extension's: those may be about anything. */}
       {firstRun && extensionStats ? (
-        <Card aria-label="Fleet status" className="v2-ov-stats">
+        <Card aria-label="Estado de la flota" className="v2-ov-stats">
           <StatGrid>
             <OverviewStats extensionsOnly />
           </StatGrid>
@@ -218,11 +218,11 @@ export function OverviewPage() {
               total={unknown ? null : data.total}
               caption={
                 <>
-                  {plural(data.total, 'device enrolled', 'devices enrolled')}
+                  {plural(data.total, 'dispositivo inscrito', 'dispositivos inscritos')}
                   {data.total > devices.length && devices.length > 0 ? (
                     <>
                       {' '}
-                      · status of the first <Num>{devices.length}</Num>
+                      · estado de los primeros <Num>{devices.length}</Num>
                     </>
                   ) : null}
                   {/* Beside the total, not in the bar and legend: a wiped device is enrolled but no longer reports. */}
@@ -230,27 +230,27 @@ export function OverviewPage() {
                     <>
                       {' · '}
                       <Link to={`${paths.devices}?status=wiped`}>
-                        <Num>{counts.wiped}</Num> wiped
+                        <Num>{counts.wiped}</Num> {counts.wiped === 1 ? 'borrado' : 'borrados'}
                       </Link>
                     </>
                   ) : null}
                 </>
               }
               legend={[
-                { key: 'online', label: 'Online', count: counts.online, tone: 'ok', to: `${paths.devices}?status=online` },
+                { key: 'online', label: 'En línea', count: counts.online, tone: 'ok', to: `${paths.devices}?status=online` },
                 {
                   key: 'attention',
-                  label: 'Needs attention',
+                  label: 'Requiere atención',
                   count: counts.attention,
                   tone: 'warn',
                   to: `${paths.devices}?status=attention`,
                 },
-                { key: 'offline', label: 'Offline', count: counts.offline, tone: 'idle', to: `${paths.devices}?status=offline` },
+                { key: 'offline', label: 'Sin conexión', count: counts.offline, tone: 'idle', to: `${paths.devices}?status=offline` },
               ]}
             />
           </GridCell>
           <GridCell span={4}>
-            <Card aria-label="Fleet status" className="v2-ov-stats">
+            <Card aria-label="Estado de la flota" className="v2-ov-stats">
               <StatGrid>
                 <OverviewStats />
               </StatGrid>
@@ -270,36 +270,36 @@ function Subtitle({ data, counts, now }: { data: OverviewData; counts: Counts; n
   const { devices, issues, syncCheck } = data;
   // Wiped devices are left out: they no longer report, so they are neither healthy nor offline.
   const shown = devices.length - counts.wiped;
-  if (devices.length === 0) return <>No devices enrolled yet. Enroll one to see it here.</>;
-  if (shown === 0) return <>Every enrolled device was wiped.</>;
+  if (devices.length === 0) return <>Aún no hay dispositivos inscritos. Inscribe uno para verlo aquí.</>;
+  if (shown === 0) return <>Se borraron todos los dispositivos inscritos.</>;
 
   if (counts.attention === 0 && counts.offline === 0) {
-    if (syncCheck === 'complete') return <>Every device is online and in sync.</>;
-    if (syncCheck === 'pending') return <>Every device is online. Checking configuration sync…</>;
-    if (syncCheck === 'failed') return <>Every device is online. Configuration sync could not be checked.</>;
-    return <>Every device is online. Configuration sync was only partly checked.</>;
+    if (syncCheck === 'complete') return <>Todos los dispositivos están en línea y sincronizados.</>;
+    if (syncCheck === 'pending') return <>Todos los dispositivos están en línea. Verificando la sincronización de la configuración…</>;
+    if (syncCheck === 'failed') return <>Todos los dispositivos están en línea. No se pudo verificar la sincronización de la configuración.</>;
+    return <>Todos los dispositivos están en línea. La sincronización de la configuración solo se verificó parcialmente.</>;
   }
 
-  const lead = counts.online * 2 >= shown ? 'Most of the fleet is healthy. ' : '';
+  const lead = counts.online * 2 >= shown ? 'La mayor parte de la flota está sana. ' : '';
   if (counts.attention === 0) {
     return (
       <>
         {lead}
-        <Num>{counts.offline}</Num> {plural(counts.offline, 'device is', 'devices are')} offline.
+        <Num>{counts.offline}</Num> {plural(counts.offline, 'dispositivo está', 'dispositivos están')} sin conexión.
       </>
     );
   }
   const n = counts.attention;
   const reason = topReason(devices, issues, now);
-  const why = reason ? `, ${reason.share === 'all' ? 'all' : 'mostly'} for ${reason.phrase}` : '';
+  const why = reason ? `, ${reason.share === 'all' ? 'todos' : 'en su mayoría'} por ${reason.phrase}` : '';
   return (
     <>
       {lead}
-      {syncCheck === 'partial' ? 'At least ' : null}
-      <Num>{n}</Num> {plural(n, 'device needs', 'devices need')} attention{why}
+      {syncCheck === 'partial' ? 'Al menos ' : null}
+      <Num>{n}</Num> {plural(n, 'dispositivo requiere', 'dispositivos requieren')} atención{why}
       {counts.offline > 0 ? (
         <>
-          , and <Num>{counts.offline}</Num> {plural(counts.offline, 'is', 'are')} offline
+          , y <Num>{counts.offline}</Num> {plural(counts.offline, 'está', 'están')} sin conexión
         </>
       ) : null}
       .
@@ -313,7 +313,7 @@ function UpdatedAt({ loadedAt, failed }: { loadedAt: number | null; failed: bool
   return (
     <span className="v2-ov-updated">
       <StatusDot tone={failed ? 'warn' : 'ok'} size={7} />
-      <RelativeTime value={loadedAt} seconds prefix="Updated " />
+      <RelativeTime value={loadedAt} seconds prefix="Actualizado " />
     </span>
   );
 }
@@ -324,9 +324,9 @@ function SyncStat({ summary, failed }: { summary: ConfigSyncSummary[] | null; fa
   if (!summary) {
     return (
       <StatCell
-        label="Configuration in sync"
+        label="Configuración sincronizada"
         value="—"
-        notes={[failed ? { text: 'Could not be checked', tone: 'alert' } : { text: 'Checking…' }]}
+        notes={[failed ? { text: 'No se pudo verificar', tone: 'alert' } : { text: 'Verificando…' }]}
       />
     );
   }
@@ -341,27 +341,27 @@ function SyncStat({ summary, failed }: { summary: ConfigSyncSummary[] | null; fa
     { total: 0, inSync: 0, outOfSync: 0, unsupported: 0, neverSeen: 0 },
   );
   const notes: StatNote[] = [];
-  if (t.outOfSync > 0) notes.push({ text: `${t.outOfSync} out of sync`, tone: 'warn' });
-  if (t.unsupported > 0) notes.push({ text: `${t.unsupported} agent too old`, tone: 'warn' });
-  if (t.neverSeen > 0) notes.push({ text: `${t.neverSeen} not reported` });
-  if (t.total === 0) notes.push({ text: 'No device has a configuration' });
-  else if (notes.length === 0) notes.push({ text: 'All in sync', tone: 'ok' });
-  return <StatCell label="Configuration in sync" value={t.inSync} of={`/${t.total}`} notes={notes.slice(0, 2)} />;
+  if (t.outOfSync > 0) notes.push({ text: `${t.outOfSync} fuera de sincronía`, tone: 'warn' });
+  if (t.unsupported > 0) notes.push({ text: `${t.unsupported} agente demasiado antiguo`, tone: 'warn' });
+  if (t.neverSeen > 0) notes.push({ text: `${t.neverSeen} sin reportar` });
+  if (t.total === 0) notes.push({ text: 'Ningún dispositivo tiene configuración' });
+  else if (notes.length === 0) notes.push({ text: 'Todo sincronizado', tone: 'ok' });
+  return <StatCell label="Configuración sincronizada" value={t.inSync} of={`/${t.total}`} notes={notes.slice(0, 2)} />;
 }
 
 /** While an agent rollout runs: devices updated in its current stage (Settings → Agent rollout has the controls). */
 function RolloutStat({ rollout }: { rollout: ActiveRollout }) {
   const fleet = rollout.stage === 'fleet' ? rollout.progress.fleet : null;
   const c = fleet ?? rollout.progress.canary;
-  const notes: StatNote[] = [{ text: fleet ? 'Rolling out to the fleet' : 'Canary devices first' }];
-  if (c.pending > 0) notes.push({ text: `${c.pending} installing`, tone: 'warn' });
-  else if (c.outstanding > 0) notes.push({ text: `${c.outstanding} queued` });
-  else if (c.ineligible > 0) notes.push({ text: `${c.ineligible} too old to update` });
+  const notes: StatNote[] = [{ text: fleet ? 'Desplegando en la flota' : 'Primero dispositivos canario' }];
+  if (c.pending > 0) notes.push({ text: `${c.pending} instalando`, tone: 'warn' });
+  else if (c.outstanding > 0) notes.push({ text: `${c.outstanding} en cola` });
+  else if (c.ineligible > 0) notes.push({ text: `${c.ineligible} demasiado antiguo para actualizar` });
   return (
     <StatCell
       label={
         <Link to={SETTINGS_ROLLOUT} className="v2-ov-statlink">
-          Agent {rollout.targetVersion} rollout
+          Despliegue del agente {rollout.targetVersion}
         </Link>
       }
       value={c.updated}
@@ -403,9 +403,9 @@ function NeedsAttention({
     try {
       const { connected } = await forceSync(d.number);
       if (connected === false) toast.push('warn', ...notConnected(deviceDisplayId(d), 'sync'));
-      else toast.push('ok', 'Sync requested', `${deviceDisplayId(d)} checks in now and picks up its configuration.`);
+      else toast.push('ok', 'Sincronización solicitada', `${deviceDisplayId(d)} se comunica ahora y recibe su configuración.`);
     } catch (e) {
-      toast.push('err', 'Sync failed', e instanceof Error ? e.message : '');
+      toast.push('err', 'La sincronización falló', e instanceof Error ? e.message : '');
     } finally {
       setBusy((b) => ({ ...b, [d.number]: false }));
     }
@@ -420,14 +420,14 @@ function NeedsAttention({
     let action: ReactNode;
     if (r.action === 'sync' && canEdit) {
       action = (
-        <Button size="sm" disabled={!!busy[d.number]} aria-label={`Sync now: ${name}`} onClick={() => void syncNow(d)}>
-          {busy[d.number] ? 'Syncing…' : 'Sync now'}
+        <Button size="sm" disabled={!!busy[d.number]} aria-label={`Sincronizar ahora: ${name}`} onClick={() => void syncNow(d)}>
+          {busy[d.number] ? 'Sincronizando…' : 'Sincronizar ahora'}
         </Button>
       );
     } else if (r.action === 'agent' && canEdit) {
       action = (
-        <ButtonLink size="sm" to={SETTINGS_ROLLOUT} aria-label={`Update agent: ${name}`}>
-          Update agent
+        <ButtonLink size="sm" to={SETTINGS_ROLLOUT} aria-label={`Actualizar agente: ${name}`}>
+          Actualizar agente
         </ButtonLink>
       );
     }
@@ -450,44 +450,44 @@ function NeedsAttention({
   });
 
   let body: ReactNode;
-  if (loading) body = <SkeletonRows count={5} label="Loading devices that need attention…" />;
+  if (loading) body = <SkeletonRows count={5} label="Cargando dispositivos que requieren atención…" />;
   else if (unknown)
     body = (
-      <EmptyState bare title="Not known">
-        The devices couldn’t be loaded, so it isn’t known which need attention.
+      <EmptyState bare title="Desconocido">
+        No se pudieron cargar los dispositivos, así que no se sabe cuáles requieren atención.
       </EmptyState>
     );
   else if (!hasDevices)
     body = (
-      <EmptyState bare title="No devices yet">
-        Devices that are offline or whose configuration didn’t apply show up here.
+      <EmptyState bare title="Aún no hay dispositivos">
+        Los dispositivos sin conexión o cuya configuración no se aplicó aparecen aquí.
       </EmptyState>
     );
   else if (allWiped)
     body = (
-      <EmptyState bare title="No active devices">
-        Every enrolled device was wiped.
+      <EmptyState bare title="No hay dispositivos activos">
+        Se borraron todos los dispositivos inscritos.
       </EmptyState>
     );
   else if (items.length === 0)
     body = (
-      <EmptyState bare icon={<IconCheck />} title={syncCheck === 'complete' ? 'All clear' : 'All online'}>
+      <EmptyState bare icon={<IconCheck />} title={syncCheck === 'complete' ? 'Todo en orden' : 'Todos en línea'}>
         {syncCheck === 'complete'
-          ? 'Every device is online and in sync.'
+          ? 'Todos los dispositivos están en línea y sincronizados.'
           : syncCheck === 'pending'
-            ? 'Every device is online. Checking configuration sync…'
+            ? 'Todos los dispositivos están en línea. Verificando la sincronización de la configuración…'
             : syncCheck === 'failed'
-              ? 'Every device is online. Configuration sync could not be checked.'
-              : 'Every device is online. Configuration sync was only partly checked.'}
+              ? 'Todos los dispositivos están en línea. No se pudo verificar la sincronización de la configuración.'
+              : 'Todos los dispositivos están en línea. La sincronización de la configuración solo se verificó parcialmente.'}
       </EmptyState>
     );
-  else body = <AttentionList aria-label="Devices that need attention" items={items} />;
+  else body = <AttentionList aria-label="Dispositivos que requieren atención" items={items} />;
 
   return (
     <Card padding="list" clip aria-labelledby="v2-ov-att" className="v2-ov-att">
       <CardHeader
         inset
-        title="Needs attention"
+        title="Requiere atención"
         titleId="v2-ov-att"
         actions={
           !loading && rows.length > 0 ? (
@@ -538,7 +538,7 @@ function ByConfiguration({
     for (const s of sums.values()) if (s.total > 0 && configurations[String(s.configurationId)]) ids.add(s.configurationId);
     const out: ConfigRow[] = [...ids].map((id) => {
       const s = sums.get(id);
-      const name = configurations[String(id)]?.name ?? `Configuration ${id}`;
+      const name = configurations[String(id)]?.name ?? `Configuración ${id}`;
       const to = paths.configuration(id);
       if (!s || s.total === 0) {
         return {
@@ -547,15 +547,15 @@ function ByConfiguration({
           to,
           count: byId.get(id) ?? 0,
           segments: [],
-          note: wipedOnlyLine(s) ?? (summary ? 'Sync not reported' : 'Sync status unavailable'),
+          note: wipedOnlyLine(s) ?? (summary ? 'Sincronización sin reportar' : 'Estado de sincronización no disponible'),
           tone: 'muted',
         };
       }
-      const parts = [s.inSync === s.total ? 'All in sync' : `${s.inSync} in sync`];
-      if (s.outOfSync) parts.push(`${s.outOfSync} out of sync`);
-      if (s.unsupported) parts.push(`${s.unsupported} agent too old`);
-      if (s.neverSeen) parts.push(`${s.neverSeen} not reported`);
-      if (s.deferred) parts.push(`${s.deferred} deferred settings`);
+      const parts = [s.inSync === s.total ? 'Todo sincronizado' : `${s.inSync} sincronizados`];
+      if (s.outOfSync) parts.push(`${s.outOfSync} fuera de sincronía`);
+      if (s.unsupported) parts.push(`${s.unsupported} agente demasiado antiguo`);
+      if (s.neverSeen) parts.push(`${s.neverSeen} sin reportar`);
+      if (s.deferred) parts.push(`${s.deferred} configuraciones diferidas`);
       return {
         key: String(id),
         name,
@@ -574,10 +574,10 @@ function ByConfiguration({
     if (none > 0) {
       out.push({
         key: 'none',
-        name: 'No configuration',
+        name: 'Sin configuración',
         count: none,
         segments: [{ value: none, tone: 'pending' }],
-        note: `${none} ${plural(none, 'device has', 'devices have')} nothing assigned`,
+        note: `${none} ${plural(none, 'dispositivo no tiene', 'dispositivos no tienen')} nada asignado`,
         tone: 'muted',
       });
     }
@@ -588,19 +588,19 @@ function ByConfiguration({
     <Card aria-labelledby="v2-ov-cfg">
       <CardHeader
         spacing={8}
-        title="By configuration"
+        title="Por configuración"
         titleId="v2-ov-cfg"
-        actions={<Link to={paths.configurations}>Manage</Link>}
+        actions={<Link to={paths.configurations}>Gestionar</Link>}
       />
       {loading ? (
-        <SkeletonFacts count={3} label="Loading configurations…" />
+        <SkeletonFacts count={3} label="Cargando configuraciones…" />
       ) : unknown ? (
-        <EmptyState bare title="Not known">
-          The devices couldn’t be loaded.
+        <EmptyState bare title="Desconocido">
+          No se pudieron cargar los dispositivos.
         </EmptyState>
       ) : rows.length === 0 ? (
-        <EmptyState bare title="No devices yet">
-          Devices are counted here by the configuration they use.
+        <EmptyState bare title="Aún no hay dispositivos">
+          Aquí se cuentan los dispositivos según la configuración que usan.
         </EmptyState>
       ) : (
         <ul className="v2-ov-cfgs">
@@ -632,9 +632,9 @@ type ActivityFilter = 'all' | 'commands' | 'events';
 
 
 const FILTERS: ReadonlyArray<{ value: ActivityFilter; label: string }> = [
-  { value: 'all', label: 'All' },
-  { value: 'commands', label: 'Commands' },
-  { value: 'events', label: 'Device events' },
+  { value: 'all', label: 'Todo' },
+  { value: 'commands', label: 'Comandos' },
+  { value: 'events', label: 'Eventos del dispositivo' },
 ];
 
 function RecentActivity({
@@ -656,22 +656,22 @@ function RecentActivity({
   let body: ReactNode;
   if (unknown)
     body = (
-      <EmptyState bare title="Not known">
-        The devices couldn’t be loaded, so their recent activity isn’t known.
+      <EmptyState bare title="Desconocido">
+        No se pudieron cargar los dispositivos, así que no se conoce su actividad reciente.
       </EmptyState>
     );
-  else if (activity === null) body = <SkeletonRows count={6} compact label="Loading activity…" />;
+  else if (activity === null) body = <SkeletonRows count={6} compact label="Cargando actividad…" />;
   else if (rows.length === 0)
     body = (
-      <EmptyState bare title={filter === 'commands' ? 'No command results' : 'No recent events'}>
+      <EmptyState bare title={filter === 'commands' ? 'Sin resultados de comandos' : 'Sin eventos recientes'}>
         {filter === 'commands'
-          ? 'Results of commands run by the most recently seen devices show up here.'
-          : 'Events from the most recently seen devices show up here.'}
+          ? 'Los resultados de comandos ejecutados por los dispositivos vistos más recientemente aparecen aquí.'
+          : 'Los eventos de los dispositivos vistos más recientemente aparecen aquí.'}
       </EmptyState>
     );
   else
     body = (
-      <ActivityList aria-label="Recent activity">
+      <ActivityList aria-label="Actividad reciente">
         {rows.map((a) => {
           const v = eventView(a.ev, appNames, a.commands);
           return (
@@ -694,9 +694,9 @@ function RecentActivity({
     <Card padding="list" clip aria-labelledby="v2-ov-act">
       <CardHeader
         inset
-        title="Recent activity"
+        title="Actividad reciente"
         titleId="v2-ov-act"
-        actions={<Segmented size="sm" aria-label="Filter activity" options={FILTERS} value={filter} onChange={setFilter} />}
+        actions={<Segmented size="sm" aria-label="Filtrar actividad" options={FILTERS} value={filter} onChange={setFilter} />}
       />
       {body}
     </Card>

@@ -25,7 +25,7 @@ function renderProvider() {
   return { ...view, api };
 }
 
-const stack = () => screen.getByRole('region', { name: 'Notifications' });
+const stack = () => screen.getByRole('region', { name: 'Notificaciones' });
 const toastTitles = () =>
   Array.from(stack().querySelectorAll('.toast .t-title')).map((t) => t.firstChild?.textContent);
 /** The toast titled `title` on screen (not its announcement), or null. */
@@ -72,7 +72,7 @@ describe('ToastProvider', () => {
     // No live region inside another (a failure would be read twice).
     expect(stack().querySelectorAll('[aria-live] [aria-live], [aria-live] [role=alert], [aria-live] [role=status]')).toHaveLength(0);
     // The dismiss button's name doesn't repeat the message into the live region.
-    expect(screen.getAllByRole('button', { name: 'Dismiss' })).toHaveLength(2);
+    expect(screen.getAllByRole('button', { name: 'Descartar' })).toHaveLength(2);
   });
 
   it('keeps a failure for 30 seconds, then lets it go', () => {
@@ -103,7 +103,7 @@ describe('ToastProvider', () => {
     act(() => api.push('err', 'Could not save', ''));
     hover(true);
     fireEvent.pointerEnter(stack());
-    fireEvent.click(screen.getByRole('button', { name: 'Dismiss' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Descartar' }));
     hover(false); // the toast under the pointer is gone; no pointerleave ever comes
     act(() => api.push('ok', 'Saved', ''));
     act(() => vi.advanceTimersByTime(5000));
@@ -116,7 +116,7 @@ describe('ToastProvider', () => {
     const save = screen.getByRole('button', { name: 'Save' });
     save.focus();
     act(() => api.push('err', 'Could not save', ''));
-    const close = screen.getByRole('button', { name: 'Dismiss' });
+    const close = screen.getByRole('button', { name: 'Descartar' });
     act(() => close.focus());
     fireEvent.click(close);
     expect(document.activeElement).toBe(save);
@@ -129,7 +129,7 @@ describe('ToastProvider', () => {
     const { api } = renderProvider();
     act(() => api.push('err', 'First', ''));
     act(() => api.push('err', 'Second', ''));
-    const [first, second] = screen.getAllByRole('button', { name: 'Dismiss' });
+    const [first, second] = screen.getAllByRole('button', { name: 'Descartar' });
     act(() => first.focus());
     fireEvent.click(first);
     expect(document.activeElement).toBe(second);
@@ -142,7 +142,7 @@ describe('ToastProvider', () => {
     save.focus();
     act(() => api.push('err', 'First', ''));
     act(() => api.push('err', 'Second', ''));
-    const [first] = screen.getAllByRole('button', { name: 'Dismiss' });
+    const [first] = screen.getAllByRole('button', { name: 'Descartar' });
     // A mouse press focuses the button (Chromium), then the click comes with detail 1.
     act(() => first.focus());
     fireEvent.click(first, { detail: 1 });
@@ -160,13 +160,13 @@ describe('ToastProvider', () => {
     act(() => api.push('err', 'First', ''));
     act(() => api.push('err', 'Second', ''));
     window.scrollY = 0;
-    const [first] = screen.getAllByRole('button', { name: 'Dismiss' });
+    const [first] = screen.getAllByRole('button', { name: 'Descartar' });
     act(() => first.focus());
     fireEvent.click(first, { detail: 1 });
     expect(focus).toHaveBeenLastCalledWith({ preventScroll: true });
     expect(window.scrollY).toBe(0);
     // Keyboard, last toast: back where focus came from, scrolled into view as usual.
-    const [last] = screen.getAllByRole('button', { name: 'Dismiss' });
+    const [last] = screen.getAllByRole('button', { name: 'Descartar' });
     act(() => last.focus());
     fireEvent.click(last);
     expect(focus).toHaveBeenLastCalledWith();
@@ -179,17 +179,17 @@ describe('ToastProvider', () => {
     const { api } = renderProvider();
     for (const t of ['One', 'Two', 'Three']) act(() => api.push('err', t, ''));
     expect(toastTitles()).toEqual(['Two', 'Three']);
-    expect(stack().textContent).toContain('1 more');
+    expect(stack().textContent).toContain('1 más');
   });
 
   it('a mouse dismiss with nothing focused before blurs the button', () => {
     const { api } = renderProvider();
     act(() => api.push('err', 'First', ''));
     act(() => api.push('err', 'Second', ''));
-    const [first] = screen.getAllByRole('button', { name: 'Dismiss' });
+    const [first] = screen.getAllByRole('button', { name: 'Descartar' });
     act(() => first.focus());
     fireEvent.click(first, { detail: 1 });
-    expect(screen.getByRole('region', { name: 'Notifications' }).contains(document.activeElement)).toBe(false);
+    expect(screen.getByRole('region', { name: 'Notificaciones' }).contains(document.activeElement)).toBe(false);
   });
 
   it('a newer toast moving into view from "N more" is not announced again', () => {
@@ -198,7 +198,7 @@ describe('ToastProvider', () => {
     const polite = stack().querySelector<HTMLElement>('[aria-live=polite]')!;
     const watch = new MutationObserver(() => {});
     watch.observe(polite, { childList: true, subtree: true });
-    const dismissFour = screen.getAllByRole('button', { name: 'Dismiss' }).pop()!;
+    const dismissFour = screen.getAllByRole('button', { name: 'Descartar' }).pop()!;
     fireEvent.click(dismissFour);
     expect(toastTitles()).toEqual(['One', 'Two', 'Three']);
     const added = watch.takeRecords().flatMap((r) => Array.from(r.addedNodes, (n) => n.textContent ?? ''));
@@ -209,7 +209,7 @@ describe('ToastProvider', () => {
   it('Escape dismisses the toast that has focus', () => {
     const { api } = renderProvider();
     act(() => api.push('err', 'Could not save', ''));
-    const close = screen.getByRole('button', { name: 'Dismiss' });
+    const close = screen.getByRole('button', { name: 'Descartar' });
     act(() => close.focus());
     fireEvent.keyDown(close, { key: 'Escape' });
     expect(toastNode('Could not save')).toBeNull();
@@ -231,8 +231,8 @@ describe('ToastProvider', () => {
     const { api } = renderProvider();
     for (const t of ['One', 'Two', 'Three', 'Four', 'Five']) act(() => api.push('err', t, ''));
     expect(toastTitles()).toEqual(['Three', 'Four', 'Five']);
-    expect(stack().textContent).toContain('2 more');
-    fireEvent.click(screen.getByRole('button', { name: 'Dismiss all' }));
+    expect(stack().textContent).toContain('2 más');
+    fireEvent.click(screen.getByRole('button', { name: 'Descartar todas' }));
     expect(toastTitles()).toEqual([]);
   });
 
@@ -257,9 +257,9 @@ describe('ToastProvider', () => {
     act(() => api.push('ok', 'Saved', ''));
     for (const t of ['A', 'B', 'C']) act(() => api.push('err', t, ''));
     expect(toastTitles()).toEqual(['A', 'B', 'C']);
-    expect(stack().textContent).toContain('1 more');
+    expect(stack().textContent).toContain('1 más');
     act(() => vi.advanceTimersByTime(5000));
-    expect(stack().textContent).not.toContain('more');
+    expect(stack().textContent).not.toContain('más');
     // The failures go after their 30 s; "Saved" does not turn up after them.
     act(() => vi.advanceTimersByTime(25_000));
     expect(toastTitles()).toEqual([]);
@@ -277,19 +277,19 @@ describe('ToastProvider', () => {
   it('a new toast never pushes the focused one out of view', () => {
     const { api } = renderProvider();
     for (const t of ['One', 'Two', 'Three']) act(() => api.push('err', t, ''));
-    const one = screen.getAllByRole('button', { name: 'Dismiss' })[0];
+    const one = screen.getAllByRole('button', { name: 'Descartar' })[0];
     act(() => one.focus());
     act(() => api.push('err', 'Four', ''));
     expect(toastTitles()).toContain('One');
     expect(document.activeElement).toBe(one);
-    expect(stack().textContent).toContain('1 more');
+    expect(stack().textContent).toContain('1 más');
   });
 
   it('a repeat of the focused message keeps keyboard focus on it', () => {
     const { api } = renderProvider();
     act(() => api.push('err', 'Name required', ''));
-    act(() => screen.getByRole('button', { name: 'Dismiss' }).focus());
+    act(() => screen.getByRole('button', { name: 'Descartar' }).focus());
     act(() => api.push('err', 'Name required', ''));
-    expect(document.activeElement).toBe(screen.getByRole('button', { name: 'Dismiss' }));
+    expect(document.activeElement).toBe(screen.getByRole('button', { name: 'Descartar' }));
   });
 });

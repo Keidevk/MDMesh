@@ -4,12 +4,12 @@ import { isApplyTerminal, type UpdateStatus } from '../api/updates';
 
 /** The live line for each apply phase (the v0.3 console's UpdateBanner wording). */
 export const APPLY_PHASE_LABEL: Readonly<Record<string, string>> = {
-  authorizing: 'Authorizing…',
-  backup: 'Backing up the database…',
-  pull: 'Downloading the new images…',
-  recreate: 'Restarting services…',
-  healthcheck: 'Checking health…',
-  rollback: 'Rolling back…',
+  authorizing: 'Autorizando…',
+  backup: 'Respaldando la base de datos…',
+  pull: 'Descargando las nuevas imágenes…',
+  recreate: 'Reiniciando servicios…',
+  healthcheck: 'Verificando el estado…',
+  rollback: 'Revirtiendo…',
 };
 
 export const applyPhaseLabel = (phase: string): string => APPLY_PHASE_LABEL[phase] ?? phase;
@@ -47,16 +47,16 @@ export function missedSecurity(s: UpdateStatus | null | undefined): string[] {
 /** "0.1.13", "0.1.13 and 0.1.14", "0.1.12, 0.1.13 and 0.1.14". */
 export function joinVersions(vs: readonly string[]): string {
   if (vs.length <= 1) return vs[0] ?? '';
-  return `${vs.slice(0, -1).join(', ')} and ${vs[vs.length - 1]}`;
+  return `${vs.slice(0, -1).join(', ')} y ${vs[vs.length - 1]}`;
 }
 
 /** The line under an update that skips security releases (the sidebar card, the Overview's Server card). */
 export const missedSecurityShort = (vs: readonly string[]): string =>
-  `Includes security fixes from ${joinVersions(vs)} that this server is missing.`;
+  `Incluye correcciones de seguridad de ${joinVersions(vs)} que le faltan a este servidor.`;
 
 /** Settings → Updates: the notice's text. */
 export const missedSecurityText = (vs: readonly string[], current: string, latest: string): string =>
-  `${joinVersions(vs)} fixed security issues this server doesn’t have yet. It runs ${current}, and updating to ${latest} includes those fixes.`;
+  `${joinVersions(vs)} ${vs.length === 1 ? 'corrigió' : 'corrigieron'} problemas de seguridad que este servidor aún no tiene. Ejecuta ${current} y actualizar a ${latest} incluye esas correcciones.`;
 
 /** The GitHub repository page a release link belongs to (`https://github.com/<owner>/<repo>`), or null. */
 function releaseRepo(releaseUrl: string | null | undefined): string | null {
@@ -79,16 +79,16 @@ export function missedSecurityLink(
   const repo = releaseRepo(releaseUrl);
   if (!repo || vs.length === 0) return null;
   return vs.length === 1
-    ? { href: `${repo}/releases/tag/v${vs[0]}`, label: `What ${vs[0]} fixed` }
-    : { href: `${repo}/releases`, label: 'Release notes' };
+    ? { href: `${repo}/releases/tag/v${vs[0]}`, label: `Qué corrigió ${vs[0]}` }
+    : { href: `${repo}/releases`, label: 'Notas de la versión' };
 }
 
 /** Settings' section list: the Updates entry's meta. An apply running or failed comes first; then skipped security
  *  fixes in amber ("Security fixes"), then a plain ready update. */
 export function updatesNavMeta(s: UpdateStatus | null | undefined): { meta?: string; metaTone?: 'ok' | 'warn' | 'alert' } {
   const apply = s?.apply;
-  if (apply && !isApplyTerminal(apply.phase)) return { meta: 'Updating', metaTone: 'warn' };
-  if (apply && (apply.phase === 'failed' || apply.phase === 'rolled_back')) return { meta: 'Failed', metaTone: 'alert' };
-  if (missedSecurity(s).length > 0) return { meta: 'Security fixes', metaTone: 'warn' };
-  return s?.updateAvailable ? { meta: '1 ready', metaTone: 'ok' } : {};
+  if (apply && !isApplyTerminal(apply.phase)) return { meta: 'Actualizando', metaTone: 'warn' };
+  if (apply && (apply.phase === 'failed' || apply.phase === 'rolled_back')) return { meta: 'Fallido', metaTone: 'alert' };
+  if (missedSecurity(s).length > 0) return { meta: 'Correcciones de seguridad', metaTone: 'warn' };
+  return s?.updateAvailable ? { meta: '1 disponible', metaTone: 'ok' } : {};
 }

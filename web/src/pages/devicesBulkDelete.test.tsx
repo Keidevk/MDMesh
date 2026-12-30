@@ -46,7 +46,7 @@ function stub(deleteAnswer: Envelope) {
 // hidden: the open dialog hides the page from the accessibility tree, and the selection behind it still counts.
 const main = () => within(screen.getByRole('main', { hidden: true }));
 const box = (n: number) =>
-  main().getByRole('checkbox', { name: `Select D-${n}`, hidden: true }) as HTMLInputElement;
+  main().getByRole('checkbox', { name: `Seleccionar D-${n}`, hidden: true }) as HTMLInputElement;
 const checked = () => [1, 2, 3, 4, 5].filter((n) => box(n).checked);
 
 /** Selects devices 1 to 3 and confirms Delete. @return the dialog */
@@ -54,9 +54,9 @@ async function deleteFirstThree() {
   renderInConsole(<AppRoutes />, { path: '/devices' });
   await main().findByText('Charlie', {}, LOAD);
   for (const n of [1, 2, 3]) fireEvent.click(box(n));
-  fireEvent.click(await screen.findByRole('button', { name: /^Delete/ }));
+  fireEvent.click(await screen.findByRole('button', { name: /^Eliminar/ }));
   const dialog = await screen.findByRole('alertdialog');
-  fireEvent.click(within(dialog).getByRole('button', { name: 'Delete 3 devices' }));
+  fireEvent.click(within(dialog).getByRole('button', { name: 'Eliminar 3 dispositivos' }));
   return dialog;
 }
 
@@ -69,8 +69,8 @@ describe('bulk delete that the server could not finish', () => {
     });
     await deleteFirstThree();
 
-    expect(await screen.findByText('2 devices not deleted', {}, LOAD)).toBeTruthy();
-    expect(screen.getByText('1 device deleted. The other 2 are still selected: delete again to retry.')).toBeTruthy();
+    expect(await screen.findByText('2 dispositivos sin eliminar', {}, LOAD)).toBeTruthy();
+    expect(screen.getByText('1 dispositivo eliminado. Los otros 2 siguen seleccionados: elimina de nuevo para reintentar.')).toBeTruthy();
     await waitFor(() => expect(screen.queryByRole('alertdialog')).toBeNull());
     await waitFor(() => expect(checked()).toEqual([2, 3]));
     expect(deletes).toEqual([[1, 2, 3]]);
@@ -84,8 +84,8 @@ describe('bulk delete that the server could not finish', () => {
     });
     const dialog = await deleteFirstThree();
 
-    expect(await screen.findByText('Devices not deleted', {}, LOAD)).toBeTruthy();
-    const retry = within(dialog).getByRole('button', { name: 'Delete 3 devices' }) as HTMLButtonElement;
+    expect(await screen.findByText('Dispositivos no eliminados', {}, LOAD)).toBeTruthy();
+    const retry = within(dialog).getByRole('button', { name: 'Eliminar 3 dispositivos' }) as HTMLButtonElement;
     await waitFor(() => expect(retry.disabled).toBe(false));
     expect(screen.getByRole('alertdialog')).toBe(dialog);
     expect(checked()).toEqual([1, 2, 3]);
@@ -98,7 +98,7 @@ describe('bulk delete that the server could not finish', () => {
     await deleteFirstThree();
 
     expect(
-      await screen.findByText('You can’t change one or more of these devices, so nothing was changed.', {}, LOAD),
+      await screen.findByText('No puedes cambiar uno o más de estos dispositivos, así que no se realizó ningún cambio.', {}, LOAD),
     ).toBeTruthy();
     expect(screen.queryByText('error.permission.denied')).toBeNull();
     expect(screen.getByRole('alertdialog')).toBeTruthy();

@@ -25,11 +25,11 @@ export function ErrorState({
   return (
     <Callout tone="alert" role="alert" icon={<IconAlert />} className={cx('v2-errorstate', className)}>
       <span className="v2-errorstate__text">
-        Couldn’t load {thing}.{detail ? <> {detail}</> : null}
+        No se pudo cargar {thing}.{detail ? <> {detail}</> : null}
       </span>
       {onRetry ? (
         <Button size="sm" onClick={onRetry} disabled={retrying}>
-          {retrying ? 'Retrying…' : 'Retry'}
+          {retrying ? 'Reintentando…' : 'Reintentar'}
         </Button>
       ) : null}
     </Callout>

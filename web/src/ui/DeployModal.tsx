@@ -19,11 +19,11 @@ type Mode = 'device' | 'config';
 
 /** Device check-in recency (the server's statusCode colour) as a shape-coded mark + word. */
 const PRESENCE: Record<string, { tone: StatusTone; label: string }> = {
-  green: { tone: 'ok', label: 'Online' },
-  yellow: { tone: 'idle', label: 'Idle' },
-  red: { tone: 'idle', label: 'Offline' },
+  green: { tone: 'ok', label: 'En línea' },
+  yellow: { tone: 'idle', label: 'Inactivo' },
+  red: { tone: 'idle', label: 'Sin conexión' },
 };
-const UNKNOWN = { tone: 'idle' as StatusTone, label: 'Unknown' };
+const UNKNOWN = { tone: 'idle' as StatusTone, label: 'Desconocido' };
 
 /**
  * Deploy dialog (classic components/DeployModal): push the app to any number of devices now, or add it to a
@@ -130,8 +130,8 @@ export function DeployModal({
     setBusy(false);
     toast.push(
       fail ? 'err' : 'ok',
-      `Deploy ${subject.label}`,
-      `${ok} device${ok === 1 ? '' : 's'} queued${fail ? `, ${fail} failed` : ''}.`,
+      `Desplegar ${subject.label}`,
+      `${ok} ${ok === 1 ? 'dispositivo' : 'dispositivos'} en cola${fail ? `, ${fail} ${fail === 1 ? 'falló' : 'fallaron'}` : ''}.`,
     );
     onClose();
   }
@@ -159,12 +159,12 @@ export function DeployModal({
         });
       }
       await updateAppConfigLinks({ applicationId: subject.applicationId, configurations: updated });
-      const name = configs.find((c) => c.id === cid)?.name ?? 'configuration';
-      toast.push('ok', `Added ${subject.label}`, `Assigned to ${name}.`);
+      const name = configs.find((c) => c.id === cid)?.name ?? 'la configuración';
+      toast.push('ok', `Se agregó ${subject.label}`, `Asignada a ${name}.`);
       onAssigned?.(subject.applicationId);
       onClose();
     } catch (e) {
-      toast.push('err', 'Assign failed', e instanceof Error ? e.message : '');
+      toast.push('err', 'Error al asignar', e instanceof Error ? e.message : '');
     } finally {
       setBusy(false);
     }
@@ -172,30 +172,30 @@ export function DeployModal({
 
   const canSubmit = mode === 'device' ? picked.size > 0 : !!config;
   const submitLabel = busy
-    ? 'Deploying…'
+    ? 'Desplegando…'
     : mode === 'device'
       ? picked.size > 0
-        ? `Deploy to ${picked.size} device${picked.size === 1 ? '' : 's'}`
-        : 'Deploy'
-      : 'Add to configuration';
+        ? `Desplegar en ${picked.size} ${picked.size === 1 ? 'dispositivo' : 'dispositivos'}`
+        : 'Desplegar'
+      : 'Agregar a configuración';
 
   return (
     <Modal
       open={open}
       onClose={() => !busy && onClose()}
       dismissOnBackdrop={!busy}
-      title={`Deploy ${subject.label}`}
+      title={`Desplegar ${subject.label}`}
       description={
         <>
           <span className="v2-mono">{subject.packageName}</span>
-          {subject.versionCode != null ? ` · version code ${subject.versionCode}` : ''}
-          {subject.parts?.length ? ` · ${subject.parts.length} parts` : ''}
+          {subject.versionCode != null ? ` · código de versión ${subject.versionCode}` : ''}
+          {subject.parts?.length ? ` · ${subject.parts.length} partes` : ''}
         </>
       }
       footer={
         <>
           <Button size="lg" onClick={onClose} disabled={busy}>
-            Cancel
+            Cancelar
           </Button>
           <Button
             size="lg"
@@ -212,16 +212,16 @@ export function DeployModal({
         <Tabs
           size="md"
           idBase={idBase}
-          aria-label="How to deploy"
+          aria-label="Cómo desplegar"
           value={mode}
           onChange={setMode}
           items={[
-            ...(modes.devices ? [{ key: 'device' as const, label: 'Push to devices' }] : []),
-            ...(modes.configuration ? [{ key: 'config' as const, label: 'Add to a configuration', disabled: !canAssign }] : []),
+            ...(modes.devices ? [{ key: 'device' as const, label: 'Enviar a dispositivos' }] : []),
+            ...(modes.configuration ? [{ key: 'config' as const, label: 'Agregar a una configuración', disabled: !canAssign }] : []),
           ]}
         />
         {modes.configuration && !canAssign ? (
-          <p className="v2-deploy__note">Only apps in the library can be added to a configuration.</p>
+          <p className="v2-deploy__note">Solo las aplicaciones de la biblioteca se pueden agregar a una configuración.</p>
         ) : null}
 
         {mode === 'device' ? (
@@ -229,14 +229,14 @@ export function DeployModal({
             <div className="v2-deploy__tools">
               <SearchInput
                 className="v2-deploy__search"
-                aria-label="Filter devices"
-                placeholder="Filter devices"
+                aria-label="Filtrar dispositivos"
+                placeholder="Filtrar dispositivos"
                 value={filter}
                 onChange={setFilter}
               />
               {shown.length > 0 ? (
                 <Checkbox
-                  label={allShownPicked ? 'Clear shown' : `Select all ${shown.length} shown`}
+                  label={allShownPicked ? 'Limpiar visibles' : `Seleccionar los ${shown.length} visibles`}
                   checked={allShownPicked}
                   indeterminate={!allShownPicked && shown.some((d) => picked.has(d.number))}
                   onChange={toggleShown}
@@ -245,13 +245,13 @@ export function DeployModal({
             </div>
             {devices === null ? (
               <div className="v2-deploy__list" aria-busy="true">
-                <SkeletonRows compact count={4} label="Loading devices…" />
+                <SkeletonRows compact count={4} label="Cargando dispositivos…" />
               </div>
             ) : (
-              <ul className="v2-deploy__list" aria-label="Devices">
+              <ul className="v2-deploy__list" aria-label="Dispositivos">
                 {shown.length === 0 ? (
                   <li className="v2-deploy__empty">
-                    {devicesError ? 'Couldn’t load devices.' : devices.length === 0 ? 'No devices yet.' : 'No devices match.'}
+                    {devicesError ? 'No se pudieron cargar los dispositivos.' : devices.length === 0 ? 'Aún no hay dispositivos.' : 'Ningún dispositivo coincide.'}
                   </li>
                 ) : (
                   shown.map((d) => {
@@ -273,17 +273,17 @@ export function DeployModal({
               </ul>
             )}
             <div className="v2-deploy__foot">
-              <Checkbox label="Launch the app after install" checked={runAfter} onChange={(e) => setRunAfter(e.target.checked)} />
+              <Checkbox label="Abrir la aplicación después de instalar" checked={runAfter} onChange={(e) => setRunAfter(e.target.checked)} />
               <span className="v2-deploy__count" aria-live="polite">
-                {picked.size} selected
+                {picked.size} seleccionados
               </span>
             </div>
           </TabPanel>
         ) : (
           <TabPanel idBase={idBase} tabKey="config" className="v2-deploy__panel">
-            <Field label="Configuration" help="Every device on this configuration installs the app on its next sync.">
+            <Field label="Configuración" help="Todos los dispositivos de esta configuración instalarán la aplicación en su próxima sincronización.">
               <Select value={config} onChange={(e) => setConfig(e.target.value)}>
-                <option value="">Select a configuration</option>
+                <option value="">Selecciona una configuración</option>
                 {configs.map((c) => (
                   <option key={c.id} value={String(c.id)}>
                     {c.name}

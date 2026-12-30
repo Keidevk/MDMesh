@@ -83,22 +83,22 @@ const ext = (id: string, contributions: Contribution[], extra: { requires?: { se
   defineExtension({ id, apiVersion: 1, title: id[0].toUpperCase() + id.slice(1), contributions, ...extra });
 
 const demoLabel = () => screen.findByLabelText('Demo label') as Promise<HTMLInputElement>;
-const saveBar = () => screen.queryByRole('region', { name: 'Unsaved changes' });
+const saveBar = () => screen.queryByRole('region', { name: 'Cambios sin guardar' });
 const navLabels = () =>
-  within(screen.getByRole('navigation', { name: 'Sections' }))
+  within(screen.getByRole('navigation', { name: 'Secciones' }))
     .getAllByRole('link')
     .map((a) => a.textContent);
 const navEntry = (label: string) =>
-  within(screen.getByRole('navigation', { name: 'Sections' })).getByRole('link', { name: new RegExp(`^${label}`) });
+  within(screen.getByRole('navigation', { name: 'Secciones' })).getByRole('link', { name: new RegExp(`^${label}`) });
 /** Save from the save bar, once it lets you (the assigned apps load first). */
 async function save() {
-  const button = () => within(saveBar()!).getByRole<HTMLButtonElement>('button', { name: /^(Save and apply|Create configuration)$/ });
+  const button = () => within(saveBar()!).getByRole<HTMLButtonElement>('button', { name: /^(Guardar y aplicar|Crear configuración)$/ });
   await waitFor(() => expect(button().disabled).toBe(false));
   fireEvent.click(button());
 }
 // Toasts, failures and the rest alike, from the Notifications region.
 const toastText = () =>
-  Array.from(screen.getByRole('region', { name: 'Notifications' }).querySelectorAll('.toast'))
+  Array.from(screen.getByRole('region', { name: 'Notificaciones' }).querySelectorAll('.toast'))
     .map((t) => t.textContent)
     .join(' | ');
 /**
@@ -122,7 +122,7 @@ function recordToasts() {
 }
 
 async function typeDescription(text: string) {
-  const area = (await screen.findByText('Description')).closest('.v2-field')?.querySelector('textarea');
+  const area = (await screen.findByText('Descripción')).closest('.v2-field')?.querySelector('textarea');
   if (!area) throw new Error('no description field');
   fireEvent.change(area, { target: { value: text } });
 }
@@ -132,7 +132,7 @@ describe('configuration sections: the host', () => {
     open();
     await demoLabel();
     expect(navLabels().map((l) => l?.replace(/\d.*$/, '').trim())).toEqual([
-      'Identity', 'Apps', 'Kiosk', 'Network', 'Demo', 'Security', 'Enrollment', 'Legacy launcher settings',
+      'Identidad', 'Aplicaciones', 'Kiosco', 'Red', 'Demo', 'Seguridad', 'Inscripción', 'Configuración del lanzador heredada',
     ]);
     const card = document.getElementById('x-demo-demo');
     expect(card?.tagName).toBe('SECTION');
@@ -145,9 +145,9 @@ describe('configuration sections: the host', () => {
 
   it('with no extension, shows core’s sections only, as before', async () => {
     open({}, { registry: registryOf() });
-    await screen.findByText('Description');
+    await screen.findByText('Descripción');
     expect(navLabels().map((l) => l?.replace(/\d.*$/, '').trim())).toEqual([
-      'Identity', 'Apps', 'Kiosk', 'Network', 'Security', 'Enrollment', 'Legacy launcher settings',
+      'Identidad', 'Aplicaciones', 'Kiosco', 'Red', 'Seguridad', 'Inscripción', 'Configuración del lanzador heredada',
     ]);
   });
 
@@ -157,9 +157,9 @@ describe('configuration sections: the host', () => {
       [],
     );
     open({}, { registry });
-    await screen.findByText('Description');
+    await screen.findByText('Descripción');
     expect(document.getElementById('kiosk')).toBeNull();
-    expect(navLabels().join()).not.toContain('Kiosk');
+    expect(navLabels().join()).not.toContain('Kiosco');
   });
 
   it('hands the section its stored value, else its defaults, and never writes the defaults', async () => {
@@ -183,16 +183,16 @@ describe('configuration sections: changes', () => {
     const label = await demoLabel();
     expect(label.value).toBe('Front');
     fireEvent.change(label, { target: { value: 'Back' } });
-    expect(within(saveBar()!).getByText('1 unsaved change')).toBeTruthy();
-    expect(navEntry('Demo').textContent).toContain('1 changed');
+    expect(within(saveBar()!).getByText('1 cambio sin guardar')).toBeTruthy();
+    expect(navEntry('Demo').textContent).toContain('1 cambio');
 
     // Leaving asks first.
-    fireEvent.click(screen.getAllByRole('link', { name: /^Devices/ })[0]);
-    const dialog = await screen.findByRole('alertdialog', { name: 'Leave without saving?' });
-    fireEvent.click(within(dialog).getByRole('button', { name: 'Keep editing' }));
+    fireEvent.click(screen.getAllByRole('link', { name: /^Dispositivos/ })[0]);
+    const dialog = await screen.findByRole('alertdialog', { name: '¿Salir sin guardar?' });
+    fireEvent.click(within(dialog).getByRole('button', { name: 'Seguir editando' }));
     expect(screen.getByLabelText('Demo label')).toBeTruthy();
 
-    fireEvent.click(within(saveBar()!).getByRole('button', { name: 'Discard' }));
+    fireEvent.click(within(saveBar()!).getByRole('button', { name: 'Descartar' }));
     expect(((await demoLabel()) as HTMLInputElement).value).toBe('Front');
     expect(saveBar()).toBeNull();
   });
@@ -219,13 +219,13 @@ describe('configuration sections: changes', () => {
     const { puts } = open({ config });
     fireEvent.change(await demoLabel(), { target: { value: 'Back' } });
     await typeDescription('Back room');
-    expect(within(saveBar()!).getByText('2 unsaved changes')).toBeTruthy();
+    expect(within(saveBar()!).getByText('2 cambios sin guardar')).toBeTruthy();
     await save();
     await waitFor(() => expect(puts).toHaveLength(1));
     expect(puts[0].description).toBe('Back room');
     // netaccess has no section in this build: it goes back as stored, as does every namespace nobody changed.
     expect(puts[0].extensions).toEqual({ demo: { on: false, label: 'Back' }, netaccess: { port: 443 } });
-    await waitFor(() => expect(toastText()).toContain('Configuration saved'));
+    await waitFor(() => expect(toastText()).toContain('Configuración guardada'));
   });
 
   it('leaves extensions out of a save that changes none of them, as before', async () => {
@@ -243,18 +243,18 @@ describe('configuration sections: changes', () => {
     fireEvent.change(await demoLabel(), { target: { value: 'Back' } });
     await save();
     await waitFor(() => expect(puts).toHaveLength(1));
-    expect(screen.queryByRole('dialog', { name: /Change kiosk/ })).toBeNull();
+    expect(screen.queryByRole('dialog', { name: /Cambiar el kiosco/ })).toBeNull();
   });
 
   it('asks before a kiosk change, with a section’s change in the same save', async () => {
     const kiosk = { kioskMode: true, password: '4931', extensions: { demo: { on: false, label: 'Front' } } };
     const { puts } = open({ config: kiosk });
     fireEvent.change(await demoLabel(), { target: { value: 'Back' } });
-    fireEvent.click(screen.getByRole('switch', { name: 'Kiosk mode' }));
+    fireEvent.click(screen.getByRole('switch', { name: 'Modo kiosco' }));
     await save();
-    const confirm = await screen.findByRole('dialog', { name: 'Change kiosk on 2 devices?' });
+    const confirm = await screen.findByRole('dialog', { name: '¿Cambiar el kiosco en 2 dispositivos?' });
     expect(puts).toHaveLength(0);
-    fireEvent.click(within(confirm).getByRole('button', { name: 'Save and apply' }));
+    fireEvent.click(within(confirm).getByRole('button', { name: 'Guardar y aplicar' }));
     await waitFor(() => expect(puts).toHaveLength(1));
     expect(puts[0].kioskMode).toBe(false);
     expect(puts[0].extensions).toEqual({ demo: { on: false, label: 'Back' } });
@@ -266,14 +266,14 @@ describe('configuration sections: problems', () => {
     const { puts } = open({ config: { kioskMode: true, password: '4931' } });
     await demoLabel();
     fireEvent.click(screen.getByRole('checkbox', { name: 'Demo on' }));
-    fireEvent.click(screen.getByRole('switch', { name: 'Kiosk mode' }));
+    fireEvent.click(screen.getByRole('switch', { name: 'Modo kiosco' }));
     await save();
-    await waitFor(() => expect(toastText()).toContain('Fix 1 problem before saving'));
+    await waitFor(() => expect(toastText()).toContain('Corrige 1 problema antes de guardar'));
     expect(toastText()).toContain('Demo: Give the demo a label before turning it on.');
     const card = document.getElementById('x-demo-demo')!;
     expect(within(card).getByRole('alert').textContent).toBe('Give the demo a label before turning it on.');
-    expect(navEntry('Demo').textContent).toContain('1 problem');
-    expect(screen.queryByRole('dialog', { name: /Change kiosk/ })).toBeNull();
+    expect(navEntry('Demo').textContent).toContain('1 problema');
+    expect(screen.queryByRole('dialog', { name: /Cambiar el kiosco/ })).toBeNull();
     expect(puts).toHaveLength(0);
     // The cursor is put in the section's first field.
     expect(document.activeElement).toBe(screen.getByLabelText('Demo label'));
@@ -282,7 +282,7 @@ describe('configuration sections: problems', () => {
     fireEvent.change(screen.getByLabelText('Demo label'), { target: { value: 'Front' } });
     expect(within(card).queryByRole('alert')).toBeNull();
     await save();
-    fireEvent.click(within(await screen.findByRole('dialog', { name: /Change kiosk/ })).getByRole('button', { name: 'Save and apply' }));
+    fireEvent.click(within(await screen.findByRole('dialog', { name: /Cambiar el kiosco/ })).getByRole('button', { name: 'Guardar y aplicar' }));
     await waitFor(() => expect(puts).toHaveLength(1));
     expect(puts[0].extensions).toEqual({ demo: { label: 'Front', on: true } });
   });
@@ -299,11 +299,11 @@ describe('configuration sections: problems', () => {
     expect(toastText()).toContain('The extensions’ data is larger than 64 KB in all.');
     expect(toastText()).not.toContain('error.extension');
     expect(within(document.getElementById('x-demo-demo')!).getByRole('alert').textContent).toBe('The label Back is taken.');
-    expect(navEntry('Demo').textContent).toContain('1 problem');
+    expect(navEntry('Demo').textContent).toContain('1 problema');
     // Still on the editor, the change still there.
     expect(puts).toHaveLength(1);
     expect(screen.getByLabelText<HTMLInputElement>('Demo label').value).toBe('Back');
-    expect(within(saveBar()!).getByRole('button', { name: 'Save and apply' })).toBeTruthy();
+    expect(within(saveBar()!).getByRole('button', { name: 'Guardar y aplicar' })).toBeTruthy();
   });
 
   it('isolates a section that crashes: its callout, the rest still saves, its namespace as stored', async () => {
@@ -325,7 +325,7 @@ describe('configuration sections: problems', () => {
     fireEvent.click(await screen.findByRole('button', { name: 'Break' }));
     const card = document.getElementById('x-fragile-fragile')!;
     expect(within(card).getByRole('alert').textContent).toContain(
-      'The “Fragile” extension ran into a problem. Changes made here aren’t saved.',
+      'La extensión “Fragile” tuvo un problema. Los cambios hechos aquí no se guardan.',
     );
     // Its change is not trusted, so it counts for nothing; the other sections work and save.
     expect(saveBar()).toBeNull();
@@ -408,7 +408,7 @@ describe('configuration sections: problems', () => {
     const { puts } = open({ config: { extensions: { tagger: { tags: ['a'] } } } }, { registry: registryOf(tagger) });
     const card = await waitFor(() => {
       const c = document.getElementById('x-tagger-tagger')!;
-      expect(within(c).getByRole('alert').textContent).toContain('The “Tagger” extension ran into a problem.');
+      expect(within(c).getByRole('alert').textContent).toContain('La extensión “Tagger” tuvo un problema.');
       return c;
     });
     expect(within(card).queryByText('Tagged')).toBeNull();
@@ -459,9 +459,9 @@ describe('configuration sections: problems', () => {
 
   it('keeps a stored value it cannot read, and says so', async () => {
     const { puts } = open({ config: { extensions: { demo: ['not', 'an', 'object'] } } });
-    await screen.findByText('Description');
+    await screen.findByText('Descripción');
     const card = document.getElementById('x-demo-demo')!;
-    expect(within(card).getByRole('alert').textContent).toContain('can’t be read here, so saving keeps them as they are');
+    expect(within(card).getByRole('alert').textContent).toContain('no se puede leer aquí, así que al guardar se mantendrá tal como está');
     expect(screen.queryByLabelText('Demo label')).toBeNull();
     await typeDescription('Back room');
     await save();
@@ -478,7 +478,7 @@ describe('configuration sections: new configurations', () => {
     await save();
     await waitFor(() => expect(puts).toHaveLength(1));
     expect(puts[0]).not.toHaveProperty('id');
-    expect(puts[0].name).toBe('Warehouse copy');
+    expect(puts[0].name).toBe('Warehouse copia');
     // netaccess has no section in this build: the copy takes it as the template has it.
     expect(puts[0].extensions).toEqual({ demo: { on: false, label: 'Back' }, netaccess: { port: 443 } });
   });
@@ -486,7 +486,7 @@ describe('configuration sections: new configurations', () => {
   it('creates a blank one with the edited namespace only', async () => {
     const { puts } = open({}, { path: '/configurations/new' });
     fireEvent.change(await demoLabel(), { target: { value: 'Back' } });
-    fireEvent.change(screen.getByLabelText(/^Name/), { target: { value: 'Office' } });
+    fireEvent.change(screen.getByLabelText('Nombre'), { target: { value: 'Office' } });
     await save();
     await waitFor(() => expect(puts).toHaveLength(1));
     expect(puts[0].name).toBe('Office');
@@ -495,10 +495,10 @@ describe('configuration sections: new configurations', () => {
 
   it('says a template’s unreadable value stops the new configuration, whose namespaces the server all checks', async () => {
     open({ config: { extensions: { demo: ['not', 'an', 'object'] } } }, { path: '/configurations/new?from=7' });
-    await screen.findByText('Description');
+    await screen.findByText('Descripción');
     expect(within(document.getElementById('x-demo-demo')!).getByRole('alert').textContent).toBe(
-      'The template’s “Demo” settings can’t be read here, and the server won’t create a configuration with them. ' +
-        'Duplicate the template instead.',
+      'La configuración “Demo” de la plantilla no se puede leer aquí, y el servidor no creará una configuración con ella. ' +
+        'Duplica la plantilla en su lugar.',
     );
   });
 
@@ -508,10 +508,10 @@ describe('configuration sections: new configurations', () => {
       userRole: { ...ROLES.admin.userRole!, permissions: ROLES.admin.userRole!.permissions!.filter((p) => p.name !== 'copy_config') },
     };
     open({ config: { extensions: { demo: ['not', 'an', 'object'] } } }, { path: '/configurations/new?from=7', user: noCopy });
-    await screen.findByText('Description');
+    await screen.findByText('Descripción');
     expect(within(document.getElementById('x-demo-demo')!).getByRole('alert').textContent).toBe(
-      'The template’s “Demo” settings can’t be read here, and the server won’t create a configuration with them. ' +
-        'Someone whose role may duplicate configurations can duplicate the template instead.',
+      'La configuración “Demo” de la plantilla no se puede leer aquí, y el servidor no creará una configuración con ella. ' +
+        'Alguien cuyo rol pueda duplicar configuraciones puede duplicar la plantilla en su lugar.',
     );
   });
 });
@@ -526,7 +526,7 @@ describe('configuration sections: edge cases', () => {
     await save();
     await waitFor(() => expect(puts).toHaveLength(1));
     expect(puts[0]).not.toHaveProperty('extensions');
-    expect(toastText()).not.toContain('problem');
+    expect(toastText()).not.toContain('problema');
   });
 
   it('counts a crashed section’s change again once “Try again” renders it', async () => {
@@ -552,9 +552,9 @@ describe('configuration sections: edge cases', () => {
     expect(saveBar()).toBeNull();
 
     explode = false;
-    fireEvent.click(within(card).getByRole('button', { name: 'Retry' }));
+    fireEvent.click(within(card).getByRole('button', { name: 'Reintentar' }));
     expect(await within(card).findByRole('button', { name: 'Boomed' })).toBeTruthy();
-    expect(within(saveBar()!).getByText('1 unsaved change')).toBeTruthy();
+    expect(within(saveBar()!).getByText('1 cambio sin guardar')).toBeTruthy();
     await save();
     await waitFor(() => expect(puts).toHaveLength(1));
     expect(puts[0].extensions).toEqual({ flaky: { boom: true } });
@@ -576,8 +576,8 @@ describe('configuration sections: edge cases', () => {
     ]);
     open({}, { registry: registryOf(bump) });
     fireEvent.click(await screen.findByRole('button', { name: 'Bump' }));
-    expect(within(saveBar()!).getByText('1 unsaved change')).toBeTruthy();
-    expect(navEntry('Bump').textContent).toContain('1 changed');
+    expect(within(saveBar()!).getByText('1 cambio sin guardar')).toBeTruthy();
+    expect(navEntry('Bump').textContent).toContain('1 cambio');
   });
 
   it('never saves an onChange value that is not a JSON object', async () => {
@@ -608,7 +608,7 @@ describe('configuration sections: edge cases', () => {
     const { puts } = open({ config: { extensions: undefined } });
     fireEvent.change(await demoLabel(), { target: { value: 'Back' } });
     await save();
-    await waitFor(() => expect(toastText()).toContain('extensions data did not load'));
+    await waitFor(() => expect(toastText()).toContain('Los datos de extensiones de la configuración no se cargaron'));
     expect(puts).toHaveLength(0);
   });
 
@@ -635,14 +635,14 @@ describe('configuration sections: edge cases', () => {
     let current: AuthUser = withVpn;
     const { puts } = open({ ...kept, currentUser: () => current }, { registry: registryOf(demo, vpn), user: withVpn });
     fireEvent.click(await screen.findByRole('button', { name: 'Turn on' }));
-    expect(within(saveBar()!).getByText('1 unsaved change')).toBeTruthy();
+    expect(within(saveBar()!).getByText('1 cambio sin guardar')).toBeTruthy();
 
     const toasts = recordToasts();
-    const dropped = () => toasts.shown.filter((t) => t.includes('Changes dropped'));
+    const dropped = () => toasts.shown.filter((t) => t.includes('Cambios descartados'));
     try {
       current = ROLES.admin;
       act(() => void document.dispatchEvent(new Event('visibilitychange')));
-      await waitFor(() => expect(dropped().join()).toContain('“VPN” is no longer available to you, so its changes won’t be saved.'));
+      await waitFor(() => expect(dropped().join()).toContain('“VPN” ya no está disponible para ti, así que sus cambios no se guardarán.'));
       expect(screen.queryByRole('button', { name: 'Turn on' })).toBeNull();
       expect(saveBar()).toBeNull();
 
@@ -684,7 +684,7 @@ describe('configuration sections: edge cases', () => {
     const { puts } = open({ currentUser: () => current }, { registry: registryOf(flaky), user: withFlaky });
     fireEvent.click(await screen.findByRole('button', { name: 'Break' }));
     const callout = within(document.getElementById('x-flaky-flaky')!).getByRole('alert');
-    expect(callout.textContent).toContain('Changes made here aren’t saved.');
+    expect(callout.textContent).toContain('Los cambios hechos aquí no se guardan.');
     expect(saveBar()).toBeNull();
 
     current = ROLES.admin;
@@ -770,14 +770,14 @@ describe('configuration sections: who sees and edits them', () => {
 });
 
 describe('configuration editor: the exit PIN', () => {
-  const pinField = async () => (await screen.findByLabelText('Kiosk exit PIN')) as HTMLInputElement;
+  const pinField = async () => (await screen.findByLabelText('PIN de salida del kiosco')) as HTMLInputElement;
   const kioskCard = () => document.getElementById('kiosk')!;
 
   it('keeps a PIN saved before the digits rule saveable, and asks for a new one', async () => {
     const { puts } = open({ config: { kioskMode: true, password: '4931' } });
     expect((await pinField()).inputMode).toBe('numeric');
-    expect(within(kioskCard()).getByText(/saved before exit PINs had to be 6 to 12 digits/)).toBeTruthy();
-    expect(navEntry('Kiosk').textContent).toContain('Old PIN');
+    expect(within(kioskCard()).getByText(/se guardó antes de que los PIN de salida tuvieran que tener de 6 a 12 dígitos/)).toBeTruthy();
+    expect(navEntry('Kiosco').textContent).toContain('PIN antiguo');
     await typeDescription('Front desk');
     await save();
     await waitFor(() => expect(puts).toHaveLength(1));
@@ -789,21 +789,21 @@ describe('configuration editor: the exit PIN', () => {
     const field = await pinField();
     // Every invalid form is in configurationRules.test.ts; here, how the editor shows one.
     fireEvent.change(field, { target: { value: '48213a' } });
-    expect(within(kioskCard()).getByText(/The exit PIN must be 6 to 12 digits/)).toBeTruthy();
+    expect(within(kioskCard()).getByText(/El PIN de salida debe tener entre 6 y 12 dígitos/)).toBeTruthy();
     expect(field.getAttribute('aria-invalid')).toBe('true');
-    expect(navEntry('Kiosk').textContent).toContain('Check PIN');
+    expect(navEntry('Kiosco').textContent).toContain('Revisar PIN');
     await save();
-    await waitFor(() => expect(toastText()).toContain('Check the exit PIN'));
-    expect(screen.queryByRole('dialog', { name: /Change kiosk/ })).toBeNull();
+    await waitFor(() => expect(toastText()).toContain('Revisa el PIN de salida'));
+    expect(screen.queryByRole('dialog', { name: /Cambiar el kiosco/ })).toBeNull();
     expect(puts).toHaveLength(0);
     expect(document.activeElement).toBe(field);
 
     // A valid PIN clears it, and the save goes on (a PIN change asks first: it changes the kiosk).
     fireEvent.change(field, { target: { value: '905172' } });
-    expect(within(kioskCard()).queryByText(/The exit PIN must be/)).toBeNull();
+    expect(within(kioskCard()).queryByText(/El PIN de salida debe tener/)).toBeNull();
     await save();
-    const confirm = await screen.findByRole('dialog', { name: /Change kiosk/ });
-    fireEvent.click(within(confirm).getByRole('button', { name: 'Save and apply' }));
+    const confirm = await screen.findByRole('dialog', { name: /Cambiar el kiosco/ });
+    fireEvent.click(within(confirm).getByRole('button', { name: 'Guardar y aplicar' }));
     await waitFor(() => expect(puts).toHaveLength(1));
     expect(puts[0].password).toBe('905172');
   });
@@ -813,7 +813,7 @@ describe('configuration editor: the exit PIN', () => {
     const field = await pinField();
     const row = () => field.closest('fieldset')!;
     expect(row().disabled).toBe(false);
-    expect(within(kioskCard()).getByText(/The exit PIN must be 6 to 12 digits/)).toBeTruthy();
+    expect(within(kioskCard()).getByText(/El PIN de salida debe tener entre 6 y 12 dígitos/)).toBeTruthy();
     fireEvent.change(field, { target: { value: '' } });
     expect(row().disabled).toBe(true);
     await save();
@@ -825,11 +825,11 @@ describe('configuration editor: the exit PIN', () => {
     const { puts, fetch } = open({ config: { kioskMode: true, password: 'let me out' } });
     const field = await pinField();
     fireEvent.change(field, { target: { value: 'let me out!' } });
-    expect(within(kioskCard()).getByText(/The exit PIN must be 6 to 12 digits/)).toBeTruthy();
+    expect(within(kioskCard()).getByText(/El PIN de salida debe tener entre 6 y 12 dígitos/)).toBeTruthy();
     fireEvent.change(field, { target: { value: '' } });
-    expect(within(kioskCard()).queryByText(/The exit PIN must be/)).toBeNull();
+    expect(within(kioskCard()).queryByText(/El PIN de salida debe tener/)).toBeNull();
     await save();
-    fireEvent.click(within(await screen.findByRole('dialog', { name: /Change kiosk/ })).getByRole('button', { name: 'Save and apply' }));
+    fireEvent.click(within(await screen.findByRole('dialog', { name: /Cambiar el kiosco/ })).getByRole('button', { name: 'Guardar y aplicar' }));
     await waitFor(() => expect(puts).toHaveLength(1));
     expect(puts[0].password ?? '').toBe('');
     // The save goes back to the list: let its load finish inside the test.

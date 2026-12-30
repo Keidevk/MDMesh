@@ -71,8 +71,8 @@ describe('scanProgress', () => {
 
   it('fails with the reason, or the status when there is none', () => {
     expect(scanProgress([scan(4, 'failed', 'Result too large')], '4')).toEqual({ state: 'failed', reason: 'Result too large' });
-    expect(scanProgress([scan(4, 'expired', null)], '4')).toEqual({ state: 'failed', reason: 'Device returned expired' });
-    expect(scanProgress([scan(4, 'unsupported', '')], '4')).toEqual({ state: 'failed', reason: 'Device returned unsupported' });
+    expect(scanProgress([scan(4, 'expired', null)], '4')).toEqual({ state: 'failed', reason: 'El dispositivo devolvió expired' });
+    expect(scanProgress([scan(4, 'unsupported', '')], '4')).toEqual({ state: 'failed', reason: 'El dispositivo devolvió unsupported' });
   });
 });
 
@@ -119,6 +119,6 @@ describe('CSV export', () => {
       { pkg: 'com.a', label: 'A, the app', versionName: '1.0', versionCode: 3 },
       { pkg: 'com.s', label: '=cmd', system: true },
     ]);
-    expect(appsCsv(apps)).toBe('name,package,versionName,versionCode,system\r\n"A, the app",com.a,1.0,3,no\r\n\'=cmd,com.s,,,yes\r\n');
+    expect(appsCsv(apps)).toBe('nombre,paquete,versión,código de versión,sistema\r\n"A, the app",com.a,1.0,3,no\r\n\'=cmd,com.s,,,sí\r\n');
   });
 });

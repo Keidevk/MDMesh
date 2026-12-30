@@ -12,8 +12,8 @@ describe('addressProblem', () => {
   it('stops a code made on localhost, and points at the server address', () => {
     const p = addressProblem('http://localhost:8080', 'https://mdm.acme.test');
     expect(p?.severity).toBe('blocks');
-    expect(p?.text).toContain('only this computer can reach');
-    expect(p?.text).toContain('Open the console at https://mdm.acme.test');
+    expect(p?.text).toContain('solo puede llegar esta computadora');
+    expect(p?.text).toContain('Abre la consola en https://mdm.acme.test');
     expect(addressProblem('https://127.0.0.1:8443', null)?.severity).toBe('blocks');
     expect(addressProblem('http://[::1]:8080', null)?.severity).toBe('blocks');
   });
@@ -21,13 +21,13 @@ describe('addressProblem', () => {
   it('stops a code made over http', () => {
     const p = addressProblem('http://mdm.acme.test', null);
     expect(p?.severity).toBe('blocks');
-    expect(p?.text).toContain('Android 9 and later enroll only over https://');
+    expect(p?.text).toContain('Android 9 y versiones posteriores solo se inscriben por https://');
   });
 
   it('warns when the console is open at another address than the server setting', () => {
     const p = addressProblem('https://mdm-old.acme.test', 'https://mdm.acme.test');
     expect(p?.severity).toBe('caution');
-    expect(p?.text).toContain('keep it until a factory reset');
+    expect(p?.text).toContain('conservan hasta un restablecimiento de fábrica');
   });
 
   it('warns about a local address', () => {
@@ -56,16 +56,16 @@ describe('wifiProblem', () => {
   });
 
   it('catches what would stop setup at the Wi-Fi step', () => {
-    expect(wifiProblem({ ssid: 'Office', password: '', security: 'WPA' })).toContain('Enter the Wi-Fi password');
-    expect(wifiProblem({ ssid: 'Office', password: '', security: 'WEP' })).toContain('Enter the Wi-Fi password');
+    expect(wifiProblem({ ssid: 'Office', password: '', security: 'WPA' })).toContain('Ingresa la contraseña de Wi-Fi');
+    expect(wifiProblem({ ssid: 'Office', password: '', security: 'WEP' })).toContain('Ingresa la contraseña de Wi-Fi');
     expect(wifiProblem({ ssid: 'Corp', password: 'x', security: 'EAP' })).toContain('EAP');
-    expect(wifiProblem({ ssid: 'Office', password: 'short', security: 'WPA' })).toContain('8 to 63');
-    expect(wifiProblem({ ssid: 'Office', password: 'x'.repeat(64), security: 'WPA' })).toContain('8 to 63');
+    expect(wifiProblem({ ssid: 'Office', password: 'short', security: 'WPA' })).toContain('de 8 a 63');
+    expect(wifiProblem({ ssid: 'Office', password: 'x'.repeat(64), security: 'WPA' })).toContain('de 8 a 63');
     expect(wifiProblem({ ssid: 'Office', password: 'a'.repeat(64), security: 'WPA' })).toBeNull(); // hex PSK
-    expect(wifiProblem({ ssid: 'Old', password: 'abcd', security: 'WEP' })).toContain('WEP key');
+    expect(wifiProblem({ ssid: 'Old', password: 'abcd', security: 'WEP' })).toContain('clave WEP');
     expect(wifiProblem({ ssid: 'Old', password: 'abcde', security: 'WEP' })).toBeNull();
     expect(wifiProblem({ ssid: 'Old', password: '0123456789', security: 'WEP' })).toBeNull();
-    expect(wifiProblem({ ssid: 'Old', password: 'zzzzzzzzzz', security: 'WEP' })).toContain('WEP key');
+    expect(wifiProblem({ ssid: 'Old', password: 'zzzzzzzzzz', security: 'WEP' })).toContain('clave WEP');
   });
 });
 

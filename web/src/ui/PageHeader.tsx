@@ -80,7 +80,7 @@ export interface Crumb {
 /** "Devices / KSK-0151": 13px secondary links (underlined on hover), the current page in text colour. */
 export function Breadcrumb({ items, className }: { items: ReadonlyArray<Crumb>; className?: string }) {
   return (
-    <nav aria-label="Breadcrumb" className={cx('v2-crumbs', className)}>
+    <nav aria-label="Ruta de navegación" className={cx('v2-crumbs', className)}>
       <ol>
         {items.map((c, i) => {
           const last = i === items.length - 1;

@@ -14,30 +14,30 @@ export function ServerCard({ status }: { status: UpdateStatus }) {
   const apply = status.apply;
   const active = !!apply && !isApplyTerminal(apply.phase);
   const failed = !!apply && (apply.phase === 'failed' || apply.phase === 'rolled_back');
-  const channel = status.channel ? ` · ${status.channel} channel` : '';
+  const channel = status.channel ? ` · canal ${status.channel}` : '';
 
   let panel: ReactNode = null;
   if (active && apply) {
     panel = (
       <div className="v2-ov-srv__panel">
-        <span className="v2-ov-srv__title">Updating to {apply.toVersion}</span>
+        <span className="v2-ov-srv__title">Actualizando a {apply.toVersion}</span>
         <span className="v2-ov-srv__line is-warn">
           <StatusDot tone="warn" />
           {applyPhaseLabel(apply.phase)}
         </span>
         <ButtonLink size="sm" to={UPDATES_HREF}>
-          View progress
+          Ver progreso
         </ButtonLink>
       </div>
     );
   } else if (failed && apply) {
     panel = (
       <div className="v2-ov-srv__panel">
-        <span className="v2-ov-srv__title">{apply.phase === 'rolled_back' ? 'Update rolled back' : 'Update failed'}</span>
+        <span className="v2-ov-srv__title">{apply.phase === 'rolled_back' ? 'Actualización revertida' : 'La actualización falló'}</span>
         {apply.error ? <span className="v2-ov-srv__line is-alert">{apply.error}</span> : null}
         {/* /recovery is served outside the SPA. */}
         <ButtonAnchor size="sm" href="/recovery">
-          Open recovery
+          Abrir recuperación
         </ButtonAnchor>
       </div>
     );
@@ -46,7 +46,7 @@ export function ServerCard({ status }: { status: UpdateStatus }) {
     const missed = missedSecurity(status);
     panel = (
       <div className="v2-ov-srv__panel">
-        <span className="v2-ov-srv__title">{status.latest} is available</span>
+        <span className="v2-ov-srv__title">{status.latest} está disponible</span>
         {missed.length > 0 ? (
           <span className="v2-ov-srv__line v2-ov-srv__line--long is-warn">
             <span className="v2-ov-srv__icon" aria-hidden="true">
@@ -57,16 +57,16 @@ export function ServerCard({ status }: { status: UpdateStatus }) {
         ) : status.verified ? (
           <span className="v2-ov-srv__line is-ok">
             <IconCheck size={14} />
-            Signature verified{channel}
+            Firma verificada{channel}
           </span>
         ) : (
           <span className="v2-ov-srv__line is-warn">
             <StatusDot tone="warn" />
-            Signature not verified{channel}
+            Firma no verificada{channel}
           </span>
         )}
         <ButtonLink size="sm" to={UPDATES_HREF}>
-          Review update
+          Revisar actualización
         </ButtonLink>
       </div>
     );
@@ -74,21 +74,21 @@ export function ServerCard({ status }: { status: UpdateStatus }) {
 
   return (
     <Card gap={12} aria-labelledby="v2-ov-srv">
-      <CardHeader title="Server" titleId="v2-ov-srv" />
+      <CardHeader title="Servidor" titleId="v2-ov-srv" />
       <div className="v2-ov-srv__run">
         <StatusDot tone="ok" size={8} />
-        <span>Running {status.current}</span>
+        <span>Ejecutando {status.current}</span>
       </div>
       {panel ??
         (lastCheckError(status) ? (
-          <span className="v2-ov-srv__meta">The last update check failed.</span>
+          <span className="v2-ov-srv__meta">La última comprobación de actualizaciones falló.</span>
         ) : (
           <span className="v2-ov-srv__meta">
-            Up to date{channel}
+            Actualizado{channel}
             {status.checkedAt ? (
               <>
                 {' · '}
-                <RelativeTime value={status.checkedAt} style="long" prefix="checked " />
+                <RelativeTime value={status.checkedAt} style="long" prefix="comprobado " />
               </>
             ) : null}
           </span>

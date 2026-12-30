@@ -202,6 +202,7 @@ export interface DeviceView {
     launcherVersion?: string;
     statusCode?: string;
     hardwareId?: string;
+    agentPackage?: string;
     custom1?: string;
     custom2?: string;
     custom3?: string;

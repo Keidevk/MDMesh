@@ -41,9 +41,9 @@ export function ChangePasswordModal({ open, user, onClose }: { open: boolean; us
 
   const typed = next.length > 0;
   const rules: Rule[] = [
-    { key: 'len', label: `At least ${MIN_LENGTH} characters`, met: typed ? next.length >= MIN_LENGTH : null },
-    { key: 'diff', label: 'Different from your current password', met: typed && current ? next !== current : null },
-    { key: 'match', label: 'Both new passwords match', met: again ? next === again : null },
+    { key: 'len', label: `Al menos ${MIN_LENGTH} caracteres`, met: typed ? next.length >= MIN_LENGTH : null },
+    { key: 'diff', label: 'Diferente de tu contraseña actual', met: typed && current ? next !== current : null },
+    { key: 'match', label: 'Ambas contraseñas nuevas coinciden', met: again ? next === again : null },
   ];
   const valid = current.length > 0 && next.length >= MIN_LENGTH && next !== current && next === again;
 
@@ -51,7 +51,7 @@ export function ChangePasswordModal({ open, user, onClose }: { open: boolean; us
     e.preventDefault();
     if (!valid || busy) return;
     if (!user?.id || !user.login) {
-      setErr('Your session is missing your account details. Sign out and in again, then retry.');
+      setErr('Tu sesión no tiene los datos de tu cuenta. Cierra sesión, vuelve a entrar y reintenta.');
       return;
     }
     setBusy(true);
@@ -59,17 +59,17 @@ export function ChangePasswordModal({ open, user, onClose }: { open: boolean; us
     setWrongCurrent(false);
     try {
       await changeOwnPassword({ id: user.id, login: user.login }, current, next);
-      toast.push('ok', 'Password changed', 'Use the new password the next time you sign in.');
+      toast.push('ok', 'Contraseña cambiada', 'Usa la nueva contraseña la próxima vez que inicies sesión.');
       onClose();
     } catch (ex) {
       const m = (ex as Error).message;
       if (m === 'error.password.wrong') setWrongCurrent(true);
       // The current-password check counts as a sign-in for the server's limit (LoginThrottle, v0.3.9).
       else if (isTooManyAttempts(ex)) setErr(TOO_MANY_MESSAGE);
-      else if (m === 'error.password.empty') setErr('Enter a new password.');
+      else if (m === 'error.password.empty') setErr('Ingresa una nueva contraseña.');
       else if (m === IMPERSONATED) setErr(IMPERSONATED_MESSAGE);
-      else if (m === 'error.permission.denied') setErr('The server refused the change. Sign out and in again, then retry.');
-      else setErr(m || 'The password was not changed.');
+      else if (m === 'error.permission.denied') setErr('El servidor rechazó el cambio. Cierra sesión, vuelve a entrar y reintenta.');
+      else setErr(m || 'La contraseña no se cambió.');
     } finally {
       setBusy(false);
     }
@@ -81,15 +81,15 @@ export function ChangePasswordModal({ open, user, onClose }: { open: boolean; us
       onClose={() => !busy && onClose()}
       dismissOnBackdrop={false}
       size="sm"
-      title="Change password"
-      description={user?.login ? `For ${user.login}.` : undefined}
+      title="Cambiar contraseña"
+      description={user?.login ? `Para ${user.login}.` : undefined}
       footer={
         <>
           <Button size="lg" onClick={onClose} disabled={busy}>
-            Cancel
+            Cancelar
           </Button>
           <Button type="submit" form={formId} variant="primary" size="lg" disabled={!valid || busy}>
-            {busy ? 'Saving…' : 'Change password'}
+            {busy ? 'Guardando…' : 'Cambiar contraseña'}
           </Button>
         </>
       }
@@ -100,11 +100,11 @@ export function ChangePasswordModal({ open, user, onClose }: { open: boolean; us
             {err}
           </Callout>
         ) : null}
-        <Field label="Current password" error={wrongCurrent ? 'That isn’t your current password.' : undefined}>
+        <Field label="Contraseña actual" error={wrongCurrent ? 'Esa no es tu contraseña actual.' : undefined}>
           <PasswordInput
             size="md"
             autoComplete="current-password"
-            toggleLabel="Show current password"
+            toggleLabel="Mostrar contraseña actual"
             value={current}
             onChange={(e) => {
               setCurrent(e.target.value);
@@ -113,22 +113,22 @@ export function ChangePasswordModal({ open, user, onClose }: { open: boolean; us
             required
           />
         </Field>
-        <Field label="New password">
+        <Field label="Nueva contraseña">
           <PasswordInput
             size="md"
             autoComplete="new-password"
-            toggleLabel="Show new password"
+            toggleLabel="Mostrar nueva contraseña"
             value={next}
             onChange={(e) => setNext(e.target.value)}
             aria-describedby={rulesId}
             required
           />
         </Field>
-        <Field label="Type it again">
+        <Field label="Escríbela de nuevo">
           <PasswordInput
             size="md"
             autoComplete="new-password"
-            toggleLabel="Show the password typed again"
+            toggleLabel="Mostrar la contraseña escrita de nuevo"
             value={again}
             onChange={(e) => setAgain(e.target.value)}
             aria-describedby={rulesId}

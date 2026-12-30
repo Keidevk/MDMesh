@@ -40,14 +40,14 @@ afterEach(() => {
 describe('Agent rollout', () => {
   it('offers Finish, not Promote, when every device is in the canary', async () => {
     const fetch = open((p) => (p === '/agent/v1/rollout/active' ? canary(0) : null));
-    await main().findByText(/Updating the agent to/);
-    expect(main().queryByRole('button', { name: 'Promote to everyone else' })).toBeNull();
-    expect(main().queryByRole('button', { name: 'Cancel rollout' })).toBeNull();
-    expect(main().getByText(/Every device is in the canary\. The rollout closes once/)).toBeTruthy();
+    await main().findByText(/Actualizando el agente a/);
+    expect(main().queryByRole('button', { name: 'Promover a todos los demás' })).toBeNull();
+    expect(main().queryByRole('button', { name: 'Cancelar despliegue' })).toBeNull();
+    expect(main().getByText(/Todos los dispositivos están en el canario\. El despliegue se cierra cuando se actualicen/)).toBeTruthy();
 
-    fireEvent.click(main().getByRole('button', { name: 'Finish rollout' }));
+    fireEvent.click(main().getByRole('button', { name: 'Finalizar despliegue' }));
     const dialog = within(await screen.findByRole('alertdialog'));
-    fireEvent.click(dialog.getByRole('button', { name: 'Finish rollout' }));
+    fireEvent.click(dialog.getByRole('button', { name: 'Finalizar despliegue' }));
     await waitFor(() =>
       expect(fetch.mock.calls.some(([u, i]) => String(u).endsWith('/rollout/7/cancel') && i?.method === 'POST')).toBe(true),
     );
@@ -55,9 +55,9 @@ describe('Agent rollout', () => {
 
   it.each([3, undefined])('keeps Promote and Cancel when others is %s', async (others) => {
     open((p) => (p === '/agent/v1/rollout/active' ? canary(others) : null));
-    await main().findByText(/Updating the agent to/);
-    expect(main().getByRole('button', { name: 'Promote to everyone else' })).toBeTruthy();
-    expect(main().getByRole('button', { name: 'Cancel rollout' })).toBeTruthy();
+    await main().findByText(/Actualizando el agente a/);
+    expect(main().getByRole('button', { name: 'Promover a todos los demás' })).toBeTruthy();
+    expect(main().getByRole('button', { name: 'Cancelar despliegue' })).toBeTruthy();
   });
 
   it('brings the start offer back when a device on an older agent enrolls while Settings is open', async () => {
@@ -68,13 +68,13 @@ describe('Agent rollout', () => {
         ? { targetVersion: '0.5.0', progress: counts({ total: 2, updated: complete ? 2 : 1, outstanding: complete ? 0 : 1 }), complete }
         : null,
     );
-    await main().findByText(/is current on every device that can update itself/);
+    await main().findByText(/está al día en todos los dispositivos que pueden actualizarse solos/);
 
     complete = false; // a device enrolled with agent 0.4.0
     await act(async () => {
       await vi.advanceTimersByTimeAsync(SUMMARY_POLL_MS);
     });
-    await main().findByText(/is ready to roll out/);
-    expect(main().getByRole('button', { name: 'Roll out agent' })).toBeTruthy();
+    await main().findByText(/está listo para desplegarse/);
+    expect(main().getByRole('button', { name: 'Desplegar agente' })).toBeTruthy();
   });
 });

@@ -23,9 +23,9 @@ export function partCount(parts: string | undefined): number {
 export type LibrarySource = 'uploaded' | 'link' | 'bundle' | 'fdroid';
 
 export const SOURCE_LABEL: Record<LibrarySource, string> = {
-  uploaded: 'Uploaded',
-  link: 'Link',
-  bundle: 'Split bundle',
+  uploaded: 'Subido',
+  link: 'Enlace',
+  bundle: 'Paquete dividido',
   fdroid: 'F-Droid',
 };
 
@@ -55,10 +55,10 @@ export interface SourceInfo {
 export function sourceOf(app: Application, baseUrl: string | null): SourceInfo {
   const parts = partCount(app.parts);
   if (parts > 1 || (!app.url && parts > 0)) {
-    return { kind: 'bundle', note: `${parts} part${parts === 1 ? '' : 's'}`, hosted: true };
+    return { kind: 'bundle', note: `${parts} parte${parts === 1 ? '' : 's'}`, hosted: true };
   }
-  if (isHostedHere(app.url, baseUrl)) return { kind: 'uploaded', note: 'Hosted by Celluclock', hosted: true };
-  if (isFdroidUrl(app.url)) return { kind: 'fdroid', note: 'Downloaded by each device', hosted: false };
+  if (isHostedHere(app.url, baseUrl)) return { kind: 'uploaded', note: 'Alojado por Celluclock', hosted: true };
+  if (isFdroidUrl(app.url)) return { kind: 'fdroid', note: 'Descargado por cada dispositivo', hosted: false };
   return { kind: 'link', note: app.url ? hostOf(app.url) : '', hosted: false };
 }
 
@@ -94,7 +94,7 @@ export function useLibrary(): LibraryState {
       .catch(() => {
         if (cancelled) return;
         setAppsState((cur) => cur ?? []);
-        setError('Could not load the app library.');
+        setError('No se pudo cargar la biblioteca de aplicaciones.');
       });
     return () => {
       cancelled = true;
@@ -169,7 +169,7 @@ export function useUsedIn(apps: Application[] | null, active: boolean): { usedIn
           const links = await getAppConfigLinks(a.id);
           answer = links
             .filter((l) => l.id != null)
-            .map((l) => l.configurationName || `Configuration ${l.configurationId}`);
+            .map((l) => l.configurationName || `Configuración ${l.configurationId}`);
         } catch {
           answer = 'error';
         }

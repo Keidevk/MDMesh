@@ -47,10 +47,10 @@ function UpdateCard({ status, onNavigate }: { status: UpdateStatus | null; onNav
       <Link to={UPDATES_HREF} className="v2-updcard" onClick={onNavigate}>
         <span className="v2-updcard__title">
           <span className="v2-updcard__dot is-warn" aria-hidden="true" />
-          Updating to {apply.toVersion}
+          Actualizando a {apply.toVersion}
         </span>
         <span className="v2-updcard__text">{applyPhaseLabel(apply.phase)}</span>
-        <span className="v2-updcard__action">View progress</span>
+        <span className="v2-updcard__action">Ver progreso</span>
       </Link>
     );
   }
@@ -59,20 +59,20 @@ function UpdateCard({ status, onNavigate }: { status: UpdateStatus | null; onNav
       <a href="/recovery" className="v2-updcard">
         <span className="v2-updcard__title">
           <span className="v2-updcard__dot is-alert" aria-hidden="true" />
-          {apply.phase === 'rolled_back' ? 'Update rolled back' : 'Update failed'}
+          {apply.phase === 'rolled_back' ? 'Actualización revertida' : 'La actualización falló'}
         </span>
         {apply.error ? <span className="v2-updcard__text">{apply.error}</span> : null}
-        <span className="v2-updcard__action">Open recovery</span>
+        <span className="v2-updcard__action">Abrir recuperación</span>
       </a>
     );
   }
   if (!status.updateAvailable || !status.latest) return null;
   const how =
     status.applySupported === false
-      ? 'Update from the server shell.'
+      ? 'Actualiza desde la terminal del servidor.'
       : canUpdate
-        ? 'About 2 minutes to apply.'
-        : 'An admin can apply it.';
+        ? 'Tarda unos 2 minutos en aplicarse.'
+        : 'Un administrador puede aplicarla.';
   // The update skips over security releases (verified manifest only): amber, and the card says which. Who can apply
   // it, or how, still shows where it isn't this admin's one click.
   const missed = missedSecurity(status);
@@ -81,13 +81,13 @@ function UpdateCard({ status, onNavigate }: { status: UpdateStatus | null; onNav
       <Link to={UPDATES_HREF} className="v2-updcard" onClick={onNavigate}>
         <span className="v2-updcard__title">
           <span className="v2-updcard__dot is-warn" aria-hidden="true" />
-          Update {status.latest}
+          Actualización {status.latest}
         </span>
         <span className="v2-updcard__text">
           {missedSecurityShort(missed)}
           {status.applySupported === false || !canUpdate ? ` ${how}` : null}
         </span>
-        <span className="v2-updcard__action">Review update</span>
+        <span className="v2-updcard__action">Revisar actualización</span>
       </Link>
     );
   }
@@ -95,12 +95,12 @@ function UpdateCard({ status, onNavigate }: { status: UpdateStatus | null; onNav
     <Link to={UPDATES_HREF} className="v2-updcard" onClick={onNavigate}>
       <span className="v2-updcard__title">
         <span className={cx('v2-updcard__dot', status.verified ? 'is-ok' : 'is-warn')} aria-hidden="true" />
-        Server update {status.latest}
+        Actualización del servidor {status.latest}
       </span>
       <span className="v2-updcard__text">
-        {status.verified ? 'Verified release.' : 'Signature not verified.'} {how}
+        {status.verified ? 'Versión verificada.' : 'Firma no verificada.'} {how}
       </span>
-      <span className="v2-updcard__action">Review update</span>
+      <span className="v2-updcard__action">Revisar actualización</span>
     </Link>
   );
 }
@@ -125,7 +125,7 @@ function AccountMenu() {
           {name.slice(0, 1).toUpperCase()}
         </span>
         <span className="v2-account__name">
-          <span className="v2-visually-hidden">Account: </span>
+          <span className="v2-visually-hidden">Cuenta: </span>
           {name}
         </span>
         <IconChevronDown />
@@ -136,14 +136,14 @@ function AccountMenu() {
             <span className="v2-menu__icon" aria-hidden="true">
               {theme === 'dark' ? <IconSun /> : <IconMoon />}
             </span>
-            Switch to {nextTheme} mode
+            Cambiar a modo {nextTheme === 'dark' ? 'oscuro' : 'claro'}
           </DM.Item>
           <DM.Separator className="v2-menu__sep" />
           <DM.Item className="v2-menu__item" onSelect={() => void signOut()}>
             <span className="v2-menu__icon" aria-hidden="true">
               <IconSignOut />
             </span>
-            Sign out
+            Cerrar sesión
           </DM.Item>
         </DM.Content>
       </DM.Portal>
@@ -173,7 +173,7 @@ export function Sidebar({ onNavigate, id, className }: SidebarProps) {
   const update = supervisor.reachable ? supervisor.status : null;
 
   return (
-    <nav id={id} aria-label="Main" className={cx('v2-sidebar', className)}>
+    <nav id={id} aria-label="Principal" className={cx('v2-sidebar', className)}>
       <Link to={paths.overview} className="v2-sidebar__brand" onClick={onNavigate}>
         <Wordmark />
       </Link>

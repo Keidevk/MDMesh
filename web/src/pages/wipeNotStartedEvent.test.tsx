@@ -17,8 +17,8 @@ const markup = (node: ReactNode) => render(<>{node}</>).container.innerHTML;
 
 describe('wipeNotStarted event', () => {
   it('has a label and a verb', () => {
-    expect(EVENT_LABELS.wipeNotStarted).toBe('Factory reset didn’t start');
-    expect(EVENT_VERBS.wipeNotStarted).toBe('didn’t start its factory reset');
+    expect(EVENT_LABELS.wipeNotStarted).toBe('El restablecimiento de fábrica no se inició');
+    expect(EVENT_VERBS.wipeNotStarted).toBe('no inició su restablecimiento de fábrica');
   });
 
   it('is a warning with the alert icon on the device page', () => {
@@ -29,7 +29,7 @@ describe('wipeNotStarted event', () => {
   it('is a warning with the alert icon on the Overview', () => {
     const view = eventView({ id: 1, type: 'wipeNotStarted', ts: 0, detail: 'x' }, {});
     expect(view.tone).toBe('warn');
-    expect(view.what).toBe('didn’t start its factory reset');
+    expect(view.what).toBe('no inició su restablecimiento de fábrica');
     expect(view.detail).toBe('x');
     expect(markup(view.icon)).toBe(markup(<IconAlert size={15} />));
   });
@@ -44,9 +44,9 @@ describe('wipeNotStarted event', () => {
       return null;
     });
     renderInConsole(<AppRoutes />, { path: '/' });
-    const feed = within(await screen.findByRole('list', { name: 'Recent activity' }, { timeout: 10_000 }));
+    const feed = within(await screen.findByRole('list', { name: 'Actividad reciente' }, { timeout: 10_000 }));
     const row = (await feed.findByText(DETAIL, undefined, { timeout: 10_000 })).closest('li')!;
-    expect(row.textContent).toContain('WH-1 didn’t start its factory reset');
+    expect(row.textContent).toContain('WH-1 no inició su restablecimiento de fábrica');
     expect(row.textContent).not.toContain('Front desk');
     await settled();
   });

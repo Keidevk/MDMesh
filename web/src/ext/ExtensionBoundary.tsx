@@ -38,7 +38,7 @@ interface State {
 }
 
 function crashedWhat(entry: SlotEntry): string {
-  return entry.extension.core ? 'This part of the page' : `The “${entry.extension.title}” extension`;
+  return entry.extension.core ? 'Esta parte de la página' : `La extensión “${entry.extension.title}”`;
 }
 
 function CrashCallout({ entry, error, note, onRetry }: { entry: SlotEntry; error: unknown; note?: string; onRetry: () => void }) {
@@ -46,14 +46,14 @@ function CrashCallout({ entry, error, note, onRetry }: { entry: SlotEntry; error
   const what = crashedWhat(entry);
   return (
     <Callout tone="alert" role="alert" icon={<IconWarning size={16} />}>
-      {what} {chunk ? 'couldn’t load.' : 'ran into a problem.'} {note ? `${note} ` : ''}
+      {what} {chunk ? 'no se pudo cargar.' : 'tuvo un problema.'} {note ? `${note} ` : ''}
       {chunk ? (
         <LinkButton tone="inline" onClick={() => window.location.reload()}>
-          Reload
+          Recargar
         </LinkButton>
       ) : (
         <LinkButton tone="inline" onClick={onRetry}>
-          Retry
+          Reintentar
         </LinkButton>
       )}
     </Callout>
@@ -89,7 +89,7 @@ export class ExtensionBoundary extends Component<Props, State> {
     if (fallback === 'page') return <PageCrash error={error} onRetry={this.retry} />;
     const shown =
       fallback === 'inline' ? (
-        <Badge tone="alert" title={`${crashedWhat(entry)} ran into a problem.`}>
+        <Badge tone="alert" title={`${crashedWhat(entry)} tuvo un problema.`}>
           Error
         </Badge>
       ) : (

@@ -6,11 +6,11 @@ import './DeviceGlyph.css';
 export type DeviceKind = 'kiosk' | 'signage' | 'tablet' | 'phone' | 'scanner';
 
 export const DEVICE_KIND_LABEL: Record<DeviceKind, string> = {
-  kiosk: 'Kiosk',
-  signage: 'Signage',
-  tablet: 'Tablet',
-  phone: 'Phone',
-  scanner: 'Scanner',
+  kiosk: 'Kiosco',
+  signage: 'Señalización digital',
+  tablet: 'Tableta',
+  phone: 'Teléfono',
+  scanner: 'Escáner',
 };
 
 export interface DeviceGlyphProps {

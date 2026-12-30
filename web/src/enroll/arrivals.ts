@@ -138,18 +138,18 @@ export function arrivalChanges(prev: readonly Arrival[], next: readonly Arrival[
 
 /** What the page says of a device in each state: its pill, and the announcement of one device. */
 export const ARRIVAL_LABEL: Record<ArrivalState, string> = {
-  settingUp: 'Enrolled, getting its configuration…',
-  online: 'Online',
-  silent: 'Enrolled, hasn’t checked in yet',
-  offline: `Enrolled, but not heard from in the last ${ONLINE_WINDOW_MS / 60_000} minutes`,
+  settingUp: 'Inscrito, obteniendo su configuración…',
+  online: 'En línea',
+  silent: 'Inscrito, aún no se ha comunicado',
+  offline: `Inscrito, pero sin señales en los últimos ${ONLINE_WINDOW_MS / 60_000} minutos`,
 };
 
 /** The same, said of several devices at once ("2 devices are online."). */
 const ARRIVAL_PLURAL: Record<ArrivalState, string> = {
-  settingUp: 'are getting their configuration',
-  online: 'are online',
-  silent: 'haven’t checked in yet',
-  offline: `haven’t been heard from in the last ${ONLINE_WINDOW_MS / 60_000} minutes`,
+  settingUp: 'están obteniendo su configuración',
+  online: 'están en línea',
+  silent: 'aún no se han comunicado',
+  offline: `no han dado señales en los últimos ${ONLINE_WINDOW_MS / 60_000} minutos`,
 };
 
 /**
@@ -165,11 +165,11 @@ export function arrivalNews(prev: readonly Arrival[], next: readonly Arrival[]):
   const moved = changed.filter((a) => known.has(a.number));
   const lines: string[] = [];
   if (fresh.length === 1) lines.push(one(fresh[0]));
-  else if (fresh.length > 1) lines.push(`${fresh.length} devices enrolled.`);
+  else if (fresh.length > 1) lines.push(`${fresh.length} dispositivos inscritos.`);
   const byState = new Map<ArrivalState, Arrival[]>();
   for (const a of moved) byState.set(a.state, [...(byState.get(a.state) ?? []), a]);
   for (const [state, list] of byState) {
-    lines.push(list.length === 1 ? one(list[0]) : `${list.length} devices ${ARRIVAL_PLURAL[state]}.`);
+    lines.push(list.length === 1 ? one(list[0]) : `${list.length} dispositivos ${ARRIVAL_PLURAL[state]}.`);
   }
   return lines;
 }

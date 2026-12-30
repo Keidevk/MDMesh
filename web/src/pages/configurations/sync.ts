@@ -19,7 +19,7 @@ export function wipedOnly(s: ConfigSyncSummary | undefined): number {
 /** "Used only by 2 wiped devices", or null when that isn't the case. */
 export function wipedOnlyLine(s: ConfigSyncSummary | undefined): string | null {
   const n = wipedOnly(s);
-  return n > 0 ? `Used only by ${plural(n, 'wiped device')}` : null;
+  return n > 0 ? `Usado solo por ${plural(n, 'dispositivo borrado', 'dispositivos borrados')}` : null;
 }
 
 /** Every device the server counts when it refuses a delete, wiped ones too (undefined = unknown). */
@@ -36,7 +36,7 @@ export function syncLine(s: ConfigSyncSummary | undefined, unavailable: boolean)
   if (!s || s.total === 0) {
     return {
       segments: [],
-      text: wipedOnlyLine(s) ?? (unavailable && !s ? 'Sync status unavailable' : 'Not used by any device yet'),
+      text: wipedOnlyLine(s) ?? (unavailable && !s ? 'Estado de sincronización no disponible' : 'Ningún dispositivo lo usa todavía'),
       tone: 'idle',
     };
   }
@@ -46,13 +46,13 @@ export function syncLine(s: ConfigSyncSummary | undefined, unavailable: boolean)
     { value: s.neverSeen, tone: 'idle' },
   ];
   if (s.inSync === s.total) {
-    return { segments, text: s.total === 1 ? 'In sync' : `All ${s.total} in sync`, tone: 'ok' };
+    return { segments, text: s.total === 1 ? 'En sincronización' : `Los ${s.total} en sincronización`, tone: 'ok' };
   }
   const parts = [
-    `${s.inSync} of ${s.total} in sync`,
-    s.outOfSync > 0 ? `${s.outOfSync} applying` : null,
-    s.unsupported > 0 ? `${plural(s.unsupported, 'agent')} too old` : null,
-    s.neverSeen > 0 ? `${s.neverSeen} not reported yet` : null,
+    `${s.inSync} de ${s.total} en sincronización`,
+    s.outOfSync > 0 ? `${s.outOfSync} aplicando` : null,
+    s.unsupported > 0 ? (s.unsupported === 1 ? '1 agente demasiado antiguo' : `${s.unsupported} agentes demasiado antiguos`) : null,
+    s.neverSeen > 0 ? `${s.neverSeen} sin reportar todavía` : null,
   ].filter(Boolean);
   const tone: SyncTone = s.outOfSync + s.unsupported > 0 ? 'warn' : 'idle';
   return { segments, text: parts.join(' · '), tone };
@@ -63,9 +63,9 @@ export function usedByLine(s: ConfigSyncSummary | undefined): { count: number; r
   if (!s || s.total === 0) return null;
   const n = s.total;
   let rest: string;
-  if (s.inSync === n) rest = n === 1 ? ', in sync.' : n === 2 ? ', both in sync.' : ', all in sync.';
-  else if (s.inSync === 0) rest = ', none in sync yet.';
-  else rest = `, ${s.inSync} in sync.`;
+  if (s.inSync === n) rest = n === 1 ? ', en sincronización.' : n === 2 ? ', ambos en sincronización.' : ', todos en sincronización.';
+  else if (s.inSync === 0) rest = ', ninguno en sincronización todavía.';
+  else rest = `, ${s.inSync} en sincronización.`;
   return { count: n, rest };
 }
 

@@ -48,11 +48,11 @@ function coreSection(key: CoreConfigSection, title: string): ConfigSectionContri
  * each body renders its own card, with its own heading.
  */
 export const CORE_CONFIG_SECTIONS: readonly ConfigSectionContribution<null>[] = [
-  coreSection('identity', 'Identity'),
-  coreSection('apps', 'Apps'),
-  coreSection('kiosk', 'Kiosk'),
-  coreSection('network', 'Network'),
-  coreSection('security', 'Security'),
-  coreSection('enrollment', 'Enrollment'),
-  coreSection('headwind', 'Legacy launcher settings'),
+  coreSection('identity', 'Identidad'),
+  coreSection('apps', 'Aplicaciones'),
+  coreSection('kiosk', 'Kiosco'),
+  coreSection('network', 'Red'),
+  coreSection('security', 'Seguridad'),
+  coreSection('enrollment', 'Inscripción'),
+  coreSection('headwind', 'Configuración del lanzador heredada'),
 ];

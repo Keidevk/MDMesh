@@ -64,25 +64,25 @@ describe('arrivalNews', () => {
   const a = (number: string, state: Arrival['state'], name = number): Arrival => ({ number, name, enrollTime: NOW, state });
 
   it('names a single device and its state, in a whole sentence', () => {
-    expect(arrivalNews([], [a('n1', 'settingUp', 'Front desk')])).toEqual(['Front desk: Enrolled, getting its configuration….']);
-    expect(arrivalNews([a('n1', 'settingUp')], [a('n1', 'online')])).toEqual(['n1: Online.']);
+    expect(arrivalNews([], [a('n1', 'settingUp', 'Front desk')])).toEqual(['Front desk: Inscrito, obteniendo su configuración….']);
+    expect(arrivalNews([a('n1', 'settingUp')], [a('n1', 'online')])).toEqual(['n1: En línea.']);
   });
 
   it('counts devices that enroll in one look instead of naming each', () => {
     const three = [a('n1', 'settingUp'), a('n2', 'settingUp'), a('n3', 'online')];
-    expect(arrivalNews([], three)).toEqual(['3 devices enrolled.']);
+    expect(arrivalNews([], three)).toEqual(['3 dispositivos inscritos.']);
   });
 
   it('counts devices that change state together, by state', () => {
     const before = [a('n1', 'settingUp'), a('n2', 'settingUp'), a('n3', 'settingUp'), a('n4', 'settingUp')];
     const after = [a('n1', 'online'), a('n2', 'online'), a('n3', 'silent'), a('n4', 'settingUp')];
-    expect(arrivalNews(before, after)).toEqual(['2 devices are online.', 'n3: Enrolled, hasn’t checked in yet.']);
+    expect(arrivalNews(before, after)).toEqual(['2 dispositivos están en línea.', 'n3: Inscrito, aún no se ha comunicado.']);
   });
 
   it('says both when devices enroll and others change state in the same look', () => {
     const before = [a('n1', 'settingUp')];
     const after = [a('n1', 'online'), a('n2', 'settingUp'), a('n3', 'settingUp')];
-    expect(arrivalNews(before, after)).toEqual(['2 devices enrolled.', 'n1: Online.']);
+    expect(arrivalNews(before, after)).toEqual(['2 dispositivos inscritos.', 'n1: En línea.']);
   });
 
   it('is nothing when a look changed nothing', () => {
@@ -90,7 +90,7 @@ describe('arrivalNews', () => {
   });
 
   it('ends every state label as a whole phrase (the pill and the announcement read it)', () => {
-    for (const label of Object.values(ARRIVAL_LABEL)) expect(label).not.toMatch(/\b(since|but|and|from)$/);
-    expect(ARRIVAL_LABEL.offline).toBe('Enrolled, but not heard from in the last 10 minutes');
+    for (const label of Object.values(ARRIVAL_LABEL)) expect(label).not.toMatch(/\b(desde|pero|y|de)$/);
+    expect(ARRIVAL_LABEL.offline).toBe('Inscrito, pero sin señales en los últimos 10 minutos');
   });
 });

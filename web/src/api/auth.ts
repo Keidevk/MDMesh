@@ -63,12 +63,12 @@ export function isTooManyAttempts(err: unknown): boolean {
   return err instanceof ApiError && (err.message === TOO_MANY_ATTEMPTS || err.httpStatus === 429);
 }
 
-export const TOO_MANY_MESSAGE = 'Too many failed sign-ins. Wait a few minutes, then try again.';
+export const TOO_MANY_MESSAGE = 'Demasiados intentos fallidos de inicio de sesión. Espera unos minutos y vuelve a intentarlo.';
 
 /** The server's answer to a password check in a session signed in as another account (error.password.impersonated). */
 export const IMPERSONATED = 'error.password.impersonated';
 export const IMPERSONATED_MESSAGE =
-  'You are signed in as another account, so this needs its owner. Sign in with your own account to do it.';
+  'Has iniciado sesión con otra cuenta, así que esto requiere a su titular. Inicia sesión con tu propia cuenta para hacerlo.';
 
 export interface AuthOptions {
   signup: boolean;

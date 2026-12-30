@@ -40,15 +40,15 @@ export const SUMMARY_POLL_MS = 30000;
 
 /** Server error keys (RolloutResource) in words. Anything else is shown as the server sent it. */
 const ROLLOUT_ERRORS: Record<string, string> = {
-  'error.rollout.active': 'Another rollout is already running. Refresh to see it.',
-  'error.rollout.canary.empty': 'None of the chosen devices can take part. Pick devices you manage.',
-  'error.rollout.sha256': 'This agent release has no complete SHA-256 checksum, so it can’t be rolled out.',
-  'error.rollout.invalid': 'This agent release is incomplete. Check for updates, then try again.',
-  'error.rollout.stage': 'The rollout has already moved on. The page now shows where it is.',
-  'error.permission.denied': 'Managing rollouts needs permission to edit devices and access to every device.',
+  'error.rollout.active': 'Ya hay otro despliegue en curso. Actualiza para verlo.',
+  'error.rollout.canary.empty': 'Ninguno de los dispositivos elegidos puede participar. Elige dispositivos que administres.',
+  'error.rollout.sha256': 'Esta versión del agente no tiene una suma de comprobación SHA-256 completa, así que no se puede desplegar.',
+  'error.rollout.invalid': 'Esta versión del agente está incompleta. Busca actualizaciones y vuelve a intentarlo.',
+  'error.rollout.stage': 'El despliegue ya ha avanzado. La página ahora muestra en qué punto está.',
+  'error.permission.denied': 'Administrar despliegues requiere permiso para editar dispositivos y acceso a todos los dispositivos.',
 };
 const rolloutError = (e: unknown) => {
-  const m = (e as Error)?.message || 'Something went wrong.';
+  const m = (e as Error)?.message || 'Algo salió mal.';
   return ROLLOUT_ERRORS[m] ?? m;
 };
 
@@ -58,20 +58,20 @@ const cohortDone = (c: RolloutCounts) => eligibleOf(c) > 0 && c.pending === 0 &&
 
 /** "1 updated · 1 installing · 2 waiting to check in · 1 too old to update itself". */
 function cohortNote(c: RolloutCounts): string {
-  const parts = [`${c.updated} updated`];
-  if (c.pending > 0) parts.push(`${c.pending} installing`);
-  if (c.outstanding > 0) parts.push(`${c.outstanding} waiting to check in`);
-  if (c.ineligible > 0) parts.push(`${c.ineligible} too old to update ${c.ineligible === 1 ? 'itself' : 'themselves'}`);
+  const parts = [`${c.updated} actualizados`];
+  if (c.pending > 0) parts.push(`${c.pending} instalando`);
+  if (c.outstanding > 0) parts.push(`${c.outstanding} esperando conexión`);
+  if (c.ineligible > 0) parts.push(`${c.ineligible} demasiado ${c.ineligible === 1 ? 'antiguo' : 'antiguos'} para actualizarse ${c.ineligible === 1 ? 'por sí mismo' : 'por sí solos'}`);
   return parts.join(' · ');
 }
 
 function promoteHint(c: RolloutCounts): string {
   const n = eligibleOf(c);
-  if (n === 0) return 'None of the canary devices can install the agent on their own. Cancel and pick others.';
-  if (cohortDone(c)) return n === 1 ? 'The canary device has updated.' : `All ${n} canary devices have updated.`;
-  if (n === 1) return 'Available once the canary device has updated.';
-  if (n === 2) return 'Available once both canary devices have updated.';
-  return `Available once all ${n} canary devices have updated.`;
+  if (n === 0) return 'Ninguno de los dispositivos canario puede instalar el agente por su cuenta. Cancela y elige otros.';
+  if (cohortDone(c)) return n === 1 ? 'El dispositivo canario se ha actualizado.' : `Los ${n} dispositivos canario se han actualizado.`;
+  if (n === 1) return 'Disponible cuando el dispositivo canario se haya actualizado.';
+  if (n === 2) return 'Disponible cuando ambos dispositivos canario se hayan actualizado.';
+  return `Disponible cuando los ${n} dispositivos canario se hayan actualizado.`;
 }
 
 /** A canary-stage rollout whose canary is every device: there is nobody to promote to, so it can only be finished. */
@@ -84,9 +84,9 @@ function steps(r: ActiveRollout, wholeFleet: boolean): RolloutStep[] {
   const out: RolloutStep[] = [
     {
       key: 'canary',
-      step: 'Step 1',
-      name: 'Canary',
-      state: canaryOk ? 'Done' : eligibleOf(c) === 0 ? 'Blocked' : 'In progress',
+      step: 'Paso 1',
+      name: 'Canario',
+      state: canaryOk ? 'Listo' : eligibleOf(c) === 0 ? 'Bloqueado' : 'En progreso',
       stateTone: canaryOk ? 'ok' : 'warn',
       active: r.stage === 'canary',
       done: c.updated,
@@ -100,39 +100,39 @@ function steps(r: ActiveRollout, wholeFleet: boolean): RolloutStep[] {
     const done = cohortDone(f) || (fe === 0 && f.total === 0);
     out.push({
       key: 'fleet',
-      step: 'Step 2',
-      name: 'Everyone else',
-      state: done ? 'Done' : 'In progress',
+      step: 'Paso 2',
+      name: 'Todos los demás',
+      state: done ? 'Listo' : 'En progreso',
       stateTone: done ? 'ok' : 'warn',
       active: true,
       done: f.updated,
       busy: f.pending,
       total: fe,
-      note: f.total === 0 ? 'No other devices.' : cohortNote(f),
+      note: f.total === 0 ? 'No hay otros dispositivos.' : cohortNote(f),
     });
   } else if (wholeFleet) {
     out.push({
       key: 'fleet',
-      step: 'Step 2',
-      name: 'Everyone else',
-      state: 'Not needed',
+      step: 'Paso 2',
+      name: 'Todos los demás',
+      state: 'No necesario',
       stateTone: 'muted',
       done: 0,
       total: 0,
-      ofLabel: 'other devices',
-      note: 'Every device is in the canary.',
+      ofLabel: 'otros dispositivos',
+      note: 'Todos los dispositivos están en el canario.',
     });
   } else {
     out.push({
       key: 'fleet',
-      step: 'Step 2',
-      name: 'Everyone else',
-      state: 'Waiting',
+      step: 'Paso 2',
+      name: 'Todos los demás',
+      state: 'En espera',
       stateTone: 'muted',
       done: 0,
       total: null,
-      ofLabel: 'of the rest of the fleet',
-      note: 'Starts when you promote the rollout.',
+      ofLabel: 'del resto de los dispositivos',
+      note: 'Empieza cuando promueves el despliegue.',
     });
   }
   return out;
@@ -204,23 +204,23 @@ function CanaryPicker({
       onClose={() => !busy && onCancel()}
       dismissOnBackdrop={false}
       size="md"
-      title="Choose canary devices"
+      title="Elegir dispositivos canario"
       description={
         <>
-          They get agent <span className="v2-num">{version}</span> first. Once they&rsquo;ve updated, you promote it
-          to everyone else.
+          Ellos reciben el agente <span className="v2-num">{version}</span> primero. Cuando se hayan actualizado,
+          lo promueves a todos los demás.
         </>
       }
       footer={
         <>
           <span className="v2-settings-picker__count" aria-live="polite">
-            {plural(n, 'device', 'devices')} selected
+            {n === 1 ? `${n} dispositivo seleccionado` : `${n} dispositivos seleccionados`}
           </span>
           <Button size="lg" onClick={onCancel} disabled={busy}>
-            Cancel
+            Cancelar
           </Button>
           <Button variant="primary" size="lg" onClick={() => onStart(Array.from(selected.keys()))} disabled={busy || n === 0}>
-            {busy ? 'Starting…' : `Start canary (${n})`}
+            {busy ? 'Iniciando…' : `Iniciar canario (${n})`}
           </Button>
         </>
       }
@@ -229,8 +229,8 @@ function CanaryPicker({
         <SearchInput
           value={query}
           onChange={setQuery}
-          aria-label="Search devices"
-          placeholder="Search by number or description"
+          aria-label="Buscar dispositivos"
+          placeholder="Buscar por número o descripción"
         />
         {error ? (
           <Callout tone="alert" role="alert" icon={<IconAlert />}>
@@ -238,9 +238,9 @@ function CanaryPicker({
           </Callout>
         ) : null}
         {loadErr !== null ? (
-          <ErrorState thing="devices" detail={loadErr || undefined} onRetry={() => setRetry((r) => r + 1)} retrying={loading} />
+          <ErrorState thing="dispositivos" detail={loadErr || undefined} onRetry={() => setRetry((r) => r + 1)} retrying={loading} />
         ) : null}
-        <ul className="v2-settings-picker__list" aria-label="Devices" aria-busy={loading || undefined}>
+        <ul className="v2-settings-picker__list" aria-label="Dispositivos" aria-busy={loading || undefined}>
           {devices.map((d) => (
             <li key={d.id}>
               <Checkbox
@@ -251,7 +251,7 @@ function CanaryPicker({
                     <span className="v2-mono">{deviceDisplayId(d)}</span>
                     {d.description ? <span className="v2-settings-picker__desc">{d.description}</span> : null}
                     {d.lastUpdate ? (
-                      <RelativeTime value={d.lastUpdate} prefix="seen " className="v2-settings-picker__seen" />
+                      <RelativeTime value={d.lastUpdate} prefix="visto " className="v2-settings-picker__seen" />
                     ) : null}
                   </span>
                 }
@@ -260,12 +260,12 @@ function CanaryPicker({
           ))}
         </ul>
         {!loading && loadErr === null && devices.length === 0 ? (
-          <p className="v2-settings-muted">{query ? 'No devices match.' : 'No devices enrolled yet.'}</p>
+          <p className="v2-settings-muted">{query ? 'Ningún dispositivo coincide.' : 'Aún no hay dispositivos inscritos.'}</p>
         ) : null}
-        {loading && devices.length === 0 ? <SkeletonRows count={4} compact label="Loading devices" /> : null}
+        {loading && devices.length === 0 ? <SkeletonRows count={4} compact label="Cargando dispositivos" /> : null}
         {total > devices.length ? (
           <p className="v2-settings-muted">
-            Showing {devices.length} of {total} devices. Search to find others.
+            Mostrando {devices.length} de {total} dispositivos. Busca para encontrar otros.
           </p>
         ) : null}
       </div>
@@ -417,36 +417,36 @@ export function RolloutSection({
     <Card id={id} aria-labelledby={titleId} gap={12} className="v2-settings-card">
       {active ? (
         <CardHeader
-          title="Agent rollout"
+          title="Despliegue del agente"
           titleId={titleId}
           subtitle={
             <>
-              Updating the agent to <span className="v2-num">{active.targetVersion}</span>
+              Actualizando el agente a <span className="v2-num">{active.targetVersion}</span>
               {fleet
-                ? ' on every device.'
-                : ` on ${plural(eligibleOf(active.progress.canary), 'canary device', 'canary devices')} first, then the rest of the fleet.`}{' '}
-              Started {formatRelative(active.createdAt, Date.now(), 'long').replace(/^Y/, 'y')}.
+                ? ' en todos los dispositivos.'
+                : ` en ${plural(eligibleOf(active.progress.canary), 'dispositivo canario', 'dispositivos canario')} primero, luego el resto de los dispositivos.`}{' '}
+              Iniciado {formatRelative(active.createdAt, Date.now(), 'long').replace(/^Y/, 'y')}.
             </>
           }
           actions={
             !canEdit ? undefined : finishing ? (
               <Button size="sm" onClick={() => setConfirm('cancel')} disabled={busy}>
-                Finish rollout
+                Finalizar despliegue
               </Button>
             ) : (
               <Button size="sm" variant="danger" onClick={() => setConfirm('cancel')} disabled={busy}>
-                Cancel rollout
+                Cancelar despliegue
               </Button>
             )
           }
         />
       ) : (
-        <CardHeader title="Agent rollout" titleId={titleId} />
+        <CardHeader title="Despliegue del agente" titleId={titleId} />
       )}
 
       {loadError ? (
         <Callout tone="warn" icon={<IconAlert />}>
-          Couldn’t refresh the rollout: {rolloutError({ message: loadError })}
+          No se pudo actualizar el despliegue: {rolloutError({ message: loadError })}
         </Callout>
       ) : null}
       {err ? (
@@ -461,8 +461,8 @@ export function RolloutSection({
           {finishing && !fleet ? (
             <p className="v2-settings-promote__hint">
               {remaining === 0
-                ? 'Every device is in the canary, so there is no one to promote to. Finish the rollout to close it.'
-                : 'Every device is in the canary. The rollout closes once they’ve updated; if one can’t, finish it.'}
+                ? 'Todos los dispositivos están en el canario, así que no hay a quién promover. Finaliza el despliegue para cerrarlo.'
+                : 'Todos los dispositivos están en el canario. El despliegue se cierra cuando se actualicen; si alguno no puede, finalízalo.'}
             </p>
           ) : !fleet ? (
             <div className="v2-settings-promote">
@@ -472,7 +472,7 @@ export function RolloutSection({
                   disabled={busy || !cohortDone(active.progress.canary)}
                   onClick={() => setConfirm('promote')}
                 >
-                  Promote to everyone else
+                  Promover a todos los demás
                 </Button>
               ) : null}
               <span className="v2-settings-promote__hint">{promoteHint(active.progress.canary)}</span>
@@ -480,28 +480,28 @@ export function RolloutSection({
           ) : (
             <p className="v2-settings-promote__hint">
               {remaining === 0
-                ? 'Every device that can update has the new agent. Finish the rollout to close it.'
-                : 'Devices that are offline get the update when they next check in. Finish the rollout once you’re done.'}
+                ? 'Todos los dispositivos que pueden actualizarse ya tienen el agente nuevo. Finaliza el despliegue para cerrarlo.'
+                : 'Los dispositivos sin conexión reciben la actualización cuando vuelvan a conectarse. Finaliza el despliegue cuando termines.'}
             </p>
           )}
         </>
       ) : !loaded || (!statusLoaded && !loadError) ? (
         <div className="v2-settings-skel" role="status">
-          <span className="v2-visually-hidden">Checking for a rollout</span>
+          <span className="v2-visually-hidden">Comprobando si hay un despliegue</span>
           <Skeleton width="60%" />
         </div>
       ) : apk?.available && summary?.complete ? (
         <p className="v2-settings-muted">
-          Agent <span className="v2-num">{apk.version}</span> is current on every device that can update itself.
+          El agente <span className="v2-num">{apk.version}</span> está al día en todos los dispositivos que pueden actualizarse solos.
         </p>
       ) : apk?.available ? (
         <div className="v2-settings-start">
           <div className="v2-settings-start__text">
             <span className="v2-settings-start__label">
-              Agent <span className="v2-num">{apk.version}</span> is ready to roll out
+              El agente <span className="v2-num">{apk.version}</span> está listo para desplegarse
             </span>
             <span className="v2-settings-start__help">
-              Pick a few canary devices to update first. Once they&rsquo;ve updated, promote it to everyone else.
+              Elige algunos dispositivos canario para actualizar primero. Cuando se hayan actualizado, promuévelo a todos los demás.
             </span>
           </div>
           {canEdit ? (
@@ -513,14 +513,14 @@ export function RolloutSection({
                 setPicking(true);
               }}
             >
-              Roll out agent
+              Desplegar agente
             </Button>
           ) : null}
         </div>
       ) : (
         <p className="v2-settings-muted">
-          No rollout is running. Each verified server release brings a new agent; once the updater has downloaded it,
-          you can roll it out to devices here.
+          No hay ningún despliegue en curso. Cada versión verificada del servidor trae un agente nuevo; cuando el
+          actualizador lo haya descargado, puedes desplegarlo en los dispositivos aquí.
         </p>
       )}
 
@@ -540,21 +540,21 @@ export function RolloutSection({
         open={confirm === 'promote' && !!active}
         onClose={() => !busy && setConfirm(null)}
         size="sm"
-        title="Promote to everyone else?"
+        title="¿Promover a todos los demás?"
         footer={
           <>
             <Button size="lg" onClick={() => setConfirm(null)} disabled={busy}>
-              Not yet
+              Todavía no
             </Button>
             <Button variant="primary" size="lg" onClick={() => void promote()} disabled={busy}>
-              {busy ? 'Promoting…' : 'Promote'}
+              {busy ? 'Promoviendo…' : 'Promover'}
             </Button>
           </>
         }
       >
         <p className="v2-settings-modal-text">
-          Agent <span className="v2-num">{shownConfirm?.version}</span> is sent to every other device that can install
-          it. Devices that are offline get it when they next check in.
+          El agente <span className="v2-num">{shownConfirm?.version}</span> se envía a todos los demás dispositivos que
+          puedan instalarlo. Los dispositivos sin conexión lo reciben cuando vuelvan a conectarse.
         </p>
       </Modal>
 
@@ -563,11 +563,11 @@ export function RolloutSection({
         onClose={() => !busy && setConfirm(null)}
         role="alertdialog"
         size="sm"
-        title={shownConfirm?.finishing ? 'Finish this rollout?' : 'Cancel this rollout?'}
+        title={shownConfirm?.finishing ? '¿Finalizar este despliegue?' : '¿Cancelar este despliegue?'}
         footer={
           <>
             <Button size="lg" onClick={() => setConfirm(null)} disabled={busy}>
-              Keep it running
+              Mantenerlo en curso
             </Button>
             {/* Stopping is not undone, but nothing is lost: devices keep what they installed (danger, not solid). */}
             <Button
@@ -576,16 +576,16 @@ export function RolloutSection({
               onClick={() => void stop()}
               disabled={busy}
             >
-              {busy ? 'Stopping…' : shownConfirm?.finishing ? 'Finish rollout' : 'Cancel rollout'}
+              {busy ? 'Deteniendo…' : shownConfirm?.finishing ? 'Finalizar despliegue' : 'Cancelar despliegue'}
             </Button>
           </>
         }
       >
         <p className="v2-settings-modal-text">
           {shownConfirm && shownConfirm.remaining > 0
-            ? `${plural(shownConfirm.remaining, 'device hasn’t', 'devices haven’t')} updated yet and stop being offered agent ${shownConfirm.version}. `
+            ? `${shownConfirm.remaining === 1 ? '1 dispositivo aún no se ha actualizado y ya no se le ofrecerá' : `${shownConfirm.remaining} dispositivos aún no se han actualizado y ya no se les ofrecerá`} el agente ${shownConfirm.version}. `
             : ''}
-          Installs already under way finish on their own, and devices that updated keep the new agent.
+          Las instalaciones ya en curso terminan solas, y los dispositivos que se actualizaron conservan el agente nuevo.
         </p>
       </Modal>
     </Card>

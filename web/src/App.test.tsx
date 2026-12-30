@@ -9,7 +9,7 @@ import { defineExtension, lazyComponent } from './ext/types';
 const fleet = (path: string) => (path.endsWith('/private/devices/search') ? { devices: { totalItemsCount: 248, items: [] } } : null);
 
 function navLinks() {
-  const nav = screen.getByRole('navigation', { name: 'Main' });
+  const nav = screen.getByRole('navigation', { name: 'Principal' });
   return within(nav)
     .getAllByRole('link')
     .slice(1) // the wordmark
@@ -23,7 +23,7 @@ describe('the shell renders core and extension contributions', () => {
     expect(await screen.findByText('Demo page')).toBeTruthy();
     expect(screen.getByText('Signed in as role-1')).toBeTruthy();
     await waitFor(() =>
-      expect(navLinks()).toEqual(['Overview', 'Devices248', 'Demo', 'Configurations', 'Apps', 'Enroll', 'Settings']),
+      expect(navLinks()).toEqual(['Resumen', 'Dispositivos248', 'Demo', 'Configuraciones', 'Aplicaciones', 'Inscribir', 'Configuración']),
     );
     expect(screen.getByRole('link', { name: 'Demo' }).className).toContain('is-active');
   });
@@ -31,26 +31,26 @@ describe('the shell renders core and extension contributions', () => {
   it('renders the core sidebar unchanged without extensions: the Devices badge is its badge contribution', async () => {
     stubApi(fleet);
     renderInConsole(<AppRoutes />, { path: '/demo' });
-    await waitFor(() => expect(navLinks()).toEqual(['Overview', 'Devices248', 'Configurations', 'Apps', 'Enroll', 'Settings']));
-    const devices = screen.getByRole('link', { name: /Devices/ });
-    expect(devices.querySelector('.v2-navitem__label')?.textContent).toBe('Devices');
+    await waitFor(() => expect(navLinks()).toEqual(['Resumen', 'Dispositivos248', 'Configuraciones', 'Aplicaciones', 'Inscribir', 'Configuración']));
+    const devices = screen.getByRole('link', { name: /Dispositivos/ });
+    expect(devices.querySelector('.v2-navitem__label')?.textContent).toBe('Dispositivos');
     expect(devices.querySelector('.v2-badge')?.textContent).toBe('248');
     // Items without a badge keep their bare label (no wrapper span), as before.
-    expect(screen.getByRole('link', { name: 'Apps' }).querySelector('.v2-navitem__label')).toBeNull();
+    expect(screen.getByRole('link', { name: 'Aplicaciones' }).querySelector('.v2-navitem__label')).toBeNull();
   });
 
   it('says an unknown path has no page, inside the shell, with a way home', async () => {
     stubApi(fleet);
     renderInConsole(<AppRoutes />, { registry: registryOf(demo), path: '/no-such-page' });
-    expect(await screen.findByRole('heading', { level: 1, name: 'Page not found' })).toBeTruthy();
-    expect(screen.getByRole('link', { name: 'Go to the Overview' }).getAttribute('href')).toBe('/');
-    expect(screen.getByRole('navigation', { name: 'Main' })).toBeTruthy();
+    expect(await screen.findByRole('heading', { level: 1, name: 'Página no encontrada' })).toBeTruthy();
+    expect(screen.getByRole('link', { name: 'Ir a Resumen' }).getAttribute('href')).toBe('/');
+    expect(screen.getByRole('navigation', { name: 'Principal' })).toBeTruthy();
   });
 
   it('still moves an old bookmark to its page', async () => {
     stubApi(fleet);
     renderInConsole(<AppRoutes />, { registry: registryOf(demo), path: '/dashboard' });
-    await waitFor(() => expect(screen.getByRole('link', { name: 'Overview' }).className).toContain('is-active'));
+    await waitFor(() => expect(screen.getByRole('link', { name: 'Resumen' }).className).toContain('is-active'));
   });
 });
 
@@ -71,7 +71,7 @@ describe('server plugin gating', () => {
   it('shows neither the page nor "no access" while the active plugins load, then the page', async () => {
     stubApi(active(['plug']));
     renderInConsole(<AppRoutes />, { registry: registryOf(plugged), path: '/plug' });
-    expect(screen.queryByText('You don’t have access to this page')).toBeNull();
+    expect(screen.queryByText('No tienes acceso a esta página')).toBeNull();
     expect(screen.queryByRole('link', { name: 'Plug' })).toBeNull();
     expect(await screen.findByText('Plug page')).toBeTruthy();
     expect(screen.getByRole('link', { name: 'Plug' })).toBeTruthy();
@@ -80,7 +80,7 @@ describe('server plugin gating', () => {
   it('explains the page when the plugin is not active for the customer', async () => {
     stubApi(active(['other']));
     renderInConsole(<AppRoutes />, { registry: registryOf(plugged), path: '/plug' });
-    expect(await screen.findByText('You don’t have access to this page')).toBeTruthy();
+    expect(await screen.findByText('No tienes acceso a esta página')).toBeTruthy();
     expect(screen.queryByRole('link', { name: 'Plug' })).toBeNull();
   });
 });
@@ -90,13 +90,13 @@ describe('permission gating: the console hides what the role cannot use', () => 
     stubApi(fleet);
     renderInConsole(<AppRoutes />, { user: ROLES.observer, registry: registryOf(demo), path: '/demo' });
     await screen.findByText('Demo page');
-    await waitFor(() => expect(navLinks()).toEqual(['Overview', 'Devices248', 'Demo', 'Apps', 'Settings']));
+    await waitFor(() => expect(navLinks()).toEqual(['Resumen', 'Dispositivos248', 'Demo', 'Aplicaciones', 'Configuración']));
   });
 
   it('explains a page the role cannot use instead of redirecting (core page)', async () => {
     stubApi(fleet);
     renderInConsole(<AppRoutes />, { user: ROLES.observer, path: '/configurations' });
-    expect(await screen.findByText('You don’t have access to this page')).toBeTruthy();
+    expect(await screen.findByText('No tienes acceso a esta página')).toBeTruthy();
   });
 
   it('never loads a denied page, so none of its requests go out', async () => {
@@ -104,8 +104,8 @@ describe('permission gating: the console hides what the role cannot use', () => 
     const pageCalls = () =>
       fetch.mock.calls.map(([input]) => new URL(String(input), 'http://console').pathname).filter((p) => p.includes('/configurations'));
     const { unmount } = renderInConsole(<AppRoutes />, { user: ROLES.observer, path: '/configurations' });
-    await screen.findByText('You don’t have access to this page');
-    await waitFor(() => expect(navLinks()).toEqual(['Overview', 'Devices248', 'Apps', 'Settings'])); // the shell has loaded
+    await screen.findByText('No tienes acceso a esta página');
+    await waitFor(() => expect(navLinks()).toEqual(['Resumen', 'Dispositivos248', 'Aplicaciones', 'Configuración'])); // the shell has loaded
     expect(pageCalls()).toEqual([]);
     unmount();
     localStorage.clear();
@@ -118,7 +118,7 @@ describe('permission gating: the console hides what the role cannot use', () => 
   it('explains a page the role cannot use (extension page), and shows it to a role that can', async () => {
     stubApi(fleet);
     const { unmount } = renderInConsole(<AppRoutes />, { user: ROLES.user, registry: registryOf(demo), path: '/demo/admin' });
-    expect(await screen.findByText('You don’t have access to this page')).toBeTruthy();
+    expect(await screen.findByText('No tienes acceso a esta página')).toBeTruthy();
     unmount();
     localStorage.clear();
 

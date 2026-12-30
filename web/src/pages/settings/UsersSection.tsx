@@ -72,7 +72,7 @@ function RowActions({ name, items }: { name: string; items: MenuItem[] }) {
           {only.label}
         </Button>
       ) : (
-        <Menu label={`More actions for ${name}`} iconSize="xs" items={items} />
+        <Menu label={`Más acciones para ${name}`} iconSize="xs" items={items} />
       )}
     </div>
   );
@@ -181,8 +181,8 @@ export function UsersSection({
         if (kind === 'user') return { ...d, users: d.users.filter((u) => u.id !== id) };
         return { ...d, roles: d.roles.filter((r) => r.id !== id), assignable: d.assignable.filter((r) => r.id !== id) };
       });
-      if (deleting.kind === 'user') saved('User deleted', `${deleting.name} can no longer sign in.`);
-      else saved('Role deleted', `${deleting.name} is no longer available.`);
+      if (deleting.kind === 'user') saved('Usuario eliminado', `${deleting.name} ya no puede iniciar sesión.`);
+      else saved('Rol eliminado', `${deleting.name} ya no está disponible.`);
     } catch (e) {
       setDeleteError(managementError(e));
     } finally {
@@ -210,12 +210,12 @@ export function UsersSection({
   /** What this account may do to another one (the server enforces the same). */
   const userActions = (u: ManagedUser): MenuItem[] => {
     if (u.id === user?.id || u.editable === false || (u.userRole?.superAdmin && !iAmSuper)) return [];
-    const items: MenuItem[] = [{ key: 'edit', label: 'Edit', textValue: 'Edit', onSelect: () => editUser(u) }];
+    const items: MenuItem[] = [{ key: 'edit', label: 'Editar', textValue: 'Editar', onSelect: () => editUser(u) }];
     if (!u.userRole?.superAdmin) {
       items.push({
         key: 'delete',
-        label: 'Delete',
-        textValue: 'Delete',
+        label: 'Eliminar',
+        textValue: 'Eliminar',
         danger: true,
         onSelect: () => askDelete('user', u.id!, u.login),
       });
@@ -223,16 +223,16 @@ export function UsersSection({
     return items;
   };
   const roleActions = (r: UserRole): MenuItem[] => [
-    { key: 'edit', label: 'Edit', textValue: 'Edit', onSelect: () => editRole(r) },
-    { key: 'delete', label: 'Delete', textValue: 'Delete', danger: true, onSelect: () => askDelete('role', r.id!, r.name) },
+    { key: 'edit', label: 'Editar', textValue: 'Editar', onSelect: () => editRole(r) },
+    { key: 'delete', label: 'Eliminar', textValue: 'Eliminar', danger: true, onSelect: () => askDelete('role', r.id!, r.name) },
   ];
 
   const usersTable = data ? (
     <Table
       minWidth={600}
-      aria-label="Users"
+      aria-label="Usuarios"
       className="v2-users-table"
-      empty={<EmptyState bare title={needle ? 'No matching users' : 'No users yet'} />}
+      empty={<EmptyState bare title={needle ? 'No hay usuarios que coincidan' : 'Aún no hay usuarios'} />}
       rowKey={(u) => u.id!}
       rows={data.users.filter((u) => `${u.login} ${u.name ?? ''} ${u.email ?? ''}`.toLowerCase().includes(needle))}
       onRowClick={(u) => {
@@ -241,16 +241,16 @@ export function UsersSection({
       columns={[
         {
           key: 'user',
-          header: 'User',
+          header: 'Usuario',
           className: 'v2-users-col v2-users-col--wide',
           cell: (u) => (
             <span className="v2-users-who">
               <span className="v2-users-who__line">
                 <Clip text={u.name || u.login} />
-                {u.id === user?.id ? <Badge tone="neutral">You</Badge> : null}
+                {u.id === user?.id ? <Badge tone="neutral">Tú</Badge> : null}
                 {beyondReach(u) ? (
-                  <Badge tone="neutral" title="This account reaches more than you do, or only a super-admin manages it.">
-                    Beyond your access
+                  <Badge tone="neutral" title="Esta cuenta llega más lejos que la tuya, o solo la administra un superadministrador.">
+                    Fuera de tu acceso
                   </Badge>
                 ) : null}
               </span>
@@ -258,23 +258,23 @@ export function UsersSection({
             </span>
           ),
         },
-        { key: 'email', header: 'Email', className: 'v2-users-col', cell: (u) => (u.email ? <Clip text={u.email} /> : '—') },
-        { key: 'role', header: 'Role', className: 'v2-users-col', cell: (u) => <Clip text={u.userRole?.name || '—'} /> },
+        { key: 'email', header: 'Correo electrónico', className: 'v2-users-col', cell: (u) => (u.email ? <Clip text={u.email} /> : '—') },
+        { key: 'role', header: 'Rol', className: 'v2-users-col', cell: (u) => <Clip text={u.userRole?.name || '—'} /> },
         {
           key: 'access',
-          header: 'Access',
+          header: 'Acceso',
           className: 'v2-users-col v2-users-col--wide',
           cell: (u) => (
             <Clip
-              text={`${u.allDevicesAvailable ? 'All devices' : 'Selected device groups'} · ${
-                u.allConfigAvailable ? 'All configurations' : 'Selected configurations'
+              text={`${u.allDevicesAvailable ? 'Todos los dispositivos' : 'Grupos de dispositivos seleccionados'} · ${
+                u.allConfigAvailable ? 'Todas las configuraciones' : 'Configuraciones seleccionadas'
               }`}
             />
           ),
         },
         {
           key: 'actions',
-          header: 'Actions',
+          header: 'Acciones',
           headerHidden: true,
           shrink: true,
           align: 'right',
@@ -289,28 +289,28 @@ export function UsersSection({
       minWidth={480}
       aria-label="Roles"
       className="v2-users-table"
-      empty={<EmptyState bare title={needle ? 'No matching roles' : 'No editable roles yet'} />}
+      empty={<EmptyState bare title={needle ? 'No hay roles que coincidan' : 'Aún no hay roles editables'} />}
       rowKey={(r) => r.id!}
       rows={data.roles.filter((r) => `${r.name} ${r.description ?? ''}`.toLowerCase().includes(needle))}
       onRowClick={(r) => editRole(r)}
       columns={[
-        { key: 'name', header: 'Role', className: 'v2-users-col', cell: (r) => <Clip text={r.name} /> },
+        { key: 'name', header: 'Rol', className: 'v2-users-col', cell: (r) => <Clip text={r.name} /> },
         {
           key: 'description',
-          header: 'Description',
+          header: 'Descripción',
           className: 'v2-users-col v2-users-col--wide',
           cell: (r) => (r.description ? <Clip text={r.description} /> : '—'),
         },
         {
           key: 'permissions',
-          header: 'Permissions',
+          header: 'Permisos',
           align: 'right',
           shrink: true,
           cell: (r) => <span className="v2-num">{(r.permissions ?? []).length}</span>,
         },
         {
           key: 'actions',
-          header: 'Actions',
+          header: 'Acciones',
           headerHidden: true,
           shrink: true,
           align: 'right',
@@ -325,29 +325,29 @@ export function UsersSection({
       <CardHeader
         inset
         titleId={headingId}
-        title="Users & roles"
-        subtitle="Console accounts, what they may do, and which devices they reach."
+        title="Usuarios y roles"
+        subtitle="Cuentas de la consola, lo que pueden hacer y a qué dispositivos llegan."
         actions={
           data ? (
             <Button variant="primary" size="sm" onClick={() => (rolesTab ? editRole('new') : editUser('new'))}>
-              {rolesTab ? 'New role' : 'New user'}
+              {rolesTab ? 'Nuevo rol' : 'Nuevo usuario'}
             </Button>
           ) : undefined
         }
       />
       {error ? (
         <div className="v2-users-pad">
-          <ErrorState thing="users and roles" detail={error} onRetry={() => setRevision((r) => r + 1)} />
+          <ErrorState thing="usuarios y roles" detail={error} onRetry={() => setRevision((r) => r + 1)} />
         </div>
       ) : null}
       {loading && !data ? (
-        <SkeletonRows count={3} label="Loading users and roles" />
+        <SkeletonRows count={3} label="Cargando usuarios y roles" />
       ) : data ? (
         <>
           <div className="v2-users-toolbar">
             {data.capabilities.roles ? (
               <Tabs<View>
-                aria-label="Manage"
+                aria-label="Administrar"
                 size="md"
                 idBase={TABS_ID}
                 value={tab}
@@ -357,7 +357,7 @@ export function UsersSection({
                   setQ('');
                 }}
                 items={[
-                  { key: 'users', label: 'Users' },
+                  { key: 'users', label: 'Usuarios' },
                   { key: 'roles', label: 'Roles' },
                 ]}
               />
@@ -366,8 +366,8 @@ export function UsersSection({
               className="v2-users-search"
               value={q}
               onChange={setQ}
-              placeholder={rolesTab ? 'Search roles' : 'Search users'}
-              aria-label={rolesTab ? 'Search roles' : 'Search users'}
+              placeholder={rolesTab ? 'Buscar roles' : 'Buscar usuarios'}
+              aria-label={rolesTab ? 'Buscar roles' : 'Buscar usuarios'}
             />
           </div>
           {data.capabilities.roles ? (
@@ -375,7 +375,7 @@ export function UsersSection({
               {rolesTab ? (
                 <>
                   <div className="v2-users-pad">
-                    <Callout>Administrator roles are protected, so only roles you can edit are listed.</Callout>
+                    <Callout>Los roles de administrador están protegidos, así que solo se muestran los roles que puedes editar.</Callout>
                   </div>
                   {rolesTable}
                 </>
@@ -395,7 +395,7 @@ export function UsersSection({
           target={shownUser}
           roles={data?.assignable ?? []}
           onClose={() => setEditingUser(null)}
-          onSaved={() => saved('User saved', 'The account list is up to date.')}
+          onSaved={() => saved('Usuario guardado', 'La lista de cuentas está actualizada.')}
         />
       ) : null}
       {shownRole ? (
@@ -405,14 +405,14 @@ export function UsersSection({
           target={shownRole}
           permissions={data?.permissions ?? []}
           onClose={() => setEditingRole(null)}
-          onSaved={() => saved('Role saved', 'The role list is up to date.')}
+          onSaved={() => saved('Rol guardado', 'La lista de roles está actualizada.')}
         />
       ) : null}
       <Modal
         open={deleting !== null}
         role="alertdialog"
         size="sm"
-        title={`Delete ${shownDelete?.name ?? ''}?`}
+        title={`¿Eliminar ${shownDelete?.name ?? ''}?`}
         dismissOnBackdrop={false}
         onClose={() => {
           if (!busy) cancelDelete();
@@ -420,7 +420,7 @@ export function UsersSection({
         footer={
           <>
             <Button size="lg" disabled={busy} onClick={cancelDelete}>
-              Cancel
+              Cancelar
             </Button>
             <Button
               variant="danger-primary"
@@ -428,15 +428,15 @@ export function UsersSection({
               disabled={busy || (shownDelete?.kind === 'user' && !deletePassword)}
               onClick={() => void confirmDelete()}
             >
-              {busy ? 'Deleting…' : shownDelete?.kind === 'role' ? 'Delete role' : 'Delete user'}
+              {busy ? 'Eliminando…' : shownDelete?.kind === 'role' ? 'Eliminar rol' : 'Eliminar usuario'}
             </Button>
           </>
         }
       >
         <p className="v2-users-text">
           {shownDelete?.kind === 'role'
-            ? 'Only a role no one is assigned to can be deleted.'
-            : 'This account can no longer sign in to the console.'}
+            ? 'Solo se puede eliminar un rol que no esté asignado a nadie.'
+            : 'Esta cuenta ya no podrá iniciar sesión en la consola.'}
         </p>
         {shownDelete?.kind === 'user' ? (
           <form
@@ -445,13 +445,13 @@ export function UsersSection({
               void confirmDelete();
             }}
           >
-            <Field label="Your current password" help="Needed to delete an account.">
+            <Field label="Tu contraseña actual" help="Se necesita para eliminar una cuenta.">
               <PasswordInput
                 value={deletePassword}
                 required
                 disabled={busy}
                 autoComplete="current-password"
-                toggleLabel="Show your current password"
+                toggleLabel="Mostrar tu contraseña actual"
                 onChange={(e) => setDeletePassword(e.target.value)}
               />
             </Field>

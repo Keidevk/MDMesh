@@ -36,7 +36,7 @@ describe('Enroll: devices enrolled while the page is open', () => {
     const main = within(await screen.findByRole('main', undefined, LOAD));
 
     const link = await main.findByRole('link', { name: 'new-1' }, LOAD);
-    expect(link.closest('li')?.textContent).toContain('Enrolled, getting its configuration');
+    expect(link.closest('li')?.textContent).toContain('Inscrito, obteniendo su configuración…');
     expect(main.queryByRole('link', { name: 'old-1' })).toBeNull();
   });
 
@@ -44,7 +44,7 @@ describe('Enroll: devices enrolled while the page is open', () => {
     stubApi(api(() => []));
     renderInConsole(<AppRoutes />, { path: '/enroll' });
     const main = within(await screen.findByRole('main', undefined, LOAD));
-    await waitFor(() => expect(main.getByText(/No device yet/)).toBeTruthy(), LOAD);
+    await waitFor(() => expect(main.getByText(/Aún no hay dispositivos/)).toBeTruthy(), LOAD);
   });
 });
 
@@ -57,11 +57,11 @@ describe('Enroll: what a screen reader hears about arrivals', () => {
     const link = await main.findByRole('link', { name: 'new-1' }, LOAD);
     // The list is not live: a look every 5 s would re-read it.
     expect(link.closest('[aria-live], [role="status"], [role="alert"]')).toBeNull();
-    expect(main.getByRole('list', { name: 'Enrolled while this page is open' })).toBeTruthy();
-    expect(main.getByRole('heading', { level: 2, name: 'Enrolled while this page is open' })).toBeTruthy();
+    expect(main.getByRole('list', { name: 'Inscritos mientras esta página está abierta' })).toBeTruthy();
+    expect(main.getByRole('heading', { level: 2, name: 'Inscritos mientras esta página está abierta' })).toBeTruthy();
     await waitFor(
       () =>
-        expect(main.getAllByRole('status').some((s) => s.textContent === 'new-1: Enrolled, getting its configuration….')).toBe(
+        expect(main.getAllByRole('status').some((s) => s.textContent === 'new-1: Inscrito, obteniendo su configuración….')).toBe(
           true,
         ),
       LOAD,
@@ -88,7 +88,7 @@ describe('Enroll: each piece of arrival news is read, repeats too', () => {
       await vi.advanceTimersByTimeAsync(ARRIVALS_POLL_MS);
       await vi.advanceTimersByTimeAsync(ARRIVALS_POLL_MS);
     });
-  const STOP = 'Stopped looking for new devices after 30 minutes.';
+  const STOP = 'Se dejó de buscar dispositivos nuevos después de 30 minutos.';
 
   it('says it stopped looking, clears that on Look again with focus on the list, and says it again next time', async () => {
     vi.useFakeTimers({ shouldAdvanceTime: true });
@@ -102,19 +102,19 @@ describe('Enroll: each piece of arrival news is read, repeats too', () => {
     );
     renderInConsole(<AppRoutes />, { path: '/enroll' });
     const main = within(await screen.findByRole('main', undefined, LOAD));
-    await waitFor(() => expect(main.getByText(/No device yet/)).toBeTruthy(), LOAD);
+    await waitFor(() => expect(main.getByText(/Aún no hay dispositivos/)).toBeTruthy(), LOAD);
     await waitFor(() => expect(looks).toBeGreaterThan(0), LOAD);
 
     await after30min();
     await waitFor(() => expect(said()).toEqual([STOP]), LOAD);
     const first = saidNodes()[0];
 
-    fireEvent.click(main.getByRole('button', { name: 'Look again' }));
+    fireEvent.click(main.getByRole('button', { name: 'Buscar de nuevo' }));
     // Look again goes away: focus lands on the list's heading, not on the page.
-    expect(document.activeElement).toBe(main.getByRole('heading', { level: 2, name: 'Enrolled while this page is open' }));
+    expect(document.activeElement).toBe(main.getByRole('heading', { level: 2, name: 'Inscritos mientras esta página está abierta' }));
     // The old news is gone, so browse mode doesn't find a stop that no longer holds.
     await waitFor(() => expect(said()).toEqual([]), LOAD);
-    await waitFor(() => expect(main.queryByRole('button', { name: 'Look again' })).toBeNull(), LOAD);
+    await waitFor(() => expect(main.queryByRole('button', { name: 'Buscar de nuevo' })).toBeNull(), LOAD);
     const looked = looks;
     await waitFor(() => expect(looks).toBeGreaterThan(looked), LOAD);
 
@@ -129,7 +129,7 @@ describe('Enroll: each piece of arrival news is read, repeats too', () => {
       await vi.advanceTimersByTimeAsync(8_000);
     });
     expect(said()).toEqual([]);
-    expect(main.getByRole('button', { name: 'Look again' })).toBeTruthy();
+    expect(main.getByRole('button', { name: 'Buscar de nuevo' })).toBeTruthy();
   });
 
   it('announces the same sentence twice when two looks bring the same news', async () => {
@@ -146,13 +146,13 @@ describe('Enroll: each piece of arrival news is read, repeats too', () => {
     renderInConsole(<AppRoutes />, { path: '/enroll' });
     await screen.findByRole('main', undefined, LOAD);
     // Both in one look: counted, not named one by one.
-    await waitFor(() => expect(said()).toEqual(['2 devices enrolled.']), LOAD);
+    await waitFor(() => expect(said()).toEqual(['2 dispositivos inscritos.']), LOAD);
 
     checkedIn = 1;
     await poll();
-    await waitFor(() => expect(said()).toContain('Scanner: Online.'), LOAD);
+    await waitFor(() => expect(said()).toContain('Scanner: En línea.'), LOAD);
     checkedIn = 2;
     await poll();
-    await waitFor(() => expect(said().filter((t) => t === 'Scanner: Online.')).toHaveLength(2), LOAD);
+    await waitFor(() => expect(said().filter((t) => t === 'Scanner: En línea.')).toHaveLength(2), LOAD);
   });
 });

@@ -40,12 +40,12 @@ export interface ControlProps {
  * only the control differs. `toggle` = a switch, On = true.
  */
 const FLAG_UI: Record<string, { labels: [string, string]; falseFirst?: boolean } | 'toggle'> = {
-  kioskExit: { labels: ['Visible button', 'Hidden gesture'], falseFirst: true },
-  kioskHome: { labels: ['Allow', 'Block'] },
-  kioskRecents: { labels: ['Allow', 'Block'] },
-  kioskNotifications: { labels: ['Allow', 'Block'] },
-  kioskKeyguard: { labels: ['Allow', 'Block'] },
-  kioskSystemInfo: { labels: ['Show', 'Hide'] },
+  kioskExit: { labels: ['Botón visible', 'Gesto oculto'], falseFirst: true },
+  kioskHome: { labels: ['Permitir', 'Bloquear'] },
+  kioskRecents: { labels: ['Permitir', 'Bloquear'] },
+  kioskNotifications: { labels: ['Permitir', 'Bloquear'] },
+  kioskKeyguard: { labels: ['Permitir', 'Bloquear'] },
+  kioskSystemInfo: { labels: ['Mostrar', 'Ocultar'] },
   kioskLockButtons: 'toggle',
   kioskLockVolume: 'toggle',
 };
@@ -227,10 +227,10 @@ export function AppSelect({
       disabled={disabled}
       onChange={(e) => onChange(e.target.value === '' ? null : Number(e.target.value))}
     >
-      <option value="">— none —</option>
+      <option value="">— ninguna —</option>
       {!known ? (
         <option value={String(value)}>
-          {appNameForVersionId(apps, value as number, assigned)} (version #{String(value)})
+          {appNameForVersionId(apps, value as number, assigned)} (versión #{String(value)})
         </option>
       ) : null}
       {options.map(({ a, vid }) => (
@@ -287,7 +287,7 @@ function SecretInput({
         onClick={() => setShown((v) => !v)}
         className="v2-cfged-secret__btn"
       >
-        {shown ? 'Hide' : 'Show'}
+        {shown ? 'Ocultar' : 'Mostrar'}
       </Button>
     </span>
   );
@@ -301,7 +301,7 @@ export function FieldHelp({ text, more }: { text: string; more?: string }): Reac
     <>
       {text}{' '}
       <button type="button" className="v2-cfged-more" aria-expanded={open} onClick={() => setOpen((v) => !v)}>
-        {open ? 'Show less' : 'Learn more'}
+        {open ? 'Mostrar menos' : 'Más información'}
       </button>
       {open ? <span className="v2-cfged-moretext">{more}</span> : null}
     </>
@@ -311,9 +311,9 @@ export function FieldHelp({ text, more }: { text: string; more?: string }): Reac
 /** The agent version a setting needs, as a small tag: "Agent 0.5+" for 0.5.0. */
 export function AgentTag({ version }: { version: string }) {
   return (
-    <Tooltip content={`Needs agent ${version} or later. Older agents ignore it.`}>
+    <Tooltip content={`Requiere el agente ${version} o posterior. Los agentes anteriores lo ignoran.`}>
       <Badge tone="outline" size="xs">
-        Agent {version.replace(/\.0$/, '')}+
+        Agente {version.replace(/\.0$/, '')}+
       </Badge>
     </Tooltip>
   );

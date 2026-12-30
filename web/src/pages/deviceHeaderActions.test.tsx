@@ -25,19 +25,19 @@ describe('device header actions', () => {
   it('keeps Sync now and Lock as buttons; its menu is Ring, Reboot, then All actions', async () => {
     stubApi(api);
     renderInConsole(<AppRoutes />, { path: '/devices/WH-1?tab=activity' });
-    const bar = within(await screen.findByRole('toolbar', { name: 'Quick actions' }, LOAD));
+    const bar = within(await screen.findByRole('toolbar', { name: 'Acciones rápidas' }, LOAD));
     expect(bar.getAllByRole('button').map((b) => b.getAttribute('aria-label') ?? b.textContent)).toEqual([
-      'Sync now',
-      'Lock',
-      'More actions',
+      'Sincronizar ahora',
+      'Bloquear',
+      'Más acciones',
     ]);
-    fireEvent.click(bar.getByRole('button', { name: 'More actions' }));
+    fireEvent.click(bar.getByRole('button', { name: 'Más acciones' }));
     const menu = within(await screen.findByRole('menu'));
-    expect(menu.getAllByRole('menuitem').map((m) => m.textContent)).toEqual(['Ring', 'Reboot', 'All actions →']);
+    expect(menu.getAllByRole('menuitem').map((m) => m.textContent)).toEqual(['Hacer sonar', 'Reiniciar', 'Todas las acciones →']);
 
-    fireEvent.click(menu.getByRole('menuitem', { name: /All actions/ }));
+    fireEvent.click(menu.getByRole('menuitem', { name: /Todas las acciones/ }));
     await waitFor(() => expect(screen.getByRole('tab', { name: /Control/ }).getAttribute('aria-selected')).toBe('true'), LOAD);
-    const card = await screen.findByRole('region', { name: 'Remote actions' }, LOAD);
+    const card = await screen.findByRole('region', { name: 'Acciones remotas' }, LOAD);
     await waitFor(() => expect(document.activeElement).toBe(card), LOAD);
     await settled();
   });
@@ -47,9 +47,9 @@ describe('device header actions', () => {
     const byId = document.getElementById.bind(document);
     vi.spyOn(document, 'getElementById').mockImplementation((id) => (id === 'v2-device-remote-actions' ? null : byId(id)));
     renderInConsole(<AppRoutes />, { path: '/devices/WH-1?tab=activity' });
-    const bar = within(await screen.findByRole('toolbar', { name: 'Quick actions' }, LOAD));
-    fireEvent.click(bar.getByRole('button', { name: 'More actions' }));
-    fireEvent.click(within(await screen.findByRole('menu')).getByRole('menuitem', { name: /All actions/ }));
+    const bar = within(await screen.findByRole('toolbar', { name: 'Acciones rápidas' }, LOAD));
+    fireEvent.click(bar.getByRole('button', { name: 'Más acciones' }));
+    fireEvent.click(within(await screen.findByRole('menu')).getByRole('menuitem', { name: /Todas las acciones/ }));
     const tab = screen.getByRole('tab', { name: /Control/ });
     await waitFor(() => expect(document.activeElement).toBe(tab), LOAD);
     await settled();
@@ -65,20 +65,20 @@ describe('device header actions', () => {
       return base(input, init);
     });
     renderInConsole(<AppRoutes />, { path: '/devices/WH-1?tab=activity' });
-    const bar = within(await screen.findByRole('toolbar', { name: 'Quick actions' }, LOAD));
-    fireEvent.click(bar.getByRole('button', { name: 'Sync now' }));
-    await waitFor(() => expect(bar.getByRole('button', { name: 'Sync now' }).hasAttribute('disabled')).toBe(true), LOAD);
-    fireEvent.click(bar.getByRole('button', { name: 'More actions' }));
+    const bar = within(await screen.findByRole('toolbar', { name: 'Acciones rápidas' }, LOAD));
+    fireEvent.click(bar.getByRole('button', { name: 'Sincronizar ahora' }));
+    await waitFor(() => expect(bar.getByRole('button', { name: 'Sincronizar ahora' }).hasAttribute('disabled')).toBe(true), LOAD);
+    fireEvent.click(bar.getByRole('button', { name: 'Más acciones' }));
     const menu = within(await screen.findByRole('menu'));
     const disabled = Object.fromEntries(
       menu.getAllByRole('menuitem').map((m) => [m.textContent, m.getAttribute('aria-disabled') === 'true']),
     );
-    expect(disabled).toEqual({ Ring: true, Reboot: true, 'All actions →': false });
-    fireEvent.click(menu.getByRole('menuitem', { name: /All actions/ }));
+    expect(disabled).toEqual({ 'Hacer sonar': true, Reiniciar: true, 'Todas las acciones →': false });
+    fireEvent.click(menu.getByRole('menuitem', { name: /Todas las acciones/ }));
     await waitFor(() => expect(screen.getByRole('tab', { name: /Control/ }).getAttribute('aria-selected')).toBe('true'), LOAD);
     // The sync answers: Sync now is back, and nothing is left loading.
     answer();
-    await waitFor(() => expect(screen.getByRole('button', { name: 'Sync now' }).hasAttribute('disabled')).toBe(false), LOAD);
+    await waitFor(() => expect(screen.getByRole('button', { name: 'Sincronizar ahora' }).hasAttribute('disabled')).toBe(false), LOAD);
     await settled();
   });
 });

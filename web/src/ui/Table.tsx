@@ -83,9 +83,9 @@ export function useScrollStop(wrap: { current: HTMLDivElement | null }): boolean
  */
 export function scrollStopProps(stop: boolean, name?: string, labelledBy?: string) {
   if (!stop) return {};
-  if (name) return { tabIndex: 0, role: 'region', 'aria-label': `Scrollable: ${name}` };
+  if (name) return { tabIndex: 0, role: 'region', 'aria-label': `Desplazable: ${name}` };
   if (labelledBy) return { tabIndex: 0, role: 'region', 'aria-labelledby': labelledBy };
-  return { tabIndex: 0, role: 'region', 'aria-label': 'Scrollable table' };
+  return { tabIndex: 0, role: 'region', 'aria-label': 'Tabla desplazable' };
 }
 
 /** Stops the text selection a Shift+press starts (Shift+click selects a range of rows instead). */
@@ -184,7 +184,7 @@ export function Table<Row>({
               {selection ? (
                 <th scope="col" className="v2-table__shrink">
                   <Checkbox
-                    aria-label={selection.allLabel ?? 'Select all on this page'}
+                    aria-label={selection.allLabel ?? 'Seleccionar todo en esta página'}
                     checked={!!all}
                     indeterminate={!!some}
                     onChange={() => selection.onToggleAll(!all)}

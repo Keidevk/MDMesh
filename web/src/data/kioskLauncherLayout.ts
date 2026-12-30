@@ -116,7 +116,7 @@ export function launcherLayout(
   const cellLeft = (col: number) => side + Math.floor((inner - cellW * columns) / 2) + col * cellW;
   const iconStart = cellLeft(0) + Math.floor((cellW - icon) / 2);
 
-  const headerText = 'Celluclock Kiosk';
+  const headerText = 'Celluclock Kiosco';
   const header = {
     x: iconStart,
     y: 24,
@@ -179,7 +179,7 @@ export function launcherLayout(
   let exit: LauncherLayout['exit'] = null;
   if (opts.exitVisible) {
     // At the width the device gives it: the content width less its own 24 dp side margins (spec 3.5, Drawing).
-    const bw = Math.min(Math.max(BUTTON_MIN_WIDTH, measure('Exit kiosk', EXIT_SP, 500) + 2 * BUTTON_PAD_H), Math.max(0, W - 2 * EXIT_MARGIN));
+    const bw = Math.min(Math.max(BUTTON_MIN_WIDTH, measure('Salir del kiosco', EXIT_SP, 500) + 2 * BUTTON_PAD_H), Math.max(0, W - 2 * EXIT_MARGIN));
     // 40 dp visible inside the 48 dp target, 24 dp above the bottom edge.
     const button = { x: W / 2 - bw / 2, y: H - EXIT_MARGIN - BUTTON_INSET - BUTTON_HEIGHT, w: bw, h: BUTTON_HEIGHT };
     exit = { button, size: EXIT_SP };

@@ -191,7 +191,7 @@ export async function saveConfiguration(config: Configuration, changed?: Readonl
   const changes = changed && Object.keys(changed).length > 0;
   // The server replaces the whole object: changes without what they go on top of would wipe the rest.
   if (changes && config.id != null && loaded == null) {
-    throw new Error('The configuration’s extensions data did not load, so it cannot be saved without losing it.');
+    throw new Error('Los datos de extensiones de la configuración no se cargaron, así que no se puede guardar sin perderlos.');
   }
   const extensions = changes ? { ...loaded, ...changed } : config.id == null ? loaded : undefined;
   return apiClient.put<Configuration>('/private/configurations', extensions === undefined ? body : { ...body, extensions });

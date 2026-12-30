@@ -62,7 +62,7 @@ describe('ExtensionBoundary', () => {
     renderCards(['flaky', 'steady']);
     expect(await screen.findByText('Steady works')).toBeTruthy();
     const alert = await screen.findByRole('alert');
-    expect(alert.textContent).toBe('The “Fleet cards” extension ran into a problem. Retry');
+    expect(alert.textContent).toBe('La extensión “Fleet cards” tuvo un problema. Reintentar');
     expect(console.error).toHaveBeenCalledWith('[ext:cards/flaky] crashed', expect.any(Error), expect.anything());
   });
 
@@ -70,20 +70,20 @@ describe('ExtensionBoundary', () => {
     renderCards(['flaky']);
     await screen.findByRole('alert');
     crash = false;
-    fireEvent.click(screen.getByRole('button', { name: 'Retry' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Reintentar' }));
     expect(await screen.findByText('Flaky works')).toBeTruthy();
   });
 
   it('offers a reload when the chunk is gone (the console was updated)', async () => {
     renderCards(['stale-chunk', 'steady']);
     const alert = await screen.findByRole('alert');
-    expect(alert.textContent).toBe('The “Fleet cards” extension couldn’t load. Reload');
+    expect(alert.textContent).toBe('La extensión “Fleet cards” no se pudo cargar. Recargar');
     expect(screen.getByText('Steady works')).toBeTruthy();
   });
 
   it('shows the page-level card for a page', async () => {
     renderCards(['flaky'], 'page');
-    expect((await screen.findByRole('alert')).textContent).toContain('This page ran into a problem');
+    expect((await screen.findByRole('alert')).textContent).toContain('Esta página tuvo un problema');
   });
 
   it('shows nothing for a decoration', async () => {
@@ -95,7 +95,7 @@ describe('ExtensionBoundary', () => {
   it('does not name core in its callout', async () => {
     const core = { ...entry('flaky'), extension: { id: 'core', title: 'Celluclock', core: true } };
     render(<ExtensionBoundary entry={core}>{createElement(core.contribution.component)}</ExtensionBoundary>);
-    expect((await screen.findByRole('alert')).textContent).toBe('This part of the page ran into a problem. Retry');
+    expect((await screen.findByRole('alert')).textContent).toBe('Esta parte de la página tuvo un problema. Reintentar');
   });
 });
 
@@ -119,7 +119,7 @@ describe('a thrown value that is falsy is still caught', () => {
         </ExtensionBoundary>
       </AppErrorBoundary>,
     );
-    expect((await screen.findByRole('alert')).textContent).toBe('The “Fleet cards” extension ran into a problem. Retry');
+    expect((await screen.findByRole('alert')).textContent).toBe('La extensión “Fleet cards” tuvo un problema. Reintentar');
   });
 
   it.each([[undefined], [null]])('PageErrorBoundary catches throw %j', async (value) => {
@@ -131,7 +131,7 @@ describe('a thrown value that is falsy is still caught', () => {
         </PageErrorBoundary>
       </AppErrorBoundary>,
     );
-    expect((await screen.findByRole('alert')).textContent).toContain('This page ran into a problem');
+    expect((await screen.findByRole('alert')).textContent).toContain('Esta página tuvo un problema');
   });
 
   it('AppErrorBoundary catches throw null', async () => {
@@ -141,7 +141,7 @@ describe('a thrown value that is falsy is still caught', () => {
         <Thrower />
       </AppErrorBoundary>,
     );
-    expect((await screen.findByRole('alert')).textContent).toContain('Couldn’t load the console');
+    expect((await screen.findByRole('alert')).textContent).toContain('No se pudo cargar la consola');
   });
 });
 
@@ -163,8 +163,8 @@ describe('lazyComponent', () => {
       </>,
     );
     const [callout, page] = await screen.findAllByRole('alert');
-    expect(callout.textContent).toBe('The “Fleet cards” extension couldn’t load. Reload');
-    expect(within(page).getByRole('button').textContent).toBe('Reload');
+    expect(callout.textContent).toBe('La extensión “Fleet cards” no se pudo cargar. Recargar');
+    expect(within(page).getByRole('button').textContent).toBe('Recargar');
   });
 
   it('names a missing export instead of failing inside React', async () => {

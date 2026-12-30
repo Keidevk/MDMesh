@@ -47,7 +47,7 @@ import { SkeletonRows } from './Skeleton';
 import { Tooltip } from './Tooltip';
 import './BulkModals.css';
 
-const plural = (n: number, word = 'device') => `${n} ${word}${n === 1 ? '' : 's'}`;
+const plural = (n: number, word = 'dispositivo') => `${n} ${word}${n === 1 ? '' : 's'}`;
 const errText = (e: unknown) => (e instanceof Error ? e.message : '');
 
 // ---------------------------------------------------------------------------------------------------------------
@@ -58,8 +58,8 @@ const errText = (e: unknown) => (e instanceof Error ? e.message : '');
 // and kiosk-enter has its own steps (Return to configured kiosk, and Custom kiosk's Library picker). Same rule as
 // the classic BulkActionModal.
 const BULK_GROUPS: Array<{ id: 'safe' | 'disruptive'; title: string }> = [
-  { id: 'safe', title: 'Actions' },
-  { id: 'disruptive', title: 'Disruptive' },
+  { id: 'safe', title: 'Acciones' },
+  { id: 'disruptive', title: 'Interruptivas' },
 ];
 
 function bulkable(t: CommandTemplateExt): boolean {
@@ -117,17 +117,17 @@ async function loadKioskGroups(
     const cfg = cid == null ? undefined : configs.find((c) => c.id === cid);
     const key = String(cid ?? 'none');
     if (cid == null) {
-      groups.push({ key, name: 'No configuration', ids, kiosk: null, skip: 'no configuration, so no configured kiosk' });
+      groups.push({ key, name: 'Sin configuración', ids, kiosk: null, skip: 'sin configuración, por lo que no hay kiosco configurado' });
     } else if (!cfg) {
-      groups.push({ key, name: `Configuration ${cid}`, ids, kiosk: null, skip: 'its configuration isn’t available to you' });
+      groups.push({ key, name: `Configuración ${cid}`, ids, kiosk: null, skip: 'su configuración no está disponible para ti' });
     } else if (cfg.kioskMode !== true) {
-      groups.push({ key, name: cfg.name, ids, kiosk: null, skip: 'kiosk mode is off in this configuration' });
+      groups.push({ key, name: cfg.name, ids, kiosk: null, skip: 'el modo kiosco está desactivado en esta configuración' });
     } else {
       const kiosk = configuredKiosk(cfg, await getConfigurationApps(cid));
       groups.push(
         kiosk && kiosk.apps.length
           ? { key, name: cfg.name, ids, kiosk }
-          : { key, name: cfg.name, ids, kiosk: null, skip: 'no app is set to Install and shown in kiosk' },
+          : { key, name: cfg.name, ids, kiosk: null, skip: 'ninguna aplicación está configurada para Instalar y mostrarse en el kiosco' },
       );
     }
   }
@@ -147,7 +147,7 @@ function useLibrary(enabled: boolean) {
         if (!cancelled) setApps(r);
       })
       .catch((e) => {
-        if (!cancelled) setErr(errText(e) || 'Failed to load apps');
+        if (!cancelled) setErr(errText(e) || 'No se pudieron cargar las aplicaciones');
       });
     return () => {
       cancelled = true;
@@ -201,7 +201,7 @@ export function RunActionModal({
         if (!cancelled) setGroups(g);
       })
       .catch((e) => {
-        if (!cancelled) setGroupsErr(errText(e) || 'request failed');
+        if (!cancelled) setGroupsErr(errText(e) || 'la solicitud falló');
       });
     return () => {
       cancelled = true;
@@ -221,12 +221,12 @@ export function RunActionModal({
       const skipped = res.skipped?.length ?? 0;
       toast.push(
         'ok',
-        `${t.label} queued`,
-        `Queued for ${plural(res.queued)}` + (skipped ? ` (${skipped} skipped)` : '') + '.',
+        `${t.label} en cola`,
+        `En cola para ${plural(res.queued)}` + (skipped ? ` (${skipped} ${skipped === 1 ? 'omitido' : 'omitidos'})` : '') + '.',
       );
       finish();
     } catch (e) {
-      toast.push('err', `${t.label} failed`, commandErrorText(e));
+      toast.push('err', `${t.label} falló`, commandErrorText(e));
     } finally {
       setBusy(false);
     }
@@ -235,17 +235,17 @@ export function RunActionModal({
   async function runInstall(app: Application) {
     const spec = specForApp(app);
     if (!spec) {
-      toast.push('err', 'Not installable', `${app.name} has no hosted APK.`);
+      toast.push('err', 'No se puede instalar', `${app.name} no tiene un APK alojado.`);
       return;
     }
     setBusy(true);
     try {
       const res = await bulkQueueCommand(deviceIds, buildInstallCommand(spec));
       const skipped = res.skipped?.length ?? 0;
-      toast.push('ok', 'Install queued', `${app.name} → ${plural(res.queued)}` + (skipped ? ` (${skipped} skipped)` : '') + '.');
+      toast.push('ok', 'Instalación en cola', `${app.name} → ${plural(res.queued)}` + (skipped ? ` (${skipped} ${skipped === 1 ? 'omitido' : 'omitidos'})` : '') + '.');
       finish();
     } catch (e) {
-      toast.push('err', 'Install failed', commandErrorText(e));
+      toast.push('err', 'La instalación falló', commandErrorText(e));
     } finally {
       setBusy(false);
     }
@@ -270,10 +270,10 @@ export function RunActionModal({
         queued += res.queued ?? 0;
         skipped += res.skipped?.length ?? 0;
       }
-      toast.push('ok', 'Custom kiosk queued', `Queued for ${plural(queued)}` + (skipped ? ` (${skipped} skipped)` : '') + '.');
+      toast.push('ok', 'Kiosco personalizado en cola', `En cola para ${plural(queued)}` + (skipped ? ` (${skipped} ${skipped === 1 ? 'omitido' : 'omitidos'})` : '') + '.');
       finish();
     } catch (e) {
-      toast.push('err', 'Custom kiosk failed', commandErrorText(e));
+      toast.push('err', 'El kiosco personalizado falló', commandErrorText(e));
     } finally {
       setBusy(false);
     }
@@ -295,14 +295,14 @@ export function RunActionModal({
       }
       toast.push(
         'ok',
-        'Return to configured kiosk queued',
-        `Queued for ${plural(queued)}` + (skipped ? ` (${skipped} skipped)` : '') + '.',
+        'Retorno al kiosco configurado en cola',
+        `En cola para ${plural(queued)}` + (skipped ? ` (${skipped} ${skipped === 1 ? 'omitido' : 'omitidos'})` : '') + '.',
       );
       finish();
     } catch (e) {
       setSendErr(
-        `Couldn’t queue the command: ${errText(e) || 'the server didn’t accept it'}.` +
-          (queued ? ` It was already queued for ${plural(queued)}.` : ''),
+        `No se pudo poner el comando en cola: ${errText(e) || 'el servidor no lo aceptó'}.` +
+          (queued ? ` Ya se había encolado para ${plural(queued)}.` : ''),
       );
     } finally {
       setBusy(false);
@@ -340,11 +340,11 @@ export function RunActionModal({
 
   const back = (
     <Button size="lg" disabled={busy} onClick={() => setStep({ kind: 'catalog' })}>
-      Back
+      Volver
     </Button>
   );
 
-  let title = `Run action on ${plural(n)}`;
+  let title = `Ejecutar acción en ${plural(n)}`;
   let description: string | undefined;
   let body: ReactNode;
   let footer: ReactNode;
@@ -367,13 +367,13 @@ export function RunActionModal({
               })}
           </ActionGroup>
         ))}
-        <ActionGroup title="Apps">
+        <ActionGroup title="Aplicaciones">
           <Button disabled={busy} onClick={() => setStep({ kind: 'apps' })}>
-            Install app
+            Instalar aplicación
           </Button>
         </ActionGroup>
-        <ActionGroup title="Kiosk">
-          <Tooltip content="Puts each device back into the kiosk its configuration defines.">
+        <ActionGroup title="Kiosco">
+          <Tooltip content="Vuelve a poner cada dispositivo en el kiosco que define su configuración.">
             <Button
               disabled={busy}
               onClick={() => {
@@ -381,12 +381,12 @@ export function RunActionModal({
                 setStep({ kind: 'configured' });
               }}
             >
-              Return to configured kiosk
+              Volver al kiosco configurado
             </Button>
           </Tooltip>
-          <Tooltip content="Locks the devices to apps you pick now, as a one-time kiosk their configurations don’t define.">
+          <Tooltip content="Bloquea los dispositivos en las aplicaciones que elijas ahora, como un kiosco temporal que sus configuraciones no definen.">
             <Button disabled={busy} onClick={() => setStep({ kind: 'kiosk' })}>
-              Custom kiosk
+              Kiosco personalizado
             </Button>
           </Tooltip>
         </ActionGroup>
@@ -394,7 +394,7 @@ export function RunActionModal({
     );
     footer = (
       <Button size="lg" disabled={busy} onClick={onClose}>
-        Close
+        Cerrar
       </Button>
     );
   } else if (step.kind === 'params') {
@@ -405,7 +405,7 @@ export function RunActionModal({
     body = (
       <>
         <p className="v2-bulkmodal__text">
-          This will run on <strong>{plural(n)}</strong>.
+          Esto se ejecutará en <strong>{plural(n)}</strong>.
         </p>
         {t.params?.map((p) =>
           p.kind === 'password' ? (
@@ -417,7 +417,7 @@ export function RunActionModal({
               />
             </Field>
           ) : (
-            <Field key={p.key} label={p.required ? p.label : `${p.label} (optional)`}>
+            <Field key={p.key} label={p.required ? p.label : `${p.label} (opcional)`}>
               <Input
                 type={p.kind === 'number' ? 'number' : 'text'}
                 placeholder={p.placeholder}
@@ -441,15 +441,15 @@ export function RunActionModal({
             void run(t, values);
           }}
         >
-          {busy ? 'Queueing…' : t.danger ? `${t.label} ${plural(n)}` : `Send to ${plural(n)}`}
+          {busy ? 'Encolando…' : t.danger ? `${t.label} ${plural(n)}` : `Enviar a ${plural(n)}`}
         </Button>
       </>
     );
   } else if (step.kind === 'apps') {
-    title = `Install app on ${plural(n)}`;
+    title = `Instalar aplicación en ${plural(n)}`;
     body = (
       <>
-        <SearchInput aria-label="Filter apps" placeholder="Filter apps" value={appQuery} onChange={setAppQuery} />
+        <SearchInput aria-label="Filtrar aplicaciones" placeholder="Filtrar aplicaciones" value={appQuery} onChange={setAppQuery} />
         <LibraryState apps={library.apps} err={library.err} empty={filteredApps.length === 0} />
         {filteredApps.length > 0 ? (
           <div className="v2-bulkmodal__grid">
@@ -474,26 +474,26 @@ export function RunActionModal({
   } else if (step.kind === 'configured') {
     const ready = groups?.filter((g) => g.kiosk) ?? [];
     const readyCount = ready.reduce((k, g) => k + g.ids.length, 0);
-    title = 'Return to configured kiosk?';
-    description = 'Each device goes back into the kiosk its configuration defines. Devices without one are skipped.';
+    title = '¿Volver al kiosco configurado?';
+    description = 'Cada dispositivo vuelve al kiosco que define su configuración. Los dispositivos que no tienen uno se omiten.';
     body = (
       <>
         {groupsErr ? (
-          <ErrorState thing="the configurations’ kiosks" detail={groupsErr} onRetry={() => setGroupsAttempt((k) => k + 1)} />
+          <ErrorState thing="los kioscos de las configuraciones" detail={groupsErr} onRetry={() => setGroupsAttempt((k) => k + 1)} />
         ) : !groups ? (
-          <SkeletonRows compact count={2} label="Loading the configurations’ kiosks" />
+          <SkeletonRows compact count={2} label="Cargando los kioscos de las configuraciones" />
         ) : (
-          <ul className="v2-bulkmodal__kiosks" aria-label="By configuration">
+          <ul className="v2-bulkmodal__kiosks" aria-label="Por configuración">
             {groups.map((g) => (
               <li key={g.key} className={g.kiosk ? undefined : 'is-skipped'}>
                 <strong>{g.name}</strong> · {plural(g.ids.length)}:{' '}
                 {g.kiosk ? (
                   <>
                     {configuredKioskSummary(g.kiosk)}
-                    {g.kiosk.mainAppLeftOut ? '. Its main app isn’t set to Install and shown in kiosk, so the kiosk leaves it out' : ''}
+                    {g.kiosk.mainAppLeftOut ? '. Su aplicación principal no está configurada para Instalar y mostrarse en el kiosco, así que el kiosco la excluye' : ''}
                   </>
                 ) : (
-                  `skipped, ${g.skip}`
+                  `omitido, ${g.skip}`
                 )}
               </li>
             ))}
@@ -517,7 +517,7 @@ export function RunActionModal({
             void returnToConfiguredKiosk();
           }}
         >
-          {busy ? 'Queueing…' : `Return ${plural(readyCount)} to configured kiosk`}
+          {busy ? 'Encolando…' : `Devolver ${plural(readyCount)} al kiosco configurado`}
         </Button>
       </>
     );
@@ -525,24 +525,24 @@ export function RunActionModal({
     // A custom kiosk's PIN is new: it follows the configurations' rule.
     const pinError = exitPinValid(password) ? undefined : EXIT_PIN_RULE;
     const canApply = pkgs.size > 0 && (mode === 'launcher' || pkgs.size === 1) && pinError == null;
-    title = `Custom kiosk on ${plural(n)}`;
-    description = 'A one-time kiosk with apps you pick now. The devices’ configurations don’t define it.';
+    title = `Kiosco personalizado en ${plural(n)}`;
+    description = 'Un kiosco temporal con las aplicaciones que elijas ahora. Las configuraciones de los dispositivos no lo definen.';
     body = (
       <>
         <Segmented
-          aria-label="Kiosk mode"
+          aria-label="Modo kiosco"
           value={mode}
           onChange={switchMode}
           options={[
-            { value: 'launcher', label: 'Allowed apps (launcher grid)' },
-            { value: 'single', label: 'Pin a single app' },
+            { value: 'launcher', label: 'Aplicaciones permitidas (cuadrícula del launcher)' },
+            { value: 'single', label: 'Fijar una sola aplicación' },
           ]}
         />
-        <SearchInput aria-label="Filter Library apps" placeholder="Filter Library apps" value={appQuery} onChange={setAppQuery} />
+        <SearchInput aria-label="Filtrar aplicaciones de la biblioteca" placeholder="Filtrar aplicaciones de la biblioteca" value={appQuery} onChange={setAppQuery} />
         <LibraryState apps={library.apps} err={library.err} empty={filteredApps.length === 0} />
         {filteredApps.length > 0 ? (
           // I8: one row per app, its checkbox first (as the device page's custom kiosk).
-          <div className="v2-bulkmodal__apps" role="group" aria-label={mode === 'single' ? 'App to pin' : 'Allowed apps'}>
+          <div className="v2-bulkmodal__apps" role="group" aria-label={mode === 'single' ? 'Aplicación a fijar' : 'Aplicaciones permitidas'}>
             {filteredApps.map((a) => {
               const on = pkgs.has(a.pkg);
               return (
@@ -557,16 +557,16 @@ export function RunActionModal({
             })}
           </div>
         ) : null}
-        <Field label="Exit mode">
+        <Field label="Modo de salida">
           <Select value={exitMode} onChange={(e) => setExitMode(e.target.value as KioskChoice['exitMode'])}>
-            <option value="gesture">Gesture</option>
-            <option value="visible">Visible button</option>
-            <option value="remote">Remote only</option>
+            <option value="gesture">Gesto</option>
+            <option value="visible">Botón visible</option>
+            <option value="remote">Solo remoto</option>
           </Select>
         </Field>
         <Field
-          label="Kiosk exit PIN"
-          help={pinLeft && pinError ? undefined : '6 to 12 digits'}
+          label="PIN de salida del kiosco"
+          help={pinLeft && pinError ? undefined : 'De 6 a 12 dígitos'}
           error={pinLeft ? pinError : undefined}
         >
           <Tooltip content={EXIT_PIN_HELP}>
@@ -574,7 +574,7 @@ export function RunActionModal({
               value={password}
               autoComplete="new-password"
               inputMode="numeric"
-              toggleLabel="Show PIN"
+              toggleLabel="Mostrar PIN"
               placeholder={EXIT_PIN_PLACEHOLDER}
               onChange={(e) => setPassword(e.target.value)}
               onBlur={() => setPinLeft(true)}
@@ -594,7 +594,7 @@ export function RunActionModal({
             void enterKiosk();
           }}
         >
-          {busy ? 'Queueing…' : `Enter kiosk on ${plural(n)}`}
+          {busy ? 'Encolando…' : `Entrar en kiosco en ${plural(n)}`}
         </Button>
       </>
     );
@@ -624,12 +624,12 @@ function ActionGroup({ title, children }: { title: string; children: ReactNode }
 }
 
 function LibraryState({ apps, err, empty }: { apps: Application[] | null; err: string | null; empty: boolean }) {
-  if (err) return <ErrorState thing="the library" detail={err} />;
-  if (!apps) return <SkeletonRows compact count={4} label="Loading the library" />;
+  if (err) return <ErrorState thing="la biblioteca" detail={err} />;
+  if (!apps) return <SkeletonRows compact count={4} label="Cargando la biblioteca" />;
   if (empty)
     return (
-      <EmptyState bare title={apps.length ? 'No apps match' : 'No apps in the library yet'}>
-        {apps.length ? 'Try another name or package.' : 'Add apps under Apps first.'}
+      <EmptyState bare title={apps.length ? 'Ninguna aplicación coincide' : 'Aún no hay aplicaciones en la biblioteca'}>
+        {apps.length ? 'Prueba con otro nombre o paquete.' : 'Primero agrega aplicaciones en Aplicaciones.'}
       </EmptyState>
     );
   return null;
@@ -669,12 +669,12 @@ export function ChangeConfigurationModal({
     setBusy(true);
     try {
       await bulkSetConfiguration(ids, Number(target));
-      const name = configurations.find((c) => c.id === Number(target))?.name ?? 'configuration';
-      toast.push('ok', 'Configuration changed', `${plural(n)} → ${name}.`);
+      const name = configurations.find((c) => c.id === Number(target))?.name ?? 'la configuración';
+      toast.push('ok', 'Configuración cambiada', `${plural(n)} → ${name}.`);
       onClose();
       await onDone();
     } catch (e) {
-      toast.push('err', 'Change failed', bulkErrorText(e, 'configuration') || 'The server didn’t accept the change.');
+      toast.push('err', 'El cambio falló', bulkErrorText(e, 'configuration') || 'El servidor no aceptó el cambio.');
     } finally {
       setBusy(false);
     }
@@ -685,12 +685,12 @@ export function ChangeConfigurationModal({
       open={open}
       size="sm"
       onClose={busy ? () => undefined : onClose}
-      title="Change configuration"
-      description={`${label ?? plural(n)} ${n === 1 ? 'takes' : 'take'} the new configuration at the next check-in.`}
+      title="Cambiar configuración"
+      description={`${label ?? plural(n)} ${n === 1 ? 'tomará' : 'tomarán'} la nueva configuración en la próxima conexión.`}
       footer={
         <>
           <Button size="lg" disabled={busy} onClick={onClose}>
-            Cancel
+            Cancelar
           </Button>
           <Button
             size="lg"
@@ -700,7 +700,7 @@ export function ChangeConfigurationModal({
               void apply();
             }}
           >
-            {busy ? 'Moving…' : 'Move'}
+            {busy ? 'Moviendo…' : 'Mover'}
           </Button>
         </>
       }
@@ -710,9 +710,9 @@ export function ChangeConfigurationModal({
           {configurationsError}
         </Callout>
       ) : null}
-      <Field label="Configuration">
+      <Field label="Configuración">
         <Select value={target} disabled={!!configurationsError} onChange={(e) => setTarget(e.target.value)}>
-          <option value="">Select a configuration</option>
+          <option value="">Selecciona una configuración</option>
           {configurations.map((c) => (
             <option key={c.id} value={String(c.id)}>
               {c.name}
@@ -750,7 +750,7 @@ export function DeleteDevicesModal({
     setBusy(true);
     try {
       await deleteDevicesBulk(ids);
-      toast.push('ok', n === 1 ? 'Device deleted' : 'Devices deleted', `${label && n === 1 ? label : plural(n)} removed.`);
+      toast.push('ok', n === 1 ? 'Dispositivo eliminado' : 'Dispositivos eliminados', `${label && n === 1 ? label : plural(n)} ${n === 1 ? 'eliminado' : 'eliminados'}.`);
       onClose();
       await onDone();
     } catch (e) {
@@ -760,16 +760,16 @@ export function DeleteDevicesModal({
         const left = partial.notDeleted.length;
         toast.push(
           'err',
-          `${plural(left)} not deleted`,
-          `${plural(partial.deleted.length)} deleted. ${left === 1 ? 'The other is' : `The other ${left} are`} still ` +
-            'selected: delete again to retry.',
+          `${plural(left)} sin eliminar`,
+          `${plural(partial.deleted.length)} ${partial.deleted.length === 1 ? 'eliminado' : 'eliminados'}. ${left === 1 ? 'El otro sigue' : `Los otros ${left} siguen`} ` +
+            'seleccionado' + (left === 1 ? '' : 's') + ': elimina de nuevo para reintentar.',
         );
         onClose();
         await onDone(partial.notDeleted);
       } else {
         // Nothing went: a plain failure. The dialog stays, and Delete retries (a device already gone counts).
-        toast.push('err', n === 1 ? 'Device not deleted' : 'Devices not deleted',
-          partial ? 'Try again.' : bulkErrorText(e) || 'The server didn’t accept the delete. Try again.');
+        toast.push('err', n === 1 ? 'Dispositivo no eliminado' : 'Dispositivos no eliminados',
+          partial ? 'Inténtalo de nuevo.' : bulkErrorText(e) || 'El servidor no aceptó la eliminación. Inténtalo de nuevo.');
       }
     } finally {
       setBusy(false);
@@ -782,16 +782,16 @@ export function DeleteDevicesModal({
       size="sm"
       role="alertdialog"
       onClose={busy ? () => undefined : onClose}
-      title={n === 1 ? 'Delete device?' : `Delete ${plural(n)}?`}
+      title={n === 1 ? '¿Eliminar dispositivo?' : `¿Eliminar ${plural(n)}?`}
       description={
         n === 1
-          ? 'Removes it from Celluclock with its commands, events and locations. To manage it again, enroll it again.'
-          : 'Removes them from Celluclock with their commands, events and locations. To manage them again, enroll them again.'
+          ? 'Lo quita de Celluclock junto con sus comandos, eventos y ubicaciones. Para volver a administrarlo, inscríbelo de nuevo.'
+          : 'Los quita de Celluclock junto con sus comandos, eventos y ubicaciones. Para volver a administrarlos, inscríbelos de nuevo.'
       }
       footer={
         <>
           <Button size="lg" disabled={busy} onClick={onClose}>
-            Cancel
+            Cancelar
           </Button>
           <Button
             size="lg"
@@ -801,7 +801,7 @@ export function DeleteDevicesModal({
               void apply();
             }}
           >
-            {busy ? 'Deleting…' : `Delete ${label && n === 1 ? label : plural(n)}`}
+            {busy ? 'Eliminando…' : `Eliminar ${label && n === 1 ? label : plural(n)}`}
           </Button>
         </>
       }

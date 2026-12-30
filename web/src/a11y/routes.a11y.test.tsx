@@ -68,14 +68,14 @@ async function violations(): Promise<string[]> {
 
 /** Each route, its h1, and text that shows only once its data loaded. */
 const ROUTES: Array<[path: string, heading: RegExp, loaded: RegExp]> = [
-  ['/', /Overview|fleet/i, /Warehouse/],
-  ['/devices', /Devices/, /WH-2/],
+  ['/', /Resumen|flota/i, /Warehouse/],
+  ['/devices', /Dispositivos/, /WH-2/],
   ['/devices/WH-1', /WH-1|Front desk/, /TC52/],
-  ['/configurations', /Configurations/, /Scanners/],
+  ['/configurations', /Configuraciones/, /Scanners/],
   ['/configurations/3', /Warehouse/, /Scanners/],
-  ['/apps', /Apps/, /^Chrome$/],
-  ['/enroll', /Enroll/, /Use the server default/],
-  ['/settings', /Settings/, /Appearance/],
+  ['/apps', /Aplicaciones/, /^Chrome$/],
+  ['/enroll', /Inscribir/, /Usar la configuración predeterminada del servidor/],
+  ['/settings', /Configuración/, /Apariencia/],
 ];
 
 describe('axe: every signed-in route', () => {
@@ -95,11 +95,11 @@ describe('axe: every signed-in route', () => {
   it('the device Location tab with its list open has no violations', async () => {
     stubApi(api);
     renderInConsole(<AppRoutes />, { user: ROLES.superAdmin, path: '/devices/WH-1?tab=location' });
-    const summary = await screen.findByText(/Locations as a list/);
+    const summary = await screen.findByText(/Ubicaciones en una lista/);
     const details = summary.closest('details') as HTMLDetailsElement;
     details.open = true;
     fireEvent(details, new Event('toggle'));
-    expect(await screen.findByRole('table', { name: 'Reported locations' })).toBeTruthy();
+    expect(await screen.findByRole('table', { name: 'Ubicaciones reportadas' })).toBeTruthy();
     expect(screen.getAllByRole('row')).toHaveLength(LOCATIONS.length + 1);
     noLoadError();
     expect(await violations()).toEqual([]);
@@ -110,24 +110,24 @@ describe('axe: signed-out pages', () => {
   it('/login has no WCAG A/AA violations', async () => {
     stubApi(api);
     renderInConsole(<AppRoutes />, { user: null, path: '/login' });
-    await screen.findByRole('heading', { level: 1, name: 'Sign in' });
-    await waitFor(() => expect(document.title).toBe('Sign in · Celluclock'));
+    await screen.findByRole('heading', { level: 1, name: 'Iniciar sesión' });
+    await waitFor(() => expect(document.title).toBe('Iniciar sesión · Celluclock'));
     expect(await violations()).toEqual([]);
   });
 
   it('a device that is not there still has a heading and a title', async () => {
     stubApi(api);
     renderInConsole(<AppRoutes />, { user: ROLES.superAdmin, path: '/devices/NOPE' });
-    await screen.findByRole('heading', { level: 1, name: 'Device NOPE' });
-    await waitFor(() => expect(document.title).toBe('Device NOPE · Celluclock'));
+    await screen.findByRole('heading', { level: 1, name: 'Dispositivo NOPE' });
+    await waitFor(() => expect(document.title).toBe('Dispositivo NOPE · Celluclock'));
     expect(await violations()).toEqual([]);
   });
 
   it('/login with both fields missing names the errors on the fields', async () => {
     stubApi(api);
     renderInConsole(<AppRoutes />, { user: null, path: '/login' });
-    (await screen.findByRole('button', { name: 'Sign in' })).click();
-    const login = await screen.findByLabelText('Username');
+    (await screen.findByRole('button', { name: 'Iniciar sesión' })).click();
+    const login = await screen.findByLabelText('Usuario');
     await waitFor(() => expect(login.getAttribute('aria-invalid')).toBe('true'));
     expect(login.getAttribute('aria-describedby')).toBeTruthy();
     expect(await violations()).toEqual([]);

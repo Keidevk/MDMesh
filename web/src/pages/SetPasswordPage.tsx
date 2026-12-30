@@ -43,8 +43,8 @@ export function SetPasswordPage() {
   const matches = pw === confirm;
   const valid = longEnough && matches;
   const rules: Rule[] = [
-    { key: 'length', label: `At least ${MIN_LENGTH} characters`, met: pw === '' ? null : longEnough },
-    { key: 'match', label: 'Both passwords match', met: confirm === '' ? null : matches },
+    { key: 'length', label: `Al menos ${MIN_LENGTH} caracteres`, met: pw === '' ? null : longEnough },
+    { key: 'match', label: 'Ambas contraseñas coinciden', met: confirm === '' ? null : matches },
   ];
 
   async function onSubmit(e: FormEvent) {
@@ -52,11 +52,11 @@ export function SetPasswordPage() {
     if (busy) return;
     setError(null);
     if (!longEnough) {
-      setError(`Use at least ${MIN_LENGTH} characters.`);
+      setError(`Usa al menos ${MIN_LENGTH} caracteres.`);
       return;
     }
     if (!matches) {
-      setError('Passwords do not match.');
+      setError('Las contraseñas no coinciden.');
       return;
     }
     setBusy(true);
@@ -73,7 +73,7 @@ export function SetPasswordPage() {
         navigate(loginPath, { replace: true, state: { resetExpired: true } });
         return;
       }
-      setError(isUnreachable(err) ? UNREACHABLE : 'Could not set the password. Please try again.');
+      setError(isUnreachable(err) ? UNREACHABLE : 'No se pudo establecer la contraseña. Inténtalo de nuevo.');
     } finally {
       setBusy(false);
     }
@@ -90,25 +90,25 @@ export function SetPasswordPage() {
 
   return (
     <AuthLayout
-      title="Choose a new password"
+      title="Elige una nueva contraseña"
       subtitle={
         <>
-          You’re signed in as <span className="v2-login-account">{user.login}</span> with a temporary password.
-          Replace it before you continue.
+          Iniciaste sesión como <span className="v2-login-account">{user.login}</span> con una contraseña temporal.
+          Cámbiala antes de continuar.
         </>
       }
       onSubmit={onSubmit}
       footer={
         <AuthFooter>
           <Link to={loginPath} replace onClick={(e) => void backToSignIn(e)}>
-            Back to sign in
+            Volver a iniciar sesión
           </Link>
         </AuthFooter>
       }
     >
-      <Field label="New password">
+      <Field label="Nueva contraseña">
         <PasswordInput
-          toggleLabel="Show new password"
+          toggleLabel="Mostrar nueva contraseña"
           name="new-password"
           autoComplete="new-password"
           autoFocus
@@ -119,9 +119,9 @@ export function SetPasswordPage() {
         />
       </Field>
 
-      <Field label="Type it again">
+      <Field label="Escríbela de nuevo">
         <PasswordInput
-          toggleLabel="Show the password typed again"
+          toggleLabel="Mostrar la contraseña escrita de nuevo"
           name="confirm-password"
           autoComplete="new-password"
           required
@@ -142,9 +142,9 @@ export function SetPasswordPage() {
 
       <div className="v2-login-submit">
         <Button type="submit" variant="primary" size="lg" disabled={busy || !valid}>
-          {busy ? 'Saving…' : 'Set password'}
+          {busy ? 'Guardando…' : 'Establecer contraseña'}
         </Button>
-        <p className="v2-login-submit__note">You’ll sign in once more with the new password.</p>
+        <p className="v2-login-submit__note">Tendrás que iniciar sesión una vez más con la nueva contraseña.</p>
       </div>
     </AuthLayout>
   );

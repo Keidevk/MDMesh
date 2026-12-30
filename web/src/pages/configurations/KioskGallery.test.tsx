@@ -74,15 +74,15 @@ describe('KioskGallery', () => {
   it('lists the images with their facts and uses, and chooses one', async () => {
     serve([[item(1, { usedBy: [{ id: 7, name: 'Lobby' }], usedByCount: 2 }), item(2)]]);
     const { onChoose } = open({ currentFileId: null });
-    const list = await screen.findByRole('list', { name: 'Uploaded images' });
+    const list = await screen.findByRole('list', { name: 'Imágenes subidas' });
     await waitFor(() => expect(within(list).getAllByRole('listitem')).toHaveLength(2));
     const first = within(list).getAllByRole('listitem')[0];
     expect(first.textContent).toMatch(/img1\.jpg/);
     expect(first.textContent).toMatch(/1920 × 1080 px · 500 KB/);
-    expect(first.textContent).toMatch(/Used by Lobby and 1 other/);
+    expect(first.textContent).toMatch(/Usada por Lobby y 1 más/);
     // Used: no Delete.
-    expect(within(first).queryByRole('button', { name: /Delete/ })).toBeNull();
-    fireEvent.click(within(first).getByRole('button', { name: 'Use img1.jpg' }));
+    expect(within(first).queryByRole('button', { name: /Eliminar/ })).toBeNull();
+    fireEvent.click(within(first).getByRole('button', { name: 'Usar img1.jpg' }));
     expect(onChoose).toHaveBeenCalledWith(expect.objectContaining({ fileId: 1 }));
     const res = await axe.run(document.body, {
       runOnly: { type: 'tag', values: ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'] },
@@ -94,43 +94,43 @@ describe('KioskGallery', () => {
   it('marks the image in use here', async () => {
     serve([[item(1)]]);
     open({ currentFileId: 1 });
-    expect(await screen.findByText('In use here')).toBeTruthy();
-    expect(screen.queryByRole('button', { name: 'Use img1.jpg' })).toBeNull();
+    expect(await screen.findByText('En uso aquí')).toBeTruthy();
+    expect(screen.queryByRole('button', { name: 'Usar img1.jpg' })).toBeNull();
   });
 
   it('deletes an unused image after a confirmation, every file with its content', async () => {
     const calls = serve([[item(2, { fileIds: [2, 12] })]]);
     open();
-    fireEvent.click(await screen.findByRole('button', { name: 'Delete img2.jpg' }));
-    fireEvent.click(screen.getByRole('button', { name: 'Delete img2.jpg for good' }));
+    fireEvent.click(await screen.findByRole('button', { name: 'Eliminar img2.jpg' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Eliminar img2.jpg definitivamente' }));
     await waitFor(() => expect(screen.queryByText('img2.jpg')).toBeNull());
     expect(calls).toContain('POST /private/configurations/backgroundImages/2/delete');
     expect(calls).toContain('POST /private/configurations/backgroundImages/12/delete');
-    expect(screen.getByRole('status').textContent).toMatch(/img2\.jpg deleted/);
+    expect(screen.getByRole('status').textContent).toMatch(/img2\.jpg eliminada/);
   });
 
   it('shows why the server refused a delete, and the row as the server has it now', async () => {
     // Two files with the same content: the first goes, the second is refused (it became used meanwhile).
     serve([[item(2, { fileIds: [2, 12] })]], true);
     open();
-    fireEvent.click(await screen.findByRole('button', { name: 'Delete img2.jpg' }));
-    fireEvent.click(screen.getByRole('button', { name: 'Delete img2.jpg for good' }));
+    fireEvent.click(await screen.findByRole('button', { name: 'Eliminar img2.jpg' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Eliminar img2.jpg definitivamente' }));
     expect((await screen.findByRole('alert')).textContent).toMatch(/used by a configuration/);
     expect(screen.getByText('img2.jpg')).toBeTruthy();
     // Reloaded: the row no longer points at the deleted file.
-    await waitFor(() => expect(screen.getByRole('list', { name: 'Uploaded images' })).toBe(document.activeElement));
+    await waitFor(() => expect(screen.getByRole('list', { name: 'Imágenes subidas' })).toBe(document.activeElement));
   });
 
   it('keeps focus in the list: on the confirmation, back on Delete, then on the next row', async () => {
     serve([[item(2), item(3, { sha256: sha('3') })]]);
     open();
-    fireEvent.click(await screen.findByRole('button', { name: 'Delete img2.jpg' }));
-    await waitFor(() => expect(document.activeElement).toBe(screen.getByRole('button', { name: 'Delete img2.jpg for good' })));
-    fireEvent.click(screen.getByRole('button', { name: 'Keep' }));
-    await waitFor(() => expect(document.activeElement).toBe(screen.getByRole('button', { name: 'Delete img2.jpg' })));
-    fireEvent.click(screen.getByRole('button', { name: 'Delete img2.jpg' }));
-    fireEvent.click(await screen.findByRole('button', { name: 'Delete img2.jpg for good' }));
-    await waitFor(() => expect(document.activeElement).toBe(screen.getByRole('button', { name: 'Use img3.jpg' })));
+    fireEvent.click(await screen.findByRole('button', { name: 'Eliminar img2.jpg' }));
+    await waitFor(() => expect(document.activeElement).toBe(screen.getByRole('button', { name: 'Eliminar img2.jpg definitivamente' })));
+    fireEvent.click(screen.getByRole('button', { name: 'Conservar' }));
+    await waitFor(() => expect(document.activeElement).toBe(screen.getByRole('button', { name: 'Eliminar img2.jpg' })));
+    fireEvent.click(screen.getByRole('button', { name: 'Eliminar img2.jpg' }));
+    fireEvent.click(await screen.findByRole('button', { name: 'Eliminar img2.jpg definitivamente' }));
+    await waitFor(() => expect(document.activeElement).toBe(screen.getByRole('button', { name: 'Usar img3.jpg' })));
   });
 
   it('shows more after a delete without skipping or repeating images', async () => {
@@ -138,10 +138,10 @@ describe('KioskGallery', () => {
     serve([many]);
     open();
     await waitFor(() => expect(screen.getAllByRole('listitem')).toHaveLength(20));
-    fireEvent.click(screen.getByRole('button', { name: 'Delete img105.jpg' }));
-    fireEvent.click(await screen.findByRole('button', { name: 'Delete img105.jpg for good' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Eliminar img105.jpg' }));
+    fireEvent.click(await screen.findByRole('button', { name: 'Eliminar img105.jpg definitivamente' }));
     await waitFor(() => expect(screen.getAllByRole('listitem')).toHaveLength(19));
-    fireEvent.click(screen.getByRole('button', { name: 'Show more (25)' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Mostrar más (25)' }));
     await waitFor(() => expect(screen.getAllByRole('listitem')).toHaveLength(39));
     const names = screen.getAllByRole('listitem').map((li) => li.querySelector('.v2-kgal__name')!.textContent);
     expect(new Set(names).size).toBe(39);
@@ -153,7 +153,7 @@ describe('KioskGallery', () => {
     serve([[item(2)]]);
     open({ canDelete: false });
     await screen.findByText('img2.jpg');
-    expect(screen.queryByRole('button', { name: /Delete/ })).toBeNull();
+    expect(screen.queryByRole('button', { name: /Eliminar/ })).toBeNull();
   });
 
   it('pages', async () => {
@@ -161,9 +161,9 @@ describe('KioskGallery', () => {
     serve([first, [item(3, { sha256: sha('c') })]]);
     open();
     await waitFor(() => expect(screen.getAllByRole('listitem')).toHaveLength(20));
-    fireEvent.click(screen.getByRole('button', { name: 'Show more (1)' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Mostrar más (1)' }));
     // One request per 100 images; the list keeps the first n.
     await waitFor(() => expect(screen.getAllByRole('listitem')).toHaveLength(21));
-    expect(screen.queryByRole('button', { name: /Show more/ })).toBeNull();
+    expect(screen.queryByRole('button', { name: /Mostrar más/ })).toBeNull();
   });
 });

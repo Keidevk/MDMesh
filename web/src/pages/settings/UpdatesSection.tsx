@@ -40,18 +40,18 @@ import {
 /** Apply phases in order (supervisor APPLY_PHASES before `done`). */
 const PHASES = ['authorizing', 'backup', 'pull', 'recreate', 'healthcheck'] as const;
 const PHASE_STEP: Record<(typeof PHASES)[number], string> = {
-  authorizing: 'Authorize',
-  backup: 'Back up',
-  pull: 'Download',
-  recreate: 'Restart',
-  healthcheck: 'Health check',
+  authorizing: 'Autorizar',
+  backup: 'Respaldar',
+  pull: 'Descargar',
+  recreate: 'Reiniciar',
+  healthcheck: 'Comprobación de estado',
 };
 /** Why the automatic-updates switch is read-only for everyone but the admin who runs the install. */
-const AUTO_LOCKED_REASON = 'Only a super-admin, or the admin of a single-customer install, can change this.';
+const AUTO_LOCKED_REASON = 'Solo un superadministrador, o el administrador de una instalación de un solo cliente, puede cambiar esto.';
 /** Source installs (APPLY_SUPPORTED=0) update from the shell: the documented commands (README, classic Settings). */
 const MANUAL_STEPS = [
-  { label: 'Docker, installed from source', cmd: './setup.sh --update' },
-  { label: 'Native install', cmd: 'sudo ./setup.sh --update --native' },
+  { label: 'Docker, instalado desde el código fuente', cmd: './setup.sh --update' },
+  { label: 'Instalación nativa', cmd: 'sudo ./setup.sh --update --native' },
 ] as const;
 
 const DONE_NOTICE_MS = 24 * 60 * 60 * 1000;
@@ -66,12 +66,12 @@ function releasedOn(iso: string | null | undefined): string | null {
 /** "3 minutes ago", "yesterday", or a date, for use mid-sentence. */
 function ago(ms: number): string {
   const r = formatRelative(ms, Date.now(), 'long');
-  return r === 'Yesterday' ? 'yesterday' : r;
+  return r === 'Ayer' ? 'ayer' : r;
 }
 
 function channelLabel(ch: string | null | undefined): string | null {
   if (!ch) return null;
-  return `${ch.charAt(0).toUpperCase()}${ch.slice(1)} channel`;
+  return `Canal ${ch.charAt(0).toUpperCase()}${ch.slice(1)}`;
 }
 
 /** Up to this many items per group, and no Under the hood, while the notes are folded. */
@@ -122,16 +122,16 @@ function ReleaseNotesEntry({ entry, folded }: { entry: ReleaseEntry; folded: boo
         <h3 id={headId} className="v2-relnotes__version">
           {entry.version ? (
             <>
-              Version <span className="v2-num">{entry.version}</span>
+              Versión <span className="v2-num">{entry.version}</span>
             </>
           ) : (
-            'Release notes'
+            'Notas de la versión'
           )}
         </h3>
         {date ? <span className="v2-relnotes__date">{date}</span> : null}
         {entry.security ? (
           <Badge tone="alert" size="sm">
-            Security fixes
+            Correcciones de seguridad
           </Badge>
         ) : null}
       </header>
@@ -178,7 +178,7 @@ function ReleaseNotes({ status }: { status: UpdateStatus }) {
       </div>
       {long ? (
         <LinkButton aria-expanded={open} aria-controls={id} onClick={() => setOpen((v) => !v)}>
-          {open ? 'Show less' : `Show all notes (${total})`}
+          {open ? 'Mostrar menos' : `Mostrar todas las notas (${total})`}
         </LinkButton>
       ) : null}
     </div>
@@ -215,7 +215,7 @@ export function UpdatesSection({
     const x = await checkForUpdates();
     setChecking(false);
     if (x) sup.setStatus(x);
-    else setCheckMsg('Couldn’t check for updates. Try again in a minute.');
+    else setCheckMsg('No se pudieron buscar actualizaciones. Inténtalo de nuevo en un minuto.');
   };
 
   const applyNow = async () => {
@@ -224,7 +224,7 @@ export function UpdatesSection({
     const r = await applyUpdate();
     setStarting(false);
     setConfirming(false);
-    if (!r.ok) setApplyErr(r.error || 'The update did not start.');
+    if (!r.ok) setApplyErr(r.error || 'La actualización no se inició.');
     void sup.refresh(); // shows the progress at once and polls every 3 s while it runs
   };
 
@@ -234,7 +234,7 @@ export function UpdatesSection({
     const r = await setAutoUpdate(next);
     setAutoSaving(false);
     if (!r.ok) {
-      setAutoErr(r.error ? `Could not save: ${r.error}` : 'Could not save.');
+      setAutoErr(r.error ? `No se pudo guardar: ${r.error}` : 'No se pudo guardar.');
       return;
     }
     sup.patch({ auto: next });
@@ -253,23 +253,23 @@ export function UpdatesSection({
 
   const header = (
     <CardHeader
-      title="Updates"
+      title="Actualizaciones"
       titleId={`${id}-title`}
       actions={
         !loaded ? null : s ? (
           <>
             <span className="v2-settings-meta">
-              {s.checkedAt ? <RelativeTime value={s.checkedAt} style="long" prefix="Checked " /> : 'Not checked yet'}
+              {s.checkedAt ? <RelativeTime value={s.checkedAt} style="long" prefix="Comprobado " /> : 'Aún no comprobado'}
             </span>
             {canManage ? (
               <Button size="sm" onClick={() => void checkNow()} disabled={checking || running}>
-                {checking ? 'Checking…' : 'Check now'}
+                {checking ? 'Comprobando…' : 'Comprobar ahora'}
               </Button>
             ) : null}
           </>
         ) : (
           <Button size="sm" onClick={() => void sup.refresh()}>
-            Retry
+            Reintentar
           </Button>
         )
       }
@@ -282,7 +282,7 @@ export function UpdatesSection({
 
       {!loaded ? (
         <div className="v2-settings-skel" role="status">
-          <span className="v2-visually-hidden">Checking for updates</span>
+          <span className="v2-visually-hidden">Buscando actualizaciones</span>
           <Skeleton height="title" width="45%" />
           <Skeleton width="80%" />
         </div>
@@ -290,15 +290,15 @@ export function UpdatesSection({
 
       {loaded && !s ? (
         <Callout tone="info" icon={<IconInfo />}>
-          The updater isn&rsquo;t reachable, so this console can&rsquo;t check for or install updates. It runs next to
-          the server (the <span className="v2-mono">supervisor</span> service) and serves{' '}
+          No se puede llegar al actualizador, así que esta consola no puede buscar ni instalar actualizaciones. Se ejecuta
+          junto al servidor (el servicio <span className="v2-mono">supervisor</span>) y sirve{' '}
           <span className="v2-mono">/update</span>.
         </Callout>
       ) : null}
 
       {s && !reachable ? (
         <p className="v2-settings-muted" role="status">
-          Can&rsquo;t reach the updater right now. Showing the last state it reported.
+          No se puede llegar al actualizador ahora mismo. Se muestra el último estado que informó.
         </p>
       ) : null}
 
@@ -309,12 +309,12 @@ export function UpdatesSection({
       ) : null}
       {s && lastError && !checkMsg ? (
         <Callout tone="warn" icon={<IconAlert />}>
-          The last check failed: {lastError}
+          La última comprobación falló: {lastError}
         </Callout>
       ) : null}
       {applyErr ? (
         <Callout tone="alert" role="alert" icon={<IconAlert />}>
-          The update didn&rsquo;t start: {applyErr}
+          La actualización no se inició: {applyErr}
         </Callout>
       ) : null}
 
@@ -323,25 +323,25 @@ export function UpdatesSection({
         <div className="v2-settings-upd v2-settings-upd--busy">
           <div className="v2-settings-upd__titleline">
             <span className="v2-settings-upd__title">
-              Updating to Celluclock <span className="v2-num">{apply.toVersion}</span>
+              Actualizando a Celluclock <span className="v2-num">{apply.toVersion}</span>
             </span>
-            {apply.trigger === 'auto' ? <Badge tone="neutral" size="md">Started automatically</Badge> : null}
+            {apply.trigger === 'auto' ? <Badge tone="neutral" size="md">Iniciada automáticamente</Badge> : null}
           </div>
           {apply.phase === 'rollback' ? null : (
             <Stepper
-              aria-label="Update progress"
+              aria-label="Progreso de la actualización"
               steps={PHASES.map((p) => PHASE_STEP[p])}
               current={Math.max(0, PHASES.indexOf(apply.phase as (typeof PHASES)[number]))}
             />
           )}
           <p className={cx('v2-settings-upd__line', apply.phase === 'rollback' && 'is-warn')} role="status" aria-live="polite">
             {applyPhaseLabel(apply.phase)}
-            {apply.startedAt ? ` Started ${ago(apply.startedAt)}.` : null}
+            {apply.startedAt ? ` Iniciada ${ago(apply.startedAt)}.` : null}
           </p>
           {apply.error ? <p className="v2-settings-upd__line is-warn">{apply.error}</p> : null}
           <p className="v2-settings-upd__help">
-            The console may stop answering for a minute while the server restarts. This page keeps checking and
-            catches up on its own.
+            La consola puede dejar de responder por un minuto mientras se reinicia el servidor. Esta página sigue
+            comprobando y se pone al día por su cuenta.
           </p>
         </div>
       ) : null}
@@ -350,24 +350,24 @@ export function UpdatesSection({
       {s && failed && apply ? (
         <div className="v2-settings-upd v2-settings-upd--alert" role="alert">
           <span className="v2-settings-upd__title">
-            The update to <span className="v2-num">{apply.toVersion}</span>
-            {apply.phase === 'rolled_back' ? ' was rolled back' : ' failed'}
+            La actualización a <span className="v2-num">{apply.toVersion}</span>
+            {apply.phase === 'rolled_back' ? ' se revirtió' : ' falló'}
           </span>
           <p className="v2-settings-upd__help">
             {apply.phase === 'rolled_back' ? (
               <>
-                It didn&rsquo;t pass its checks, so the server went back to{' '}
-                <span className="v2-num">{apply.fromVersion}</span> and its database backup.
+                No superó sus comprobaciones, así que el servidor volvió a{' '}
+                <span className="v2-num">{apply.fromVersion}</span> y a su copia de seguridad de la base de datos.
               </>
             ) : (
-              <>It stopped and could not roll back on its own. Recovery can roll back to the backup or retry.</>
+              <>Se detuvo y no pudo revertirse por su cuenta. La recuperación puede volver a la copia de seguridad o reintentar.</>
             )}
-            {apply.finishedAt ? <> Finished {ago(apply.finishedAt)}.</> : null}
+            {apply.finishedAt ? <> Terminada {ago(apply.finishedAt)}.</> : null}
           </p>
           {apply.error ? <p className="v2-settings-upd__error v2-mono">{apply.error}</p> : null}
           <div className="v2-settings-upd__actions">
             <ButtonAnchor href="/recovery" size="lg">
-              Open recovery
+              Abrir recuperación
             </ButtonAnchor>
           </div>
         </div>
@@ -377,11 +377,11 @@ export function UpdatesSection({
         <Callout tone="ok" role="status" icon={<IconCheck />}>
           <span className="v2-settings-callout-row">
             <span>
-              Updated to Celluclock <span className="v2-num">{apply.toVersion}</span>{' '}
-              {ago(apply.finishedAt as number)}. Reload to use the new console.
+              Actualizado a Celluclock <span className="v2-num">{apply.toVersion}</span>{' '}
+              {ago(apply.finishedAt as number)}. Recarga para usar la nueva consola.
             </span>
             <Button size="sm" onClick={() => window.location.reload()}>
-              Reload
+              Recargar
             </Button>
           </span>
         </Callout>
@@ -393,7 +393,7 @@ export function UpdatesSection({
         <Notice
           tone="warn"
           icon={<IconShield size={16} />}
-          title="Missing security fixes"
+          title="Correcciones de seguridad faltantes"
           className="v2-settings-secnotice"
           action={
             missedLink ? (
@@ -412,20 +412,20 @@ export function UpdatesSection({
         <div className="v2-settings-upd v2-settings-upd--ready">
           <div className="v2-settings-upd__titleline">
             <span className="v2-settings-upd__title">
-              Celluclock <span className="v2-num">{s.latest}</span> is ready
+              Celluclock <span className="v2-num">{s.latest}</span> está lista
             </span>
             {s.verified ? (
               <Badge tone="ok" size="md" icon={<IconCheck size={12} />}>
-                Signature verified
+                Firma verificada
               </Badge>
             ) : (
               <Badge tone="warn" size="md" icon={<IconAlert size={12} />}>
-                Signature not verified
+                Firma no verificada
               </Badge>
             )}
             {channelLabel(s.channel) || releasedOn(s.release?.publishedAt) ? (
               <span className="v2-settings-meta">
-                {[channelLabel(s.channel), releasedOn(s.release?.publishedAt) && `released ${releasedOn(s.release?.publishedAt)}`]
+                {[channelLabel(s.channel), releasedOn(s.release?.publishedAt) && `publicada el ${releasedOn(s.release?.publishedAt)}`]
                   .filter(Boolean)
                   .join(' · ')}
               </span>
@@ -445,50 +445,50 @@ export function UpdatesSection({
                   disabled={!s.verified || starting}
                   onClick={() => setConfirming(true)}
                 >
-                  Update server and console
+                  Actualizar servidor y consola
                 </Button>
               ) : null}
               {releaseUrl ? (
                 <a className="v2-settings-link" href={releaseUrl} target="_blank" rel="noreferrer">
-                  Full release notes ↗
+                  Notas completas de la versión ↗
                 </a>
               ) : null}
               {!canManage ? (
                 <span className="v2-settings-upd__help v2-settings-upd__sentence">
-                  Only a super-admin, or the admin of a single-customer install, can update.
+                  Solo un superadministrador, o el administrador de una instalación de un solo cliente, puede actualizar.
                 </span>
               ) : null}
               {canManage || !s.verified ? (
                 <span className={cx('v2-settings-upd__help', 'v2-settings-upd__sentence', !s.verified && 'is-alert')}>
                   {s.verified
-                    ? 'Takes about 2 minutes. The database is backed up first, and devices keep working while the console restarts.'
-                    : 'The release signature could not be verified, so it can’t be installed.'}
+                    ? 'Tarda unos 2 minutos. La base de datos se respalda primero y los dispositivos siguen funcionando mientras se reinicia la consola.'
+                    : 'No se pudo verificar la firma de la versión, así que no se puede instalar.'}
                 </span>
               ) : null}
             </div>
           ) : (
             <div className="v2-settings-manual">
               <p className="v2-settings-upd__help">
-                This server can&rsquo;t update itself: it was installed from source or with the native installer.
-                Update it from the server&rsquo;s shell, in the Celluclock folder:
+                Este servidor no puede actualizarse solo: se instaló desde el código fuente o con el instalador nativo.
+                Actualízalo desde la terminal del servidor, en la carpeta de Celluclock:
               </p>
               {MANUAL_STEPS.map((m) => (
                 <div key={m.label} className="v2-settings-manual__row">
                   <span className="v2-settings-manual__label">{m.label}</span>
-                  <CopyField value={m.cmd} aria-label={`${m.label} update command`} />
+                  <CopyField value={m.cmd} aria-label={`comando de actualización de ${m.label}`} />
                 </div>
               ))}
               {releaseUrl ? (
                 <a className="v2-settings-link" href={releaseUrl} target="_blank" rel="noreferrer">
-                  Full release notes ↗
+                  Notas completas de la versión ↗
                 </a>
               ) : null}
             </div>
           )}
           {s.apk?.available ? (
             <p className="v2-settings-upd__help">
-              The release carries agent <span className="v2-num">{s.apk.version}</span>.{' '}
-              <a href={rolloutHref}>Roll it out to devices</a> after the server update.
+              La versión incluye el agente <span className="v2-num">{s.apk.version}</span>.{' '}
+              <a href={rolloutHref}>Despliégalo en los dispositivos</a> después de actualizar el servidor.
             </p>
           ) : null}
         </div>
@@ -501,15 +501,15 @@ export function UpdatesSection({
             <IconCheck size={12} />
           </span>
           <span>
-            Celluclock <span className="v2-num">{s.current}</span> is the latest release
-            {channelLabel(s.channel) ? ` on the ${channelLabel(s.channel)?.toLowerCase()}` : ''}.
+            Celluclock <span className="v2-num">{s.current}</span> es la versión más reciente
+            {channelLabel(s.channel) ? ` en el ${channelLabel(s.channel)?.toLowerCase()}` : ''}.
           </span>
         </div>
       ) : null}
       {s && !s.updateAvailable && s.latest && !s.verified && s.latest !== s.current ? (
         <Callout tone="warn" icon={<IconAlert />}>
-          Celluclock <span className="v2-num">{s.latest}</span> was found, but its signature couldn&rsquo;t be verified, so it
-          won&rsquo;t be offered or installed.
+          Se encontró Celluclock <span className="v2-num">{s.latest}</span>, pero no se pudo verificar su firma, así que
+          no se ofrecerá ni se instalará.
         </Callout>
       ) : null}
 
@@ -518,11 +518,10 @@ export function UpdatesSection({
         <div className="v2-settings-auto">
           <div className="v2-settings-auto__text">
             <span id={`${id}-auto`} className="v2-settings-auto__label">
-              Install updates automatically
+              Instalar actualizaciones automáticamente
             </span>
             <span id={`${id}-auto-help`} className="v2-settings-auto__help">
-              Verified releases install within a few hours of release. Unverified releases never install on their
-              own.
+              Las versiones verificadas se instalan dentro de unas horas tras su publicación. Las versiones no verificadas nunca se instalan solas.
             </span>
             {canManage ? null : (
               <span id={`${id}-auto-locked`} className="v2-visually-hidden">
@@ -554,9 +553,9 @@ export function UpdatesSection({
           )}
           {s.auto && s.autoSkipped && s.autoSkipped === s.latest ? (
             <p className="v2-settings-auto__note">
-              Automatic updates won&rsquo;t install <span className="v2-num">{s.autoSkipped}</span> again, because its
-              last update failed or was rolled back.{' '}
-              {canManage ? 'Update installs it by hand; a newer release installs on its own.' : 'A newer release installs on its own.'}
+              Las actualizaciones automáticas no volverán a instalar <span className="v2-num">{s.autoSkipped}</span>, porque su
+              última actualización falló o se revirtió.{' '}
+              {canManage ? 'Actualizar la instala manualmente; una versión más reciente se instala sola.' : 'Una versión más reciente se instala sola.'}
             </p>
           ) : null}
           {autoErr ? (
@@ -573,21 +572,21 @@ export function UpdatesSection({
         role="alertdialog"
         size="sm"
         dismissOnBackdrop={!starting}
-        title={`Update to Celluclock ${s?.latest ?? ''}?`}
+        title={`¿Actualizar a Celluclock ${s?.latest ?? ''}?`}
         footer={
           <>
             <Button size="lg" onClick={() => setConfirming(false)} disabled={starting}>
-              Cancel
+              Cancelar
             </Button>
             <Button variant="primary" size="lg" onClick={() => void applyNow()} disabled={starting}>
-              {starting ? 'Starting…' : 'Update now'}
+              {starting ? 'Iniciando…' : 'Actualizar ahora'}
             </Button>
           </>
         }
       >
         <p className="v2-settings-modal-text">
-          The server and console restart, which takes about 2 minutes. The database is backed up first, and the update
-          rolls back on its own if it fails. Devices keep working and reconnect when the server is back.
+          El servidor y la consola se reinician, lo que tarda unos 2 minutos. La base de datos se respalda primero y la
+          actualización se revierte sola si falla. Los dispositivos siguen funcionando y se reconectan cuando el servidor vuelve.
         </p>
       </Modal>
     </Card>

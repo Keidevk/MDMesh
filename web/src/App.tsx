@@ -29,13 +29,13 @@ function Fallback() {
   const { pathname } = useLocation();
   return (
     <>
-      <PageHeader title="Page not found" subtitle="There is nothing at this address. Check the link, or start from the Overview." />
+      <PageHeader title="Página no encontrada" subtitle="No hay nada en esta dirección. Revisa el enlace o empieza desde Resumen." />
       <Card>
         <EmptyState
-          title="No page here"
+          title="No hay ninguna página aquí"
           action={
             <ButtonLink to={paths.overview} variant="primary">
-              Go to the Overview
+              Ir a Resumen
             </ButtonLink>
           }
         >

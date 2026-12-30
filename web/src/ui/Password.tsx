@@ -19,14 +19,14 @@ export type PasswordInputProps = Omit<InputProps, 'type'> & {
  * `aria-pressed`; its tooltip says what a click does next.
  */
 export const PasswordInput = forwardRef<HTMLInputElement, PasswordInputProps>(function PasswordInput(
-  { size = 'lg', className, toggleLabel = 'Show password', ...rest },
+  { size = 'lg', className, toggleLabel = 'Mostrar contraseña', ...rest },
   ref,
 ) {
   const [shown, setShown] = useState(false);
   return (
     <span className={cx('v2-password', className)}>
       <Input ref={ref} type={shown ? 'text' : 'password'} size={size} spellCheck={false} {...rest} />
-      <Tooltip content={shown ? 'Hide password' : 'Show password'}>
+      <Tooltip content={shown ? 'Ocultar contraseña' : 'Mostrar contraseña'}>
         <button
           type="button"
           className="v2-password__toggle"
@@ -64,7 +64,7 @@ export function RuleList({ rules, id, className }: { rules: ReadonlyArray<Rule>;
             <span className="v2-rules__tile" aria-hidden="true">
               {state === 'ok' ? <IconCheckSmall /> : state === 'alert' ? <IconCrossSmall size={10} strokeWidth={2} /> : <IconDashSmall size={10} />}
             </span>
-            <span className="v2-visually-hidden">{state === 'ok' ? 'Met: ' : state === 'alert' ? 'Not met: ' : ''}</span>
+            <span className="v2-visually-hidden">{state === 'ok' ? 'Cumplido: ' : state === 'alert' ? 'No cumplido: ' : ''}</span>
             {r.label}
           </li>
         );

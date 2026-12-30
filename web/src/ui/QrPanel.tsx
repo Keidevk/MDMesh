@@ -28,7 +28,7 @@ export interface QrPanelProps {
  * underneath. The frame stays white in dark mode: scanners need dark modules on a light ground. Full screen opens
  * a viewport-sized Modal with the code as large as fits.
  */
-export function QrPanel({ value, label, onNewCode, newCodeBusy, fullScreenTitle = 'Scan to enroll', fullScreenNote, className }: QrPanelProps) {
+export function QrPanel({ value, label, onNewCode, newCodeBusy, fullScreenTitle = 'Escanea para inscribir', fullScreenNote, className }: QrPanelProps) {
   const [full, setFull] = useState(false);
   return (
     <div className={cx('v2-qr', className)}>
@@ -38,11 +38,11 @@ export function QrPanel({ value, label, onNewCode, newCodeBusy, fullScreenTitle 
       <div className="v2-qr__actions">
         {onNewCode ? (
           <Button icon={<IconSync size={14} />} onClick={onNewCode} disabled={newCodeBusy}>
-            {newCodeBusy ? 'Making a code…' : 'New code'}
+            {newCodeBusy ? 'Generando código…' : 'Nuevo código'}
           </Button>
         ) : null}
         <Button onClick={() => setFull(true)}>
-          Full screen
+          Pantalla completa
         </Button>
       </div>
       <Modal open={full} onClose={() => setFull(false)} size="full" title={fullScreenTitle}>

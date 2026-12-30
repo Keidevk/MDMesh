@@ -74,7 +74,7 @@ export interface FleetSummaryProps {
  */
 export function FleetSummary({
   total,
-  caption = 'devices enrolled',
+  caption = 'dispositivos inscritos',
   legend,
   stats,
   loading,
@@ -87,7 +87,7 @@ export function FleetSummary({
   return (
     <section aria-labelledby={headingId} aria-busy={loading || undefined} className={cx('v2-fleet', className)}>
       <h2 id={headingId} className="v2-fleet__title">
-        Fleet
+        Flota
       </h2>
       <div className="v2-fleet__head">
         {loading ? (

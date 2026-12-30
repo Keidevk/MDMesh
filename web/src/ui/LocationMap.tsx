@@ -107,8 +107,8 @@ export function LocationMap({
         .zoom({
           zoomInText: MAP_ICONS.zoomIn,
           zoomOutText: MAP_ICONS.zoomOut,
-          zoomInTitle: 'Zoom in',
-          zoomOutTitle: 'Zoom out',
+          zoomInTitle: 'Acercar',
+          zoomOutTitle: 'Alejar',
         })
         .addTo(map);
       // The credit OpenStreetMap's licence asks for, linked to its copyright page; no Leaflet prefix (or its flag).
@@ -160,11 +160,11 @@ export function LocationMap({
     if (chrono.length > 1) {
       L.circleMarker(pts[0], { ...end, className: 'v2-locmap__oldest', radius: 6 })
         // A DOM node, not a string: Leaflet renders popup strings as HTML, and `provider` comes from the device.
-        .bindPopup(popupFor(chrono[0], 'Oldest'), POPUP)
+        .bindPopup(popupFor(chrono[0], 'Más antiguo'), POPUP)
         .addTo(layer);
     }
     L.circleMarker(pts[pts.length - 1], { ...end, className: 'v2-locmap__latest', radius: 8 })
-      .bindPopup(popupFor(fixes[0], 'Latest'), POPUP)
+      .bindPopup(popupFor(fixes[0], 'Más reciente'), POPUP)
       .addTo(layer);
 
     // The dots are rebuilt only when they come or go (a pan must not close a dot's open popup); the arrows after
@@ -219,7 +219,7 @@ export function LocationMap({
     <div className={cx('v2-locmap-wrap', className)}>
       <div ref={elRef} className="v2-locmap" role="region" aria-label={label} />
       {/* What the marks mean (each fix's time is in its popup and in the list below). */}
-      <ul className="v2-locmap-key" aria-label="Map key">
+      <ul className="v2-locmap-key" aria-label="Referencia del mapa">
         {/* Swatches on the console's 16 px icon grid, drawn as the marks on the map. */}
         {trail ? (
           <li>
@@ -228,7 +228,7 @@ export function LocationMap({
               <path className="v2-locmap-key__line" d="M2 8h12" />
               <path className="v2-locmap-key__arrow" d="M5.5 4.5 L12 8 L5.5 11.5 L7.5 8 Z" />
             </svg>
-            Path, oldest to latest
+            Ruta, de la más antigua a la más reciente
           </li>
         ) : null}
         {trail ? (
@@ -236,14 +236,14 @@ export function LocationMap({
             <svg className="v2-locmap-key__swatch" viewBox="0 0 16 16" width="16" height="16" aria-hidden="true">
               <circle className="v2-locmap-key__oldest" cx="8" cy="8" r="4.5" />
             </svg>
-            Oldest
+            Más antiguo
           </li>
         ) : null}
         <li>
           <svg className="v2-locmap-key__swatch" viewBox="0 0 16 16" width="16" height="16" aria-hidden="true">
             <circle className="v2-locmap-key__latest" cx="8" cy="8" r="5.5" />
           </svg>
-          Latest
+          Más reciente
         </li>
       </ul>
     </div>

@@ -167,9 +167,9 @@ function DeviceName({
       await updateDeviceDescription(device.id, next);
       onSaved(next);
       setEditing(false);
-      toast.push('ok', 'Name saved', next || 'Name cleared.');
+      toast.push('ok', 'Nombre guardado', next || 'Se borró el nombre.');
     } catch (e) {
-      toast.push('err', 'Rename failed', e instanceof Error ? e.message : '');
+      toast.push('err', 'No se pudo cambiar el nombre', e instanceof Error ? e.message : '');
     } finally {
       setSaving(false);
     }
@@ -185,14 +185,14 @@ function DeviceName({
         }}
       >
         <label htmlFor={inputId} className="v2-visually-hidden">
-          Device name
+          Nombre del dispositivo
         </label>
         <Input
           id={inputId}
           autoFocus
           value={value}
           maxLength={200}
-          placeholder="Device name"
+          placeholder="Nombre del dispositivo"
           disabled={saving}
           className="v2-device-rename__input"
           onChange={(e) => setValue(e.target.value)}
@@ -205,10 +205,10 @@ function DeviceName({
         />
         <div className="v2-device-rename__actions">
           <Button type="submit" variant="primary" size="md" disabled={saving}>
-            {saving ? 'Saving…' : 'Save'}
+            {saving ? 'Guardando…' : 'Guardar'}
           </Button>
           <Button size="md" disabled={saving} onClick={cancel}>
-            Cancel
+            Cancelar
           </Button>
         </div>
       </form>
@@ -224,8 +224,8 @@ function DeviceName({
           ref={pencilRef}
           size="md"
           className="v2-device-name__edit"
-          label={named ? 'Rename device' : 'Add a name'}
-          title={named ? 'Rename this device' : 'Add a name'}
+          label={named ? 'Cambiar nombre del dispositivo' : 'Agregar un nombre'}
+          title={named ? 'Cambiar el nombre de este dispositivo' : 'Agregar un nombre'}
           onClick={() => setEditing(true)}
         >
           <IconPencil size={15} />
@@ -387,12 +387,12 @@ export function DeviceDetailPage() {
       }
       setConfigs(lookup);
       setDevice(found);
-      if (!found) setError('Device not found.');
+      if (!found) setError('No se encontró el dispositivo.');
     } catch (err) {
       if (!current()) return;
       setDevice(null);
-      if (err instanceof ApiError && err.httpStatus === 0) setError('Cannot reach the server.');
-      else setError('Failed to load device.');
+      if (err instanceof ApiError && err.httpStatus === 0) setError('No se puede acceder al servidor.');
+      else setError('No se pudo cargar el dispositivo.');
     } finally {
       if (current() && !redirected) setLoading(false);
     }
@@ -528,7 +528,7 @@ export function DeviceDetailPage() {
       // A range runs up to now, so a non-empty answer starts with the device's newest fix.
       if (list[0]) setLatestFix(list[0]);
     } catch (e) {
-      if (current()) setFixesError(e instanceof Error ? e.message : 'Failed to load locations');
+      if (current()) setFixesError(e instanceof Error ? e.message : 'No se pudieron cargar las ubicaciones');
     } finally {
       if (current()) setFixesLoading(false);
     }
@@ -563,7 +563,7 @@ export function DeviceDetailPage() {
         })
         .catch((e: unknown) => {
           if (!active) return;
-          setConfigurationError(e instanceof Error && e.message ? e.message : 'request failed');
+          setConfigurationError(e instanceof Error && e.message ? e.message : 'la solicitud falló');
           t = setTimeout(fetchConfiguration, 15_000);
         });
     void fetchConfiguration();
@@ -584,7 +584,7 @@ export function DeviceDetailPage() {
         if (active) setCfgApps(Array.isArray(apps) ? apps : []);
       })
       .catch((e: unknown) => {
-        if (active) setCfgAppsError(e instanceof Error && e.message ? e.message : 'request failed');
+        if (active) setCfgAppsError(e instanceof Error && e.message ? e.message : 'la solicitud falló');
       });
     return () => {
       active = false;
@@ -621,7 +621,7 @@ export function DeviceDetailPage() {
 
   /* ---- document title ---- */
   // A device that can't be shown still names the page (2.4.2).
-  const docName = device ? device.description || deviceDisplayId(device) : error ? `Device ${id}` : null;
+  const docName = device ? device.description || deviceDisplayId(device) : error ? `Dispositivo ${id}` : null;
   useEffect(() => {
     if (!docName) return;
     const prev = document.title;
@@ -639,9 +639,9 @@ export function DeviceDetailPage() {
       const { connected } = await forceSync(number);
       refresh();
       if (connected === false) toast.push('warn', ...notConnected(number, 'sync'));
-      else toast.push('ok', 'Sync requested', '');
+      else toast.push('ok', 'Sincronización solicitada', '');
     } catch (e) {
-      toast.push('err', 'Sync failed', e instanceof Error ? e.message : '');
+      toast.push('err', 'Error al sincronizar', e instanceof Error ? e.message : '');
     } finally {
       setBusy(false);
     }
@@ -657,13 +657,13 @@ export function DeviceDetailPage() {
     try {
       const { result, connected } = await retryConfigApply(number);
       refresh();
-      if (result === 'inSync') toast.push('ok', 'Already applied', 'The device has the current configuration.');
+      if (result === 'inSync') toast.push('ok', 'Ya está aplicado', 'El dispositivo tiene la configuración actual.');
       else if (result === 'unsupported' || result === 'noConfiguration')
-        toast.push('warn', 'Not sent', result === 'unsupported' ? 'The device’s agent is too old for configurations.' : 'The device has no configuration.');
+        toast.push('warn', 'No enviado', result === 'unsupported' ? 'El agente del dispositivo es demasiado antiguo para las configuraciones.' : 'El dispositivo no tiene configuración.');
       else if (connected === false) toast.push('warn', ...notConnected(number, 'command'));
-      else toast.push('ok', 'Configuration sent again', result === 'alreadyQueued' ? 'It was already on its way; the device was woken.' : '');
+      else toast.push('ok', 'Configuración enviada de nuevo', result === 'alreadyQueued' ? 'Ya estaba en camino; se despertó el dispositivo.' : '');
     } catch (e) {
-      toast.push('err', 'Retry failed', commandErrorText(e));
+      toast.push('err', 'Error al reintentar', commandErrorText(e));
     } finally {
       setBusy(false);
     }
@@ -674,10 +674,10 @@ export function DeviceDetailPage() {
     setBusy(true);
     try {
       const res = await syncConfigApps(number);
-      toast.push('ok', 'Install configuration apps queued', `${res.queued} install command${res.queued === 1 ? '' : 's'} queued.`);
+      toast.push('ok', 'Instalación de aplicaciones de la configuración en cola', `${res.queued} ${res.queued === 1 ? 'comando de instalación en cola' : 'comandos de instalación en cola'}.`);
       refresh();
     } catch (e) {
-      toast.push('err', 'Install configuration apps failed', commandErrorText(e));
+      toast.push('err', 'Error al instalar las aplicaciones de la configuración', commandErrorText(e));
     } finally {
       setBusy(false);
     }
@@ -697,14 +697,14 @@ export function DeviceDetailPage() {
       try {
         const res = await queueCommand(number, request());
         const cmdId = (res?.id as number | string | undefined) ?? '';
-        toast.push('ok', `${label} queued`, cmdId ? `Command ${cmdId}` : '');
+        toast.push('ok', `${label} en cola`, cmdId ? `Comando ${cmdId}` : '');
         onQueued?.(res?.id);
         const nudge = await forceSync(number).catch(() => undefined); // nudge the device
         if (nudge?.connected === false) toast.push('warn', ...notConnected(number, 'command'));
         refresh();
         return true;
       } catch (e) {
-        toast.push('err', `${label} failed`, commandErrorText(e));
+        toast.push('err', `${label}: error`, commandErrorText(e));
         return false;
       }
     },
@@ -826,8 +826,8 @@ export function DeviceDetailPage() {
     kioskReturnGeneration: ds?.kioskReturnGeneration,
     configuredIds,
   });
-  const cfgStart = configName ?? 'Its configuration';
-  const cfgMid = configName ?? 'its configuration';
+  const cfgStart = configName ?? 'Su configuración';
+  const cfgMid = configName ?? 'su configuración';
   const openReturn = () => {
     setDialogSeq((n) => n + 1);
     setReturnOpen(true);
@@ -835,17 +835,17 @@ export function DeviceDetailPage() {
   const shownKiosk = useStickyValue(returnOpen ? kiosk : null);
   let kioskReturn: KioskReturnOffer;
   if (configurationId == null) {
-    kioskReturn = { offered: false, onReturn: openReturn, hint: 'This device has no configuration, so there is no configured kiosk to return to.' };
+    kioskReturn = { offered: false, onReturn: openReturn, hint: 'Este dispositivo no tiene configuración, así que no hay un kiosco configurado al cual volver.' };
   } else if (!configuration) {
     kioskReturn = {
       offered: false,
       onReturn: openReturn,
       hint: configurationError
-        ? `Couldn’t load ${cfgMid}, so its kiosk isn’t available here: ${configurationError}. Trying again in 15 seconds.`
+        ? `No se pudo cargar ${cfgMid}, así que su kiosco no está disponible aquí: ${configurationError}. Se reintentará en 15 segundos.`
         : undefined,
     };
   } else if (configuration.kioskMode !== true) {
-    kioskReturn = { offered: false, onReturn: openReturn, hint: `${cfgStart} doesn’t use kiosk mode, so there is no configured kiosk to return to.` };
+    kioskReturn = { offered: false, onReturn: openReturn, hint: `${cfgStart} no usa el modo kiosco, así que no hay un kiosco configurado al cual volver.` };
   } else if (cfgAppsError) {
     kioskReturn = {
       offered: true,
@@ -853,24 +853,24 @@ export function DeviceDetailPage() {
       onReturn: openReturn,
       hint: (
         <>
-          Couldn’t load the apps of {cfgMid}, so its kiosk can’t be built: {cfgAppsError}.{' '}
-          <LinkButton onClick={() => setCfgAppsAttempt((n) => n + 1)}>Retry</LinkButton>
+          No se pudieron cargar las aplicaciones de {cfgMid}, así que no se puede armar su kiosco: {cfgAppsError}.{' '}
+          <LinkButton onClick={() => setCfgAppsAttempt((n) => n + 1)}>Reintentar</LinkButton>
         </>
       ),
     };
   } else if (!kiosk) {
-    kioskReturn = { offered: true, disabled: true, onReturn: openReturn, hint: `Loading the kiosk that ${cfgMid} defines…` };
+    kioskReturn = { offered: true, disabled: true, onReturn: openReturn, hint: `Cargando el kiosco que define ${cfgMid}…` };
   } else if (kiosk.apps.length === 0) {
     kioskReturn = {
       offered: true,
       disabled: true,
       onReturn: openReturn,
-      hint: `${cfgStart} has kiosk mode on, but no app is set to Install and shown in kiosk, so its kiosk has nothing to show. Add one in the configuration.`,
+      hint: `${cfgStart} tiene activado el modo kiosco, pero ninguna aplicación está marcada como Instalar y mostrar en el kiosco, así que su kiosco no tiene nada que mostrar. Agrega una en la configuración.`,
     };
   } else if (kioskState === 'sending') {
-    kioskReturn = { offered: true, disabled: true, onReturn: openReturn, hint: `Waiting for the device to enter the kiosk that ${cfgMid} defines.` };
+    kioskReturn = { offered: true, disabled: true, onReturn: openReturn, hint: `En espera de que el dispositivo entre al kiosco que define ${cfgMid}.` };
   } else if (kioskState === 'active') {
-    kioskReturn = { offered: true, disabled: true, onReturn: openReturn, hint: `The device is already in the kiosk that ${cfgMid} defines.` };
+    kioskReturn = { offered: true, disabled: true, onReturn: openReturn, hint: `El dispositivo ya está en el kiosco que define ${cfgMid}.` };
   } else {
     kioskReturn = { offered: true, onReturn: openReturn };
   }
@@ -893,10 +893,10 @@ export function DeviceDetailPage() {
   if (loading) {
     return (
       <>
-        <Breadcrumb items={[{ label: 'Devices', to: paths.devices }, { label: id, mono: true }]} />
+        <Breadcrumb items={[{ label: 'Dispositivos', to: paths.devices }, { label: id, mono: true }]} />
         {/* The page's own shape at its own size, so nothing moves when the device arrives. */}
         <div className="v2-device-cols" role="status" aria-busy="true">
-          <span className="v2-visually-hidden">Loading device…</span>
+          <span className="v2-visually-hidden">Cargando dispositivo…</span>
           <Card className="v2-device-id">
             <Skeleton width="60%" />
             <Skeleton width="80%" height="var(--lh-page)" />
@@ -917,25 +917,25 @@ export function DeviceDetailPage() {
   if (!device) {
     return (
       <>
-        <Breadcrumb items={[{ label: 'Devices', to: paths.devices }, { label: id, mono: true }]} />
-        <h1 className="v2-visually-hidden">Device {id}</h1>
-        {error && error !== 'Device not found.' ? (
+        <Breadcrumb items={[{ label: 'Dispositivos', to: paths.devices }, { label: id, mono: true }]} />
+        <h1 className="v2-visually-hidden">Dispositivo {id}</h1>
+        {error && error !== 'No se encontró el dispositivo.' ? (
           <ErrorState
-            thing="this device"
-            detail={error === 'Failed to load device.' ? undefined : error}
+            thing="este dispositivo"
+            detail={error === 'No se pudo cargar el dispositivo.' ? undefined : error}
             onRetry={() => void load()}
           />
         ) : (
           <Card role="alert">
             <EmptyState
-              title="Device not found"
+              title="No se encontró el dispositivo"
               action={
                 <ButtonLink to={paths.devices} variant="primary">
-                  Go to Devices
+                  Ir a Dispositivos
                 </ButtonLink>
               }
             >
-              No device has the number or id <span className="v2-mono">{id}</span>. It may have been deleted.
+              Ningún dispositivo tiene el número o id <span className="v2-mono">{id}</span>. Es posible que se haya eliminado.
             </EmptyState>
           </Card>
         )}
@@ -946,19 +946,19 @@ export function DeviceDetailPage() {
   /* ---- rail groups ---- */
   const batteryText =
     ds && typeof ds.battery === 'number' && Number.isFinite(ds.battery) && ds.battery >= 0
-      ? `${Math.round(ds.battery)}% · ${ds.charging ? 'charging' : 'not charging'}`
+      ? `${Math.round(ds.battery)}% · ${ds.charging ? 'cargando' : 'sin cargar'}`
       : DASH;
   const kioskApp = foreground ? library?.find((a) => a.pkg === foreground)?.name ?? foreground : undefined;
-  const kioskText = ds ? (ds.kioskActive ? (kioskApp ? `Running · ${kioskApp}` : 'Running') : 'Off') : DASH;
+  const kioskText = ds ? (ds.kioskActive ? (kioskApp ? `En ejecución · ${kioskApp}` : 'En ejecución') : 'Desactivado') : DASH;
   const net = networkLabel(teleStr(dyn.networkType));
   const power = powerLabel(ds?.powerMode);
   const connection = net && power ? `${net} · ${power.toLowerCase()}` : net ?? power ?? DASH;
 
   const statusItems: KeyValueItem[] = [
-    { key: 'battery', label: 'Battery', value: batteryText },
-    { key: 'screen', label: 'Screen', value: ds ? (ds.locked ? 'Locked' : 'Unlocked') : DASH },
-    { key: 'kiosk', label: 'Kiosk', value: kioskText },
-    { key: 'conn', label: 'Connection', value: connection },
+    { key: 'battery', label: 'Batería', value: batteryText },
+    { key: 'screen', label: 'Pantalla', value: ds ? (ds.locked ? 'Bloqueada' : 'Desbloqueada') : DASH },
+    { key: 'kiosk', label: 'Kiosco', value: kioskText },
+    { key: 'conn', label: 'Conexión', value: connection },
   ];
 
   const loc = latestFix
@@ -967,16 +967,16 @@ export function DeviceDetailPage() {
   const fixIso = isoTime(loc?.capturedAt);
   const locationItems: KeyValueItem[] = loc
     ? [
-        { key: 'coords', label: 'Coordinates', value: `${loc.lat.toFixed(5)}, ${loc.lon.toFixed(5)}`, mono: true },
-        { key: 'acc', label: 'Accuracy', value: loc.accuracyM != null ? `±${Math.round(loc.accuracyM)} m` : DASH },
+        { key: 'coords', label: 'Coordenadas', value: `${loc.lat.toFixed(5)}, ${loc.lon.toFixed(5)}`, mono: true },
+        { key: 'acc', label: 'Precisión', value: loc.accuracyM != null ? `±${Math.round(loc.accuracyM)} m` : DASH },
         {
           key: 'src',
-          label: 'Source',
+          label: 'Origen',
           value: loc.provider ? <span title={loc.provider}>{providerLabel(loc.provider)}</span> : DASH,
         },
         {
           key: 'age',
-          label: 'Fix age',
+          label: 'Antigüedad de la ubicación',
           value:
             loc.capturedAt && fixIso ? (
               <time dateTime={fixIso} title={fmtDateTime(loc.capturedAt)}>
@@ -987,11 +987,11 @@ export function DeviceDetailPage() {
             ),
         },
       ]
-    : [{ key: 'none', label: 'Location', value: doNotTrack ? 'Not tracked' : 'No fix reported yet' }];
+    : [{ key: 'none', label: 'Ubicación', value: doNotTrack ? 'Sin seguimiento' : 'Aún no se ha reportado ninguna ubicación' }];
 
   const model = teleStr(hw.model);
   const hardwareItems: KeyValueItem[] = [
-    { key: 'model', label: 'Model', value: model ?? DASH },
+    { key: 'model', label: 'Modelo', value: model ?? DASH },
     {
       key: 'android',
       label: 'Android',
@@ -1001,27 +1001,27 @@ export function DeviceDetailPage() {
     // only while there is no telemetry to show them.
     ...(tele
       ? []
-      : [{ key: 'storage', label: 'Storage', value: fmtStorage(teleNum(hw.totalStorageBytes), teleNum(dyn.freeStorageBytes)) }]),
-    { key: 'serial', label: 'Serial', value: teleStr(idn.serial) ?? device.serial ?? DASH, mono: true },
+      : [{ key: 'storage', label: 'Almacenamiento', value: fmtStorage(teleNum(hw.totalStorageBytes), teleNum(dyn.freeStorageBytes)) }]),
+    { key: 'serial', label: 'Número de serie', value: teleStr(idn.serial) ?? device.serial ?? DASH, mono: true },
     { key: 'imei', label: 'IMEI', value: teleStr(idn.imei) ?? device.imei ?? DASH, mono: true },
   ];
   // With telemetry, the Telemetry tab shows the IPs; a public IP only the server knows (none in the report) stays here.
   const networkItems: KeyValueItem[] = tele
     ? !teleStr(topTele.publicIp) && device.publicIp
-      ? [{ key: 'public', label: 'Public IP', value: device.publicIp, mono: true }]
+      ? [{ key: 'public', label: 'IP pública', value: device.publicIp, mono: true }]
       : []
     : [
-        { key: 'local', label: 'Local IP', value: teleStr(dyn.ipAddress) ?? DASH, mono: true },
-        { key: 'public', label: 'Public IP', value: teleStr(topTele.publicIp) ?? device.publicIp ?? DASH, mono: true },
+        { key: 'local', label: 'IP local', value: teleStr(dyn.ipAddress) ?? DASH, mono: true },
+        { key: 'public', label: 'IP pública', value: teleStr(topTele.publicIp) ?? device.publicIp ?? DASH, mono: true },
       ];
   const deviceOwner = typeof sec.isDeviceOwner === 'boolean' ? sec.isDeviceOwner : undefined;
   const ownerSource = deviceOwner ?? device.mdmMode;
   const managementItems: KeyValueItem[] = [
-    { key: 'cfg', label: 'Configuration', value: configName ?? DASH },
+    { key: 'cfg', label: 'Configuración', value: configName ?? DASH },
     // The agent's own report only: device.launcherVersion is the configuration's main-app version.
-    { key: 'agent', label: 'Agent', value: ds?.agentVersion || DASH, mono: !!ds?.agentVersion },
-    { key: 'mdm', label: 'MDM mode', value: ownerSource == null ? DASH : ownerSource ? 'Device owner' : 'Not device owner' },
-    { key: 'enrolled', label: 'Enrolled', value: device.enrollTime ? fmtDateTime(device.enrollTime) : DASH },
+    { key: 'agent', label: 'Agente', value: ds?.agentVersion || DASH, mono: !!ds?.agentVersion },
+    { key: 'mdm', label: 'Modo MDM', value: ownerSource == null ? DASH : ownerSource ? 'Propietario del dispositivo' : 'No es propietario del dispositivo' },
+    { key: 'enrolled', label: 'Inscrito', value: device.enrollTime ? fmtDateTime(device.enrollTime) : DASH },
   ];
 
   const subline = [DEVICE_KIND_LABEL[kind], makeModel(teleStr(hw.manufacturer), model)].filter(Boolean).join(' · ');
@@ -1085,7 +1085,7 @@ export function DeviceDetailPage() {
             {/* Activity owns the command history (I12); a quiet way there. */}
             <div className="v2-device-allact">
               <LinkButton tone="quiet" onClick={() => deviceTabs.select('activity')}>
-                View all activity
+                Ver toda la actividad
               </LinkButton>
             </div>
           </>
@@ -1120,19 +1120,19 @@ export function DeviceDetailPage() {
 
   return (
     <DeviceProvider value={deviceValue}>
-      <Breadcrumb items={[{ label: 'Devices', to: paths.devices }, { label: deviceDisplayId(device), mono: true }]} />
+      <Breadcrumb items={[{ label: 'Dispositivos', to: paths.devices }, { label: deviceDisplayId(device), mono: true }]} />
 
       {device.wipedAt != null ? (
         <Callout tone="info">
-          Wiped <time dateTime={isoTime(device.wipedAt)}>{fmtDateTime(device.wipedAt)}</time>. The device erased itself, so
-          it no longer reports. Delete it from <Link to={`${paths.devices}?status=wiped`}>Devices</Link>, or keep it for its
-          history.
+          Borrado <time dateTime={isoTime(device.wipedAt)}>{fmtDateTime(device.wipedAt)}</time>. El dispositivo se borró a sí mismo, así que
+          ya no reporta. Elimínalo desde <Link to={`${paths.devices}?status=wiped`}>Dispositivos</Link> o consérvalo por su
+          historial.
         </Callout>
       ) : device.unenrolledAt != null ? (
         <Callout tone="info">
-          Unenrolled <time dateTime={isoTime(device.unenrolledAt)}>{fmtDateTime(device.unenrolledAt)}</time>. The device
-          left MDMesh management; its apps and data remain. To manage it again, factory reset it and enroll it with a new
-          QR code. Delete it from <Link to={paths.devices}>Devices</Link>, or keep it for its history.
+          Desinscrito <time dateTime={isoTime(device.unenrolledAt)}>{fmtDateTime(device.unenrolledAt)}</time>. El dispositivo
+          salió de la administración de MDMesh; sus aplicaciones y datos permanecen. Para administrarlo de nuevo, restablécelo de fábrica e inscríbelo con un nuevo
+          código QR. Elimínalo desde <Link to={paths.devices}>Dispositivos</Link> o consérvalo por su historial.
         </Callout>
       ) : null}
 
@@ -1150,13 +1150,13 @@ export function DeviceDetailPage() {
               {reasonText ? <span className="v2-visually-hidden">: {reasonText}</span> : null}
               <span aria-hidden="true">·</span>
               <span>
-                checked in{' '}
+                Último reporte:{' '}
                 {lastSeen && lastAge && lastIso ? (
                   <time dateTime={lastIso} title={fmtDateTime(lastSeen)}>
-                    {lastAge === 'just now' ? lastAge : `${lastAge} ago`}
+                    {lastAge === 'ahora mismo' ? lastAge : `hace ${lastAge}`}
                   </time>
                 ) : (
-                  'never'
+                  'nunca'
                 )}
               </span>
             </span>
@@ -1180,7 +1180,7 @@ export function DeviceDetailPage() {
             </span>
           </div>
           {canEdit ? (
-            <div ref={quickActionsRef} role="toolbar" aria-label="Quick actions" className="v2-device-id__actions">
+            <div ref={quickActionsRef} role="toolbar" aria-label="Acciones rápidas" className="v2-device-id__actions">
               <Button
                 variant="primary"
                 icon={<IconSync />}
@@ -1188,30 +1188,30 @@ export function DeviceDetailPage() {
                 disabled={busy || inactive}
                 onClick={() => void syncNow()}
               >
-                Sync now
+                Sincronizar ahora
               </Button>
               <Tooltip content={TEMPLATE.lock.description}>
                 <Button icon={<IconLock />} disabled={busy || inactive} onClick={() => runAction(TEMPLATE.lock)}>
-                  Lock
+                  Bloquear
                 </Button>
               </Tooltip>
               {/* A shortcut to the Control tab, not a copy of it: the most used actions, then the way to the rest. */}
               <Menu
-                label="More actions"
+                label="Más acciones"
                 iconSize="md"
                 disabled={inactive}
                 items={[
                   // While a command is sending, only the commands wait: All actions is navigation.
                   {
                     key: 'ring',
-                    label: 'Ring',
+                    label: 'Hacer sonar',
                     icon: <IconRing />,
                     disabled: busy,
                     onSelect: () => runAction(TEMPLATE.ring),
                   },
                   {
                     key: 'reboot',
-                    label: 'Reboot',
+                    label: 'Reiniciar',
                     icon: <IconPower />,
                     disabled: busy,
                     onSelect: () => runAction(TEMPLATE.reboot),
@@ -1221,10 +1221,10 @@ export function DeviceDetailPage() {
                     key: 'all',
                     label: (
                       <>
-                        All actions <span aria-hidden="true">→</span>
+                        Todas las acciones <span aria-hidden="true">→</span>
                       </>
                     ),
-                    textValue: 'All actions',
+                    textValue: 'Todas las acciones',
                     icon: <IconControl />,
                     movesFocus: true,
                     onSelect: showAllActions,
@@ -1237,7 +1237,7 @@ export function DeviceDetailPage() {
         <div className="v2-device-main">
           <DeviceTabs {...deviceTabs} idBase={tabsId} />
         </div>
-        <aside aria-label="Device" className="v2-card v2-card--pad-default v2-device-rail">
+        <aside aria-label="Dispositivo" className="v2-card v2-card--pad-default v2-device-rail">
           <DeviceRailGroups />
           {loc ? (
             <a
@@ -1246,7 +1246,7 @@ export function DeviceDetailPage() {
               target="_blank"
               rel="noopener noreferrer"
             >
-              Open location in Maps ↗<span className="v2-visually-hidden"> (opens in a new tab)</span>
+              Abrir ubicación en Google Maps ↗<span className="v2-visually-hidden"> (se abre en una pestaña nueva)</span>
             </a>
           ) : null}
         </aside>

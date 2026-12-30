@@ -51,12 +51,12 @@ export function useLeaveGuard(dirty: boolean, count: number) {
       onClose={() => blocker.reset?.()}
       role="alertdialog"
       size="sm"
-      title="Leave without saving?"
-      description={count === 1 ? '1 unsaved change will be lost.' : `${count} unsaved changes will be lost.`}
+      title="¿Salir sin guardar?"
+      description={count === 1 ? 'Se perderá 1 cambio sin guardar.' : `Se perderán ${count} cambios sin guardar.`}
       footer={
         <>
           <Button size="lg" onClick={() => blocker.reset?.()}>
-            Keep editing
+            Seguir editando
           </Button>
           <Button
             size="lg"
@@ -66,7 +66,7 @@ export function useLeaveGuard(dirty: boolean, count: number) {
               blocker.proceed?.();
             }}
           >
-            Leave without saving
+            Salir sin guardar
           </Button>
         </>
       }

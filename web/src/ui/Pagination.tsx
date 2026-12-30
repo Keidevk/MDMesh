@@ -36,7 +36,7 @@ export function Pagination({
   onPageSizeChange,
   suffix,
   variant = 'inset',
-  noun = 'items',
+  noun = 'elementos',
   className,
 }: PaginationProps) {
   const sizeId = useId();
@@ -44,18 +44,18 @@ export function Pagination({
   const first = total === 0 ? 0 : (page - 1) * pageSize + 1;
   const last = Math.min(total, page * pageSize);
   return (
-    <nav aria-label={`Pages of ${noun}`} className={cx('v2-pager', `v2-pager--${variant}`, className)}>
+    <nav aria-label={`Páginas de ${noun}`} className={cx('v2-pager', `v2-pager--${variant}`, className)}>
       <span className="v2-pager__count" aria-live="polite">
-        Showing{' '}
+        Mostrando{' '}
         <span className="v2-num">
           {first}–{last}
         </span>{' '}
-        of <span className="v2-num">{total}</span>
+        de <span className="v2-num">{total}</span>
         {suffix ? <> {suffix}</> : null}
       </span>
       {pageSizeOptions && onPageSizeChange ? (
         <span className="v2-pager__size">
-          <span id={sizeId}>Rows per page</span>
+          <span id={sizeId}>Filas por página</span>
           <Select
             size="sm"
             aria-labelledby={sizeId}
@@ -73,10 +73,10 @@ export function Pagination({
       ) : null}
       <div className="v2-pager__buttons">
         <Button size="sm" disabled={page <= 1} onClick={() => onPageChange(page - 1)}>
-          Previous
+          Anterior
         </Button>
         <Button size="sm" disabled={page >= pages} onClick={() => onPageChange(page + 1)}>
-          Next
+          Siguiente
         </Button>
       </div>
     </nav>
@@ -87,8 +87,8 @@ export function Pagination({
 export function ShowMore({
   onClick,
   busy,
-  label = 'Show more',
-  busyLabel = 'Loading…',
+  label = 'Mostrar más',
+  busyLabel = 'Cargando…',
 }: {
   onClick: () => void;
   busy?: boolean;
@@ -105,13 +105,13 @@ export function ShowMore({
 }
 
 /** Card-header meta "Showing 6 of 14 · See all" (Needs attention): 13px secondary + a 600 link. */
-export function CountMeta({ shown, total, to, linkLabel = 'See all' }: { shown: number; total: number; to?: string; linkLabel?: string }) {
+export function CountMeta({ shown, total, to, linkLabel = 'Ver todo' }: { shown: number; total: number; to?: string; linkLabel?: string }) {
   return (
     <>
       {/* Only when the list is cut short: "Showing 5 of 5" says nothing. */}
       {shown < total ? (
         <span className="v2-countmeta">
-          Showing {shown} of {total}
+          Mostrando {shown} de {total}
         </span>
       ) : null}
       {to ? (

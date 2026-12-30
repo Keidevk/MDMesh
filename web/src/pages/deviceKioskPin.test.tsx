@@ -41,14 +41,14 @@ const posts = (fetch: ReturnType<typeof stubApi>, suffix: string) =>
   fetch.mock.calls.filter(([input, init]) => String(input).endsWith(suffix) && init?.method === 'POST');
 
 const toastText = () =>
-  Array.from(screen.getByRole('region', { name: 'Notifications' }).querySelectorAll('.toast'))
+  Array.from(screen.getByRole('region', { name: 'Notificaciones' }).querySelectorAll('.toast'))
     .map((t) => t.textContent)
     .join(' | ');
 
-describe('Clear PIN lockout', () => {
+describe('Borrar bloqueo de PIN', () => {
   it('queues kiosk.clearPinLockout, gated on the agent capability that handles it', async () => {
     const fetch = openControl();
-    const button = (await screen.findByRole('button', { name: 'Clear PIN lockout' })) as HTMLButtonElement;
+    const button = (await screen.findByRole('button', { name: 'Borrar bloqueo de PIN' })) as HTMLButtonElement;
     await waitFor(() => expect(button.disabled).toBe(false));
     fireEvent.click(button);
     await waitFor(() => expect(posts(fetch, `/devices/${DEVICE.number}/commands`)).toHaveLength(1));
@@ -60,29 +60,29 @@ describe('Clear PIN lockout', () => {
 
   it('is unavailable on an agent before 0.5.0, and says why', async () => {
     openControl({ agentVersion: '0.4.2' });
-    await screen.findByText(/Clear PIN lockout needs agent 0\.5\.0 or later/);
-    expect((screen.getByRole('button', { name: 'Clear PIN lockout' }) as HTMLButtonElement).disabled).toBe(true);
+    await screen.findByText(/Borrar el bloqueo de PIN requiere el agente 0\.5\.0 o posterior/);
+    expect((screen.getByRole('button', { name: 'Borrar bloqueo de PIN' }) as HTMLButtonElement).disabled).toBe(true);
   });
 });
 
-describe('Retry apply', () => {
+describe('Reintentar aplicación', () => {
   it('asks the server to send the configuration now, not just for a check-in', async () => {
     const fetch = openControl({ failed: true });
-    fireEvent.click(await screen.findByRole('button', { name: 'Retry apply' }));
+    fireEvent.click(await screen.findByRole('button', { name: 'Reintentar aplicación' }));
     await waitFor(() => expect(posts(fetch, `/devices/${DEVICE.number}/retryConfig`)).toHaveLength(1));
     expect(posts(fetch, `/devices/${DEVICE.number}/sync`)).toHaveLength(0);
-    await waitFor(() => expect(toastText()).toContain('Configuration sent again'));
+    await waitFor(() => expect(toastText()).toContain('Configuración enviada de nuevo'));
   });
 
   it('says when the device is not connected, so it applies at its next check-in', async () => {
     openControl({ failed: true, retry: { result: 'queued', connected: false } });
-    fireEvent.click(await screen.findByRole('button', { name: 'Retry apply' }));
-    await waitFor(() => expect(toastText()).toContain('isn’t connected right now'));
+    fireEvent.click(await screen.findByRole('button', { name: 'Reintentar aplicación' }));
+    await waitFor(() => expect(toastText()).toContain('no está conectado en este momento'));
   });
 
   it('says when there was nothing to send', async () => {
     openControl({ failed: true, retry: { result: 'inSync', connected: true } });
-    fireEvent.click(await screen.findByRole('button', { name: 'Retry apply' }));
-    await waitFor(() => expect(toastText()).toContain('Already applied'));
+    fireEvent.click(await screen.findByRole('button', { name: 'Reintentar aplicación' }));
+    await waitFor(() => expect(toastText()).toContain('Ya está aplicado'));
   });
 });

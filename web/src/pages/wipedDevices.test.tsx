@@ -69,8 +69,8 @@ function open(path: string, sync: unknown = null, devices: typeof DEVICES = DEVI
 }
 
 const main = () => within(screen.getByRole('main'));
-const table = () => within(main().getByRole('table', { name: 'Devices' }));
-const statusFilter = () => within(main().getByRole('radiogroup', { name: 'Status' }));
+const table = () => within(main().getByRole('table', { name: 'Dispositivos' }));
+const statusFilter = () => within(main().getByRole('radiogroup', { name: 'Estado' }));
 const toastOf = (text: string) => screen.getByText(text).closest('.toast');
 const posts = (fetch: ReturnType<typeof stubApi>, suffix: string) =>
   fetch.mock.calls.filter(([input, init]) => String(input).endsWith(suffix) && init?.method === 'POST');
@@ -82,30 +82,30 @@ describe('wiped devices on Devices', () => {
     await waitFor(
       () =>
         expect(statusFilter().getAllByRole('radio').map((r) => r.textContent)).toEqual([
-          'All 3', 'Online 1', 'Needs attention 1', 'Offline 1', 'Wiped 1',
+          'Todos 3', 'En línea 1', 'Requiere atención 1', 'Sin conexión 1', 'Borrados 1',
         ]),
       LOAD,
     );
     expect(table().queryByRole('link', { name: /Old scanner/ })).toBeNull();
-    expect(document.querySelector('.v2-pagehead')?.textContent).toContain('1 of 3 online now');
+    expect(document.querySelector('.v2-pagehead')?.textContent).toContain('1 de 3 en línea ahora');
 
     // Select all takes the devices All shows, not the wiped one.
-    fireEvent.click(main().getByRole('checkbox', { name: 'Select all on this page' }));
-    expect((await screen.findByRole('region', { name: 'Selection' })).textContent).toContain('3 selected');
+    fireEvent.click(main().getByRole('checkbox', { name: 'Seleccionar todo en esta página' }));
+    expect((await screen.findByRole('region', { name: 'Selección' })).textContent).toContain('3 seleccionados');
 
-    fireEvent.click(statusFilter().getByRole('radio', { name: /^Wiped/ }));
+    fireEvent.click(statusFilter().getByRole('radio', { name: /^Borrados/ }));
     await waitFor(() => expect(here).toBe('/devices?status=wiped'), LOAD);
     expect(table().getAllByRole('link').map((l) => l.textContent)).toEqual([expect.stringContaining('Old scanner')]);
-    expect(table().getByText('Wiped 1m ago')).toBeTruthy();
+    expect(table().getByText('Borrado hace 1 min')).toBeTruthy();
     // No checkboxes, so no bulk bar: the selection made under All is gone too.
     expect(main().queryByRole('checkbox')).toBeNull();
-    expect(screen.queryByRole('region', { name: 'Selection' })).toBeNull();
+    expect(screen.queryByRole('region', { name: 'Selección' })).toBeNull();
     // Commands are greyed out; Delete stays.
-    expect(table().getByRole('button', { name: 'Sync now: WH-9' }).hasAttribute('disabled')).toBe(true);
-    fireEvent.click(table().getByRole('button', { name: 'More actions for WH-9' }));
+    expect(table().getByRole('button', { name: 'Sincronizar ahora: WH-9' }).hasAttribute('disabled')).toBe(true);
+    fireEvent.click(table().getByRole('button', { name: 'Más acciones para WH-9' }));
     const menu = within(await screen.findByRole('menu'));
     const disabled = Object.fromEntries(menu.getAllByRole('menuitem').map((m) => [m.textContent, m.getAttribute('aria-disabled') === 'true']));
-    expect(disabled).toEqual({ Lock: true, Ring: true, 'Change configuration': false, 'Delete': false });
+    expect(disabled).toEqual({ Bloquear: true, 'Hacer sonar': true, 'Cambiar configuración': false, Eliminar: false });
   }, SLOW);
 
   it('does not count a wiped device as a duplicate of its re-enrolled twin', async () => {
@@ -116,55 +116,55 @@ describe('wiped devices on Devices', () => {
     ] as typeof DEVICES;
     open('/devices', null, twins);
     await main().findByRole('link', { name: /Re-enrolled/ }, LOAD);
-    expect(main().queryByRole('button', { name: /^Duplicates/ })).toBeNull();
+    expect(main().queryByRole('button', { name: /^Duplicados/ })).toBeNull();
   }, SLOW);
 
   it('says where a search’s wiped match is when All shows nothing', async () => {
     open('/devices');
     await main().findByRole('link', { name: /Front desk/ }, LOAD);
-    fireEvent.change(main().getByRole('searchbox', { name: 'Search devices' }), { target: { value: 'WH-9' } });
-    expect(await main().findByText('Wiped devices show under Wiped.', undefined, LOAD)).toBeTruthy();
+    fireEvent.change(main().getByRole('searchbox', { name: 'Buscar dispositivos' }), { target: { value: 'WH-9' } });
+    expect(await main().findByText('Los dispositivos borrados aparecen en Borrados.', undefined, LOAD)).toBeTruthy();
   }, SLOW);
 });
 
 describe('what a sync says', () => {
   it.each([
-    ['a device without a live connection', { connected: false }, 'WH-3 isn’t connected right now', 'warn'],
-    ['a connected device', { connected: true }, 'Sync requested', 'ok'],
-    ['an older server, which does not say', null, 'Sync requested', 'ok'],
+    ['a device without a live connection', { connected: false }, 'WH-3 no está conectado en este momento', 'warn'],
+    ['a connected device', { connected: true }, 'Sincronización solicitada', 'ok'],
+    ['an older server, which does not say', null, 'Sincronización solicitada', 'ok'],
   ])('on the Devices list, for %s', async (_, answer, title, kind) => {
     open('/devices', answer);
-    fireEvent.click(await main().findByRole('button', { name: 'Sync now: WH-3' }, LOAD));
+    fireEvent.click(await main().findByRole('button', { name: 'Sincronizar ahora: WH-3' }, LOAD));
     expect(await screen.findByText(title, undefined, LOAD)).toBeTruthy();
     expect(toastOf(title)?.classList.contains(kind)).toBe(true);
-    if (kind === 'warn') expect(screen.getByText('It syncs at its next check-in.')).toBeTruthy();
+    if (kind === 'warn') expect(screen.getByText('Se sincronizará en su próximo reporte.')).toBeTruthy();
   }, SLOW);
 
   it('after a command from the row menu, says when the device will get it', async () => {
     open('/devices', { connected: false });
-    fireEvent.click(await main().findByRole('button', { name: 'More actions for WH-3' }, LOAD));
-    fireEvent.click(within(await screen.findByRole('menu')).getByRole('menuitem', { name: 'Lock' }));
-    expect(await screen.findByText('Lock queued', undefined, LOAD)).toBeTruthy();
-    expect(await screen.findByText('WH-3 isn’t connected right now', undefined, LOAD)).toBeTruthy();
-    expect(screen.getByText('It gets the command at its next check-in.')).toBeTruthy();
+    fireEvent.click(await main().findByRole('button', { name: 'Más acciones para WH-3' }, LOAD));
+    fireEvent.click(within(await screen.findByRole('menu')).getByRole('menuitem', { name: 'Bloquear' }));
+    expect(await screen.findByText('Bloquear: en cola', undefined, LOAD)).toBeTruthy();
+    expect(await screen.findByText('WH-3 no está conectado en este momento', undefined, LOAD)).toBeTruthy();
+    expect(screen.getByText('Recibirá el comando en su próximo reporte.')).toBeTruthy();
   }, SLOW);
 
   it('on the Overview’s Sync now', async () => {
     open('/', { connected: false });
-    fireEvent.click(await main().findByRole('button', { name: 'Sync now: Front desk' }, LOAD));
-    expect(await screen.findByText('WH-1 isn’t connected right now', undefined, LOAD)).toBeTruthy();
-    expect(screen.queryByText('Sync requested')).toBeNull();
+    fireEvent.click(await main().findByRole('button', { name: 'Sincronizar ahora: Front desk' }, LOAD));
+    expect(await screen.findByText('WH-1 no está conectado en este momento', undefined, LOAD)).toBeTruthy();
+    expect(screen.queryByText('Sincronización solicitada')).toBeNull();
   }, SLOW);
 
   it(
     'on the device page’s Sync now',
     async () => {
       open('/devices/WH-1', { connected: false });
-      const actions = within(await screen.findByRole('toolbar', { name: 'Quick actions' }, LOAD));
-      await waitFor(() => expect(actions.getByRole('button', { name: 'Sync now' }).hasAttribute('disabled')).toBe(false), LOAD);
-      fireEvent.click(actions.getByRole('button', { name: 'Sync now' }));
-      expect(await screen.findByText('WH-1 isn’t connected right now', undefined, LOAD)).toBeTruthy();
-      expect(toastOf('WH-1 isn’t connected right now')?.classList.contains('warn')).toBe(true);
+      const actions = within(await screen.findByRole('toolbar', { name: 'Acciones rápidas' }, LOAD));
+      await waitFor(() => expect(actions.getByRole('button', { name: 'Sincronizar ahora' }).hasAttribute('disabled')).toBe(false), LOAD);
+      fireEvent.click(actions.getByRole('button', { name: 'Sincronizar ahora' }));
+      expect(await screen.findByText('WH-1 no está conectado en este momento', undefined, LOAD)).toBeTruthy();
+      expect(toastOf('WH-1 no está conectado en este momento')?.classList.contains('warn')).toBe(true);
     },
     SLOW,
   );
@@ -173,28 +173,28 @@ describe('what a sync says', () => {
 describe('wiped devices on the Overview', () => {
   it('counts them beside the total, not as offline, and never lists them as needing attention', async () => {
     open('/');
-    const list = within(await main().findByRole('table', { name: 'Devices that need attention' }, LOAD));
+    const list = within(await main().findByRole('table', { name: 'Dispositivos que requieren atención' }, LOAD));
     await list.findByText(/Front desk/, undefined, LOAD);
     expect(list.getByText(/Back office/)).toBeTruthy();
     expect(list.queryByText(/Old scanner/)).toBeNull();
-    const offline = main().getByRole('link', { name: /^Offline/ });
+    const offline = main().getByRole('link', { name: /^Sin conexión/ });
     expect(offline.querySelector('.v2-fleet__count')?.textContent).toBe('1');
-    expect(main().getByRole('link', { name: '1 wiped' }).getAttribute('href')).toBe('/devices?status=wiped');
+    expect(main().getByRole('link', { name: '1 borrado' }).getAttribute('href')).toBe('/devices?status=wiped');
   }, SLOW);
 
   it('says so when every device was wiped, not that every device is online', async () => {
     open('/', null, DEVICES.filter((d) => d.wipedAt != null));
-    await main().findByText('No active devices', undefined, LOAD);
-    expect(main().getAllByText('Every enrolled device was wiped.').length).toBeGreaterThan(0);
-    expect(main().queryByText(/Every device is online/)).toBeNull();
-    expect(main().queryByText('All clear')).toBeNull();
+    await main().findByText('No hay dispositivos activos', undefined, LOAD);
+    expect(main().getAllByText('Se borraron todos los dispositivos inscritos.').length).toBeGreaterThan(0);
+    expect(main().queryByText(/Todos los dispositivos están en línea/)).toBeNull();
+    expect(main().queryByText('Todo en orden')).toBeNull();
   }, SLOW);
 });
 
 describe('a configuration with only wiped devices', () => {
   const WIPED_ONLY = [{ configurationId: 3, total: 0, inSync: 0, outOfSync: 0, unsupported: 0, neverSeen: 0, deferred: 0, wiped: 1 }];
-  const WHOLE = /1 device still uses this configuration, so the server will refuse to delete it/;
-  const FILTER = /That includes 1 wiped device, listed under the Wiped filter on Devices/;
+  const WHOLE = /1 dispositivo todavía usa esta configuración, así que el servidor se negará a eliminarla/;
+  const FILTER = /Eso incluye 1 dispositivo borrado, que aparece en el filtro Borrados de Dispositivos/;
 
   /** The fleet's answers, with `summary` as the sync summary and the one wiped device as the whole fleet. */
   function openWith(path: string, summary: unknown) {
@@ -208,10 +208,10 @@ describe('a configuration with only wiped devices', () => {
 
   it('says so on its card, and Delete warns before the server refuses', async () => {
     openWith('/configurations', WIPED_ONLY);
-    await main().findByText('Used only by 1 wiped device', undefined, LOAD);
-    expect(main().queryByText('Not used by any device yet')).toBeNull();
-    fireEvent.click(main().getByRole('button', { name: 'More for Warehouse' }));
-    fireEvent.click(within(await screen.findByRole('menu')).getByRole('menuitem', { name: 'Delete' }));
+    await main().findByText('Usado solo por 1 dispositivo borrado', undefined, LOAD);
+    expect(main().queryByText('Ningún dispositivo lo usa todavía')).toBeNull();
+    fireEvent.click(main().getByRole('button', { name: 'Más para Warehouse' }));
+    fireEvent.click(within(await screen.findByRole('menu')).getByRole('menuitem', { name: 'Eliminar' }));
     const dialog = await screen.findByRole('alertdialog');
     expect(dialog.textContent).toMatch(WHOLE);
     expect(dialog.textContent).toMatch(FILTER);
@@ -219,14 +219,14 @@ describe('a configuration with only wiped devices', () => {
 
   it('says so in the editor, links to the wiped device, and Delete warns there too', async () => {
     openWith('/configurations/3', WIPED_ONLY);
-    const link = await main().findByRole('link', { name: '1 wiped device' }, LOAD);
+    const link = await main().findByRole('link', { name: '1 dispositivo borrado' }, LOAD);
     expect(link.getAttribute('href')).toBe('/devices?status=wiped&config=3');
-    expect(link.parentElement?.textContent).toMatch(/^Used only by 1 wiped device\.$/);
-    expect(main().queryByText(/Not used by any device yet/)).toBeNull();
-    fireEvent.change(main().getByRole('textbox', { name: /Description/ }), { target: { value: 'Old scanners' } });
-    await waitFor(() => expect(screen.getByRole('region', { name: 'Unsaved changes' }).textContent).toMatch(/Used only by 1 wiped device\./), LOAD);
-    expect(screen.queryByText(/No device uses this configuration yet/)).toBeNull();
-    fireEvent.click(await main().findByRole('button', { name: 'Delete' }, LOAD));
+    expect(link.parentElement?.textContent).toMatch(/^Usado solo por 1 dispositivo borrado\.$/);
+    expect(main().queryByText(/Ningún dispositivo lo usa todavía/)).toBeNull();
+    fireEvent.change(main().getByRole('textbox', { name: /Descripción/ }), { target: { value: 'Old scanners' } });
+    await waitFor(() => expect(screen.getByRole('region', { name: 'Cambios sin guardar' }).textContent).toMatch(/Usado solo por 1 dispositivo borrado\./), LOAD);
+    expect(screen.queryByText(/Ningún dispositivo usa esta configuración todavía/)).toBeNull();
+    fireEvent.click(await main().findByRole('button', { name: 'Eliminar' }, LOAD));
     const dialog = await screen.findByRole('alertdialog');
     expect(dialog.textContent).toMatch(WHOLE);
     expect(dialog.textContent).toMatch(FILTER);
@@ -234,27 +234,27 @@ describe('a configuration with only wiped devices', () => {
 
   it('counts wiped devices alongside live ones in the Delete warning', async () => {
     openWith('/configurations', [{ ...WIPED_ONLY[0], total: 2, inSync: 2 }]);
-    await main().findByText('All 2 in sync', undefined, LOAD);
-    fireEvent.click(main().getByRole('button', { name: 'More for Warehouse' }));
-    fireEvent.click(within(await screen.findByRole('menu')).getByRole('menuitem', { name: 'Delete' }));
+    await main().findByText('Los 2 en sincronización', undefined, LOAD);
+    fireEvent.click(main().getByRole('button', { name: 'Más para Warehouse' }));
+    fireEvent.click(within(await screen.findByRole('menu')).getByRole('menuitem', { name: 'Eliminar' }));
     const dialog = await screen.findByRole('alertdialog');
-    expect(dialog.textContent).toMatch(/3 devices still use this configuration/);
+    expect(dialog.textContent).toMatch(/3 dispositivos todavía usan esta configuración/);
     expect(dialog.textContent).toMatch(FILTER);
   }, SLOW);
 
   it('leaves the Delete dialog without a warning when nothing uses it, and on an older server', async () => {
     openWith('/configurations', []);
-    await main().findByText('Not used by any device yet', undefined, LOAD);
-    fireEvent.click(main().getByRole('button', { name: 'More for Warehouse' }));
-    fireEvent.click(within(await screen.findByRole('menu')).getByRole('menuitem', { name: 'Delete' }));
+    await main().findByText('Ningún dispositivo lo usa todavía', undefined, LOAD);
+    fireEvent.click(main().getByRole('button', { name: 'Más para Warehouse' }));
+    fireEvent.click(within(await screen.findByRole('menu')).getByRole('menuitem', { name: 'Eliminar' }));
     const dialog = await screen.findByRole('alertdialog');
-    expect(dialog.textContent).not.toMatch(/refuse/);
+    expect(dialog.textContent).not.toMatch(/negará/);
   }, SLOW);
 
   it('is not "All in sync" on the Overview', async () => {
     openWith('/', WIPED_ONLY);
-    await main().findByText('Used only by 1 wiped device', undefined, LOAD);
-    expect(main().queryByText('All in sync')).toBeNull();
+    await main().findByText('Usado solo por 1 dispositivo borrado', undefined, LOAD);
+    expect(main().queryByText('Todo sincronizado')).toBeNull();
   }, SLOW);
 });
 
@@ -263,14 +263,14 @@ describe('a wiped device’s page', () => {
     'says it was wiped and greys out the commands',
     async () => {
       const fetch = open('/devices/WH-9');
-      const actions = within(await screen.findByRole('toolbar', { name: 'Quick actions' }, LOAD));
-      expect(within(document.querySelector('.v2-device-id') as HTMLElement).getByText('Wiped')).toBeTruthy();
-      const notice = main().getByText(/The device erased itself/).closest('.v2-callout');
+      const actions = within(await screen.findByRole('toolbar', { name: 'Acciones rápidas' }, LOAD));
+      expect(within(document.querySelector('.v2-device-id') as HTMLElement).getByText('Borrado')).toBeTruthy();
+      const notice = main().getByText(/El dispositivo se borró a sí mismo/).closest('.v2-callout');
       expect(notice?.textContent).toMatch(
-        /^Wiped .+\. The device erased itself, so it no longer reports\. Delete it from Devices, or keep it for its history\.$/,
+        /^Borrado .+\. El dispositivo se borró a sí mismo, así que ya no reporta\. Elimínalo desde Dispositivos o consérvalo por su historial\.$/,
       );
-      expect(within(notice as HTMLElement).getByRole('link', { name: 'Devices' }).getAttribute('href')).toBe('/devices?status=wiped');
-      for (const name of ['Sync now', 'Lock', 'More actions']) {
+      expect(within(notice as HTMLElement).getByRole('link', { name: 'Dispositivos' }).getAttribute('href')).toBe('/devices?status=wiped');
+      for (const name of ['Sincronizar ahora', 'Bloquear', 'Más acciones']) {
         expect(actions.getByRole('button', { name }).hasAttribute('disabled')).toBe(true);
       }
       expect(posts(fetch, '/sync')).toHaveLength(0);
@@ -282,8 +282,8 @@ describe('a wiped device’s page', () => {
     'offers no Scan now on its Apps tab',
     async () => {
       const fetch = open('/devices/WH-9?tab=apps');
-      expect(await screen.findByText('No recent scan', undefined, LOAD)).toBeTruthy();
-      expect(within(screen.getByRole('tabpanel')).queryByRole('button', { name: 'Scan now' })).toBeNull();
+      expect(await screen.findByText('Sin escaneo reciente', undefined, LOAD)).toBeTruthy();
+      expect(within(screen.getByRole('tabpanel')).queryByRole('button', { name: 'Escanear ahora' })).toBeNull();
       expect(posts(fetch, '/commands')).toHaveLength(0);
     },
     SLOW,

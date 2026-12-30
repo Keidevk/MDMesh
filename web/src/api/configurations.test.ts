@@ -24,7 +24,7 @@ describe('saveConfiguration', () => {
     const template = { id: 3, name: 'Warehouse', qrCodeKey: 'k', applications: [], extensions: { demo: { on: true } } };
     await saveConfiguration(cloneForNew(template));
     expect(sent(fetch)).toEqual({
-      name: 'Warehouse copy',
+      name: 'Warehouse copia',
       applications: [],
       extensions: { demo: { on: true } },
       locationServicesAction: 'notManaged',
@@ -35,14 +35,14 @@ describe('saveConfiguration', () => {
     const fetch = stubApi(() => ({ id: 4, name: 'Warehouse copy' }));
     const template = { id: 3, name: 'Warehouse', applications: [], locationServices: true };
     await saveConfiguration(cloneForNew(template));
-    expect(sent(fetch)).toMatchObject({ name: 'Warehouse copy', locationServices: true, locationServicesAction: 'on' });
+    expect(sent(fetch)).toMatchObject({ name: 'Warehouse copia', locationServices: true, locationServicesAction: 'on' });
   });
 
   it('retains an Off Location-services policy when saving an untouched copy', async () => {
     const fetch = stubApi(() => ({ id: 4, name: 'Warehouse copy' }));
     const template = { id: 3, name: 'Warehouse', applications: [], locationServices: false };
     await saveConfiguration(cloneForNew(template));
-    expect(sent(fetch)).toMatchObject({ name: 'Warehouse copy', locationServices: false, locationServicesAction: 'off' });
+    expect(sent(fetch)).toMatchObject({ name: 'Warehouse copia', locationServices: false, locationServicesAction: 'off' });
   });
 
   it('puts the changed namespaces on top of the loaded extensions, so every other namespace goes back as stored', async () => {
@@ -56,12 +56,12 @@ describe('saveConfiguration', () => {
   it('refuses to send changes without the loaded extensions, which the server would replace with them alone', async () => {
     const fetch = stubApi(() => ({ id: 3, name: 'Warehouse' }));
     await expect(saveConfiguration({ id: 3, name: 'Warehouse', applications: [] }, { demo: { on: false } })).rejects.toThrow(
-      /did not load/,
+      /no se cargaron/,
     );
     // A server that writes the missing value as null: `{ ...null, ...changed }` would be the changes alone too.
     await expect(
       saveConfiguration({ id: 3, name: 'Warehouse', applications: [], extensions: null as never }, { demo: { on: false } }),
-    ).rejects.toThrow(/did not load/);
+    ).rejects.toThrow(/no se cargaron/);
     expect(fetch).not.toHaveBeenCalled();
   });
 
@@ -116,7 +116,7 @@ describe('a refused configuration save', () => {
 
   it('falls back to the status for a 400 without an envelope', async () => {
     vi.stubGlobal('fetch', vi.fn(async () => new Response('<html>Bad Request</html>', { status: 400 })));
-    await expect(saveConfiguration({ id: 3, name: 'Warehouse', applications: [] })).rejects.toThrow('Request failed with HTTP 400');
+    await expect(saveConfiguration({ id: 3, name: 'Warehouse', applications: [] })).rejects.toThrow('La solicitud falló con HTTP 400');
   });
 });
 
@@ -128,7 +128,7 @@ describe('a new configuration made from one with a kiosk background image', () =
       backgroundImageUrl: 'https://mdm.example/files/acme/kiosk-0123456789ab-lobby.png', backgroundImageSha256: 'a'.repeat(64),
     };
     await saveConfiguration(cloneForNew(template));
-    expect(sent(fetch)).toMatchObject({ name: 'Lobby copy', backgroundImageFileId: 42 });
+    expect(sent(fetch)).toMatchObject({ name: 'Lobby copia', backgroundImageFileId: 42 });
     expect(sent(fetch)).not.toHaveProperty('backgroundImageAction');
   });
 });

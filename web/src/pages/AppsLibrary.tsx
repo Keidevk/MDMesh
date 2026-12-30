@@ -62,9 +62,9 @@ const NARROW = '(max-width: 900px)';
 
 /** The empty library's help: only the ways in and the deploying the role has. */
 function emptyLibraryText(sources: Sources, mayUpload: boolean, mayDeploy: boolean): string {
-  const custom = mayUpload ? 'Upload an APK or link to one' : 'Link to an APK';
-  const ways = sources.fdroid ? `${custom}, or pick an app from F-Droid. ` : sources.custom ? `${custom}. ` : '';
-  return ways + (mayDeploy ? 'Apps in the library can be added to a configuration or pushed straight to devices.' : '');
+  const custom = mayUpload ? 'Sube un APK o enlaza uno' : 'Enlaza un APK';
+  const ways = sources.fdroid ? `${custom}, o elige una aplicación de F-Droid. ` : sources.custom ? `${custom}. ` : '';
+  return ways + (mayDeploy ? 'Las aplicaciones de la biblioteca se pueden agregar a una configuración o desplegar directamente en dispositivos.' : '');
 }
 
 /**
@@ -132,12 +132,12 @@ export function AppsLibrary({
     try {
       const version = targetVersion(app, await getVersions(app.id));
       if (!version?.url) {
-        toast.push('err', 'No single APK', 'This app has no single-APK version to set a SHA-256 on.');
+        toast.push('err', 'No hay un APK único', 'Esta aplicación no tiene una versión de APK único a la que asignarle una suma de verificación SHA-256.');
         return;
       }
       setShaFor({ app, version });
     } catch (e) {
-      toast.push('err', 'Could not load the app versions', errorText(e));
+      toast.push('err', 'No se pudieron cargar las versiones de la aplicación', errorText(e));
     }
   }
 
@@ -154,11 +154,11 @@ export function AppsLibrary({
       const links = await getAppConfigLinks(app.id);
       const active = links.filter((l) => l.id != null);
       if (active.length > 0) {
-        const names = active.map((l) => l.configurationName || `Configuration ${l.configurationId}`);
+        const names = active.map((l) => l.configurationName || `Configuración ${l.configurationId}`);
         toast.push(
           'err',
-          'App is still in use',
-          `Remove it from ${names.join(', ')} before deleting the Library record. This does not uninstall the app from devices.`,
+          'La aplicación aún está en uso',
+          `Quítala de ${names.join(', ')} antes de eliminar el registro de la Biblioteca. Esto no desinstala la aplicación de los dispositivos.`,
         );
         removeFocus.forget();
         return;
@@ -166,7 +166,7 @@ export function AppsLibrary({
       setConfirmRemove(app);
     } catch (e) {
       removeFocus.forget();
-      toast.push('err', 'Remove failed', errorText(e));
+      toast.push('err', 'No se pudo quitar', errorText(e));
     }
   }
 
@@ -176,11 +176,11 @@ export function AppsLibrary({
     try {
       await deleteApplication(app.id);
       setApps((cur) => cur.filter((a) => a.id !== app.id));
-      toast.push('ok', 'Removed from Library', `${app.name} — devices keep the installed app.`);
+      toast.push('ok', 'Quitada de la Biblioteca', `${app.name} — los dispositivos conservan la aplicación instalada.`);
     } catch (e) {
       removeFocus.forget();
       const msg = errorText(e);
-      toast.push('err', 'Remove failed', /config\.reference\.exists/.test(msg) ? 'A configuration still uses this app.' : msg);
+      toast.push('err', 'No se pudo quitar', /config\.reference\.exists/.test(msg) ? 'Una configuración aún usa esta aplicación.' : msg);
     } finally {
       setRemoving(null);
     }
@@ -189,13 +189,13 @@ export function AppsLibrary({
   // The "…" menu comes from the registry: core's entries (ext/core/lists.tsx) pick these out of the helpers.
   const helpers = withCoreAppsParts(listHelpers, {
     row: {
-      checksum: (a) => (canEditSha(a) ? { key: 'sha', label: 'SHA-256 checksum', onSelect: () => void editSha256(a) } : null),
+      checksum: (a) => (canEditSha(a) ? { key: 'sha', label: 'Suma de verificación SHA-256', onSelect: () => void editSha256(a) } : null),
       remove: (a) =>
         canRemove(a)
           ? {
               key: 'remove',
-              label: removing === a.id ? 'Removing…' : 'Remove from library',
-              textValue: 'Remove from library',
+              label: removing === a.id ? 'Quitando…' : 'Quitar de la biblioteca',
+              textValue: 'Quitar de la biblioteca',
               danger: true,
               disabled: removing != null,
               onSelect: () => {
@@ -217,9 +217,9 @@ export function AppsLibrary({
     return (
       <div className="v2-rowactions">
         {onDeploy ? (
-          <Tooltip content={busy ? 'Opening…' : 'Deploy'}>
+          <Tooltip content={busy ? 'Abriendo…' : 'Desplegar'}>
             <IconButton
-              label={`Deploy ${a.name}`}
+              label={`Desplegar ${a.name}`}
               size={size}
               onClick={() => onDeploy(a)}
               // Not disabled while it opens: focus must stay on the button so the dialog can return it there.
@@ -242,7 +242,7 @@ export function AppsLibrary({
             {single.label}
           </Button>
         ) : items.length > 0 ? (
-          <Menu label={`More for ${a.name}`} iconSize={size} items={items} />
+          <Menu label={`Más para ${a.name}`} iconSize={size} items={items} />
         ) : null}
       </div>
     );
@@ -276,10 +276,10 @@ export function AppsLibrary({
 
   const checksumCell = (a: Application) =>
     missingChecksum(a, baseUrl) ? (
-      <Tooltip content="Not hosted by Celluclock and no SHA-256: devices refuse to install it.">
+      <Tooltip content="No está alojado por Celluclock y no tiene SHA-256: los dispositivos se niegan a instalarlo.">
         <span className="v2-apps-lib__badge">
           <Badge tone="warn" size="md">
-            Missing
+            Falta
           </Badge>
         </span>
       </Tooltip>
@@ -287,13 +287,13 @@ export function AppsLibrary({
       <Tooltip
         content={
           sourceOf(a, baseUrl).hosted
-            ? 'Celluclock hosts this file and works out its SHA-256; devices check the download against it.'
-            : 'Devices check the download against the stored SHA-256.'
+            ? 'Celluclock aloja este archivo y calcula su SHA-256; los dispositivos verifican la descarga con esa suma.'
+            : 'Los dispositivos verifican la descarga con el SHA-256 almacenado.'
         }
       >
         <span className="v2-apps-lib__badge">
           <Badge tone="ok" size="md" icon={<IconCheck size={12} />}>
-            Verified
+            Verificado
           </Badge>
         </span>
       </Tooltip>
@@ -303,7 +303,7 @@ export function AppsLibrary({
     const u = usedIn[a.id];
     if (u === undefined) return <Skeleton width="96px" />;
     if (u === 'error') return <span className="v2-apps-lib__muted">—</span>;
-    if (u.length === 0) return <span className="v2-apps-lib__muted">Not used yet</span>;
+    if (u.length === 0) return <span className="v2-apps-lib__muted">Aún no se usa</span>;
     const head = u.slice(0, 2).join(', ');
     return (
       <span className="v2-apps-lib__used" title={u.join(', ')}>
@@ -316,15 +316,15 @@ export function AppsLibrary({
   // Core's columns are the page's own; extension columns take their places among them (ORDER.appsColumn).
   const C = ORDER.appsColumn;
   const coreColumns: PlacedColumn<Application>[] = [
-    { key: 'app', order: C.app, header: 'App', cell: appCell, className: 'v2-apps-lib__colapp' },
-    { key: 'version', order: C.version, header: 'Version', mono: true, cell: (a) => a.version || '—' },
-    { key: 'source', order: C.source, header: 'Source', cell: sourceCell },
-    { key: 'checksum', order: C.checksum, header: 'Checksum', cell: checksumCell },
-    { key: 'used', order: C.usedIn, header: 'Used in', cell: usedCell },
+    { key: 'app', order: C.app, header: 'Aplicación', cell: appCell, className: 'v2-apps-lib__colapp' },
+    { key: 'version', order: C.version, header: 'Versión', mono: true, cell: (a) => a.version || '—' },
+    { key: 'source', order: C.source, header: 'Origen', cell: sourceCell },
+    { key: 'checksum', order: C.checksum, header: 'Suma de verificación', cell: checksumCell },
+    { key: 'used', order: C.usedIn, header: 'Usada en', cell: usedCell },
   ];
   const columns = extensionColumns.place(
     coreColumns,
-    hasActions ? [{ key: 'actions', header: 'Actions', headerHidden: true, shrink: true, cell: actions }] : [],
+    hasActions ? [{ key: 'actions', header: 'Acciones', headerHidden: true, shrink: true, cell: actions }] : [],
   );
   const onSort = (key: string) =>
     setSort((cur) => ({ key, dir: cur?.key === key && cur.dir === 'ascending' ? 'descending' : 'ascending' }));
@@ -338,7 +338,7 @@ export function AppsLibrary({
   if (apps === null) {
     body = (
       <Card padding="none" clip aria-busy="true">
-        <SkeletonRows count={6} label="Loading apps…" />
+        <SkeletonRows count={6} label="Cargando aplicaciones…" />
       </Card>
     );
   } else if (apps.length === 0) {
@@ -346,16 +346,16 @@ export function AppsLibrary({
       <Card>
         <EmptyState
           icon={<IconApps />}
-          title="No apps in the library yet"
+          title="Aún no hay aplicaciones en la biblioteca"
           action={
             sources.custom || sources.fdroid ? (
               <>
                 {sources.custom ? (
                   <ButtonLink to="?source=custom" variant="primary">
-                    Add your own app
+                    Agregar tu propia aplicación
                   </ButtonLink>
                 ) : null}
-                {sources.fdroid ? <ButtonLink to="?source=fdroid">Browse F-Droid</ButtonLink> : null}
+                {sources.fdroid ? <ButtonLink to="?source=fdroid">Explorar F-Droid</ButtonLink> : null}
               </>
             ) : undefined
           }
@@ -368,10 +368,10 @@ export function AppsLibrary({
     body =
       shown.length === 0 ? (
         <Card>
-          <EmptyState icon={<IconApps />} title="No apps match your search" />
+          <EmptyState icon={<IconApps />} title="Ninguna aplicación coincide con tu búsqueda" />
         </Card>
       ) : (
-        <ul className="v2-apps-libcards" aria-label="Library">
+        <ul className="v2-apps-libcards" aria-label="Biblioteca">
           {shown.map((a) => (
             <li key={a.id} className="v2-apps-libcard">
               <div className="v2-apps-libcard__top">
@@ -380,19 +380,19 @@ export function AppsLibrary({
               </div>
               <dl className="v2-apps-libcard__facts">
                 <div>
-                  <dt>Version</dt>
+                  <dt>Versión</dt>
                   <dd className="v2-num">{a.version || '—'}</dd>
                 </div>
                 <div>
-                  <dt>Source</dt>
+                  <dt>Origen</dt>
                   <dd>{sourceCell(a)}</dd>
                 </div>
                 <div>
-                  <dt>Checksum</dt>
+                  <dt>Suma de verificación</dt>
                   <dd>{checksumCell(a)}</dd>
                 </div>
                 <div>
-                  <dt>Used in</dt>
+                  <dt>Usada en</dt>
                   <dd>{usedCell(a)}</dd>
                 </div>
               </dl>
@@ -402,14 +402,14 @@ export function AppsLibrary({
       );
   } else {
     body = (
-      <Card padding="none" clip aria-label="Library">
+      <Card padding="none" clip aria-label="Biblioteca">
         <Table
-          aria-label="Library"
+          aria-label="Biblioteca"
           columns={columns}
           rows={shown}
           rowKey={(a) => a.id}
           minWidth={900}
-          empty={filtering ? 'No apps match your search.' : 'No apps in the library yet.'}
+          empty={filtering ? 'Ninguna aplicación coincide con tu búsqueda.' : 'Aún no hay aplicaciones en la biblioteca.'}
           sort={{ key: sort?.key ?? '', dir: sort?.dir ?? 'ascending', onSort }}
           className="v2-apps-lib__table"
         />
@@ -426,13 +426,13 @@ export function AppsLibrary({
             <span className="v2-apps-toolbar__spacer" />
             <SearchInput
               className="v2-apps-lib__search"
-              aria-label="Search the library"
-              placeholder="Search name or package"
+              aria-label="Buscar en la biblioteca"
+              placeholder="Buscar nombre o paquete"
               value={q}
               onChange={setQ}
             />
-            <LabelledSelect label="Source" value={filter} onChange={(e) => setFilter(e.target.value as SourceFilter)}>
-              <option value="all">All</option>
+            <LabelledSelect label="Origen" value={filter} onChange={(e) => setFilter(e.target.value as SourceFilter)}>
+              <option value="all">Todos</option>
               <option value="uploaded">{SOURCE_LABEL.uploaded}</option>
               <option value="link">{SOURCE_LABEL.link}</option>
               <option value="bundle">{SOURCE_LABEL.bundle}</option>
@@ -442,17 +442,17 @@ export function AppsLibrary({
         ) : null}
       </div>
 
-      {error ? <ErrorState thing="the app library" onRetry={reload} /> : null}
+      {error ? <ErrorState thing="la biblioteca de aplicaciones" onRetry={reload} /> : null}
 
       {first ? (
         <Notice
           tone="warn"
-          aria-label="Missing checksum"
+          aria-label="Falta la suma de verificación"
           icon={<IconWarning size={16} />}
           action={
             canEditSha(first) ? (
               <Button size="sm" onClick={() => void editSha256(first)}>
-                Add checksum
+                Agregar suma de verificación
               </Button>
             ) : undefined
           }
@@ -460,17 +460,16 @@ export function AppsLibrary({
           <span>
             {missing.length === 1 ? (
               <>
-                <strong>{first.name} has no SHA-256 checksum.</strong> Devices only install a linked file they can check
-                against it.{maySetChecksum ? ' Add the checksum before deploying it.' : ''}
+                <strong>{first.name} no tiene suma de verificación SHA-256.</strong> Los dispositivos solo instalan un archivo enlazado que pueden verificar
+                con esa suma.{maySetChecksum ? ' Agrega la suma de verificación antes de desplegarlo.' : ''}
               </>
             ) : (
               <>
                 <strong>
-                  {first.name} and {missing.length - 1} other app{missing.length === 2 ? '' : 's'} have no SHA-256
-                  checksum.
+                  {first.name} y {missing.length - 1} aplicación{missing.length === 2 ? '' : 'es'} más no tienen suma de verificación SHA-256.
                 </strong>{' '}
-                Devices only install a linked file they can check against its checksum.
-                {maySetChecksum ? ' Add the checksums before deploying them.' : ''}
+                Los dispositivos solo instalan un archivo enlazado que pueden verificar con su suma de verificación.
+                {maySetChecksum ? ' Agrega las sumas de verificación antes de desplegarlas.' : ''}
               </>
             )}
           </span>
@@ -498,21 +497,21 @@ export function AppsLibrary({
         onClose={cancelRemove}
         role="alertdialog"
         size="sm"
-        title={removeShown ? `Remove ${removeShown.name} from the library?` : ''}
+        title={removeShown ? `¿Quitar ${removeShown.name} de la biblioteca?` : ''}
         footer={
           <>
             <Button size="lg" onClick={cancelRemove}>
-              Cancel
+              Cancelar
             </Button>
             <Button size="lg" variant="danger-primary" onClick={() => confirmRemove && void remove(confirmRemove)}>
-              Remove from library
+              Quitar de la biblioteca
             </Button>
           </>
         }
       >
         <p className="v2-apps-modaltext">
-          This deletes its library record and the APK files Celluclock hosts for it, unless another library entry uses them.
-          Devices keep the installed app.
+          Esto elimina su registro de la biblioteca y los archivos APK que Celluclock aloja para ella, a menos que otra entrada de la biblioteca los use.
+          Los dispositivos conservan la aplicación instalada.
         </p>
       </Modal>
     </>
@@ -549,10 +548,10 @@ function Sha256Dialog({
     setBusy(true);
     try {
       await setVersionSha256(version.id, trimmed.toLowerCase());
-      toast.push('ok', 'SHA-256 saved', `${app.name} can now be installed; devices verify the APK against it.`);
+      toast.push('ok', 'SHA-256 guardado', `${app.name} ya se puede instalar; los dispositivos verifican el APK con esa suma.`);
       onSaved();
     } catch (e) {
-      toast.push('err', 'Could not save the SHA-256', errorText(e));
+      toast.push('err', 'No se pudo guardar el SHA-256', errorText(e));
     } finally {
       setBusy(false);
     }
@@ -563,15 +562,15 @@ function Sha256Dialog({
       open={open}
       onClose={() => !busy && onClose()}
       dismissOnBackdrop={false}
-      title={`SHA-256 checksum for ${app.name}`}
-      description="Devices check the downloaded file against it before they install."
+      title={`Suma de verificación SHA-256 de ${app.name}`}
+      description="Los dispositivos verifican el archivo descargado con esta suma antes de instalarlo."
       footer={
         <>
           <Button size="lg" onClick={onClose} disabled={busy}>
-            Cancel
+            Cancelar
           </Button>
           <Button size="lg" variant="primary" type="submit" form="v2-apps-sha" disabled={busy || !valid}>
-            {busy ? 'Saving…' : 'Save'}
+            {busy ? 'Guardando…' : 'Guardar'}
           </Button>
         </>
       }
@@ -586,9 +585,9 @@ function Sha256Dialog({
       >
         <p className="v2-apps-shaform__url">{version.url}</p>
         <Field
-          label="SHA-256 (64 hex characters)"
-          error={trimmed !== '' && !valid ? 'Enter the SHA-256 as 64 hex characters (0-9, a-f).' : undefined}
-          help={version.apkHash ? 'A checksum is already stored; this one replaces it.' : undefined}
+          label="SHA-256 (64 caracteres hexadecimales)"
+          error={trimmed !== '' && !valid ? 'Ingresa el SHA-256 como 64 caracteres hexadecimales (0-9, a-f).' : undefined}
+          help={version.apkHash ? 'Ya hay una suma de verificación almacenada; esta la reemplaza.' : undefined}
         >
           <Input mono value={value} onChange={(e) => setValue(e.target.value)} autoComplete="off" spellCheck={false} />
         </Field>

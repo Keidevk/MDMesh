@@ -18,7 +18,7 @@ export interface ToggleProps
  * #D6DAE1 track alone is 1.40:1 on white, under the 3:1 a control needs.
  */
 export const Toggle = forwardRef<HTMLButtonElement, ToggleProps>(function Toggle(
-  { checked, onChange, showState = true, stateLabels = ['On', 'Off'], className, disabled, onClick, ...rest },
+  { checked, onChange, showState = true, stateLabels = ['Activado', 'Desactivado'], className, disabled, onClick, ...rest },
   ref,
 ) {
   if (import.meta.env.DEV && !rest['aria-label'] && !rest['aria-labelledby']) {

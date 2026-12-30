@@ -27,9 +27,9 @@ function stubServer(answer: (path: string) => { status?: string; message?: strin
 }
 
 function signInWith(login: string, password: string) {
-  fireEvent.change(screen.getByLabelText('Username'), { target: { value: login } });
-  fireEvent.change(screen.getByLabelText('Password'), { target: { value: password } });
-  fireEvent.click(screen.getByRole('button', { name: 'Sign in' }));
+  fireEvent.change(screen.getByLabelText('Usuario'), { target: { value: login } });
+  fireEvent.change(screen.getByLabelText('Contraseña'), { target: { value: password } });
+  fireEvent.click(screen.getByRole('button', { name: 'Iniciar sesión' }));
 }
 
 afterEach(() => {
@@ -45,7 +45,7 @@ describe('Sign in', () => {
     signInWith('admin', 'guess');
 
     const alert = await screen.findByRole('alert');
-    expect(alert.textContent).toBe('Too many failed sign-ins. Wait a few minutes, then try again.');
+    expect(alert.textContent).toBe('Demasiados intentos fallidos de inicio de sesión. Espera unos minutos y vuelve a intentarlo.');
   });
 
   it('says the same for an HTTP 429', async () => {
@@ -54,7 +54,7 @@ describe('Sign in', () => {
 
     signInWith('admin', 'guess');
 
-    expect((await screen.findByRole('alert')).textContent).toMatch(/^Too many failed sign-ins\./);
+    expect((await screen.findByRole('alert')).textContent).toMatch(/^Demasiados intentos fallidos de inicio de sesión\./);
   });
 
   it('still says "Wrong username or password." for any other refusal', async () => {
@@ -63,7 +63,7 @@ describe('Sign in', () => {
 
     signInWith('admin', 'wrong');
 
-    expect((await screen.findByRole('alert')).textContent).toBe('Wrong username or password.');
+    expect((await screen.findByRole('alert')).textContent).toBe('Usuario o contraseña incorrectos.');
   });
 });
 
@@ -98,15 +98,15 @@ describe('Set password', () => {
           : {},
     );
     renderFlagged();
-    await screen.findByLabelText('New password');
-    fireEvent.change(screen.getByLabelText('New password'), { target: { value: 'long-enough-1' } });
-    fireEvent.change(screen.getByLabelText('Type it again'), { target: { value: 'long-enough-1' } });
-    fireEvent.click(screen.getByRole('button', { name: /Set password/ }));
+    await screen.findByLabelText('Nueva contraseña');
+    fireEvent.change(screen.getByLabelText('Nueva contraseña'), { target: { value: 'long-enough-1' } });
+    fireEvent.change(screen.getByLabelText('Escríbela de nuevo'), { target: { value: 'long-enough-1' } });
+    fireEvent.click(screen.getByRole('button', { name: /Establecer contraseña/ }));
 
     await waitFor(() =>
-      expect(screen.getByRole('status').textContent).toBe('That password change expired. Sign in again to set your password.'),
+      expect(screen.getByRole('status').textContent).toBe('Ese cambio de contraseña caducó. Inicia sesión de nuevo para establecer tu contraseña.'),
     );
-    expect(screen.getByRole('button', { name: 'Sign in' })).toBeTruthy();
+    expect(screen.getByRole('button', { name: 'Iniciar sesión' })).toBeTruthy();
   });
 });
 
@@ -115,13 +115,13 @@ describe('Change password (Settings)', () => {
     stubServer((p) => (p.includes('/private/users/current') ? { status: 'ERROR', message: 'error.auth.too.many.attempts' } : {}));
     renderInConsole(<ChangePasswordModal open user={{ id: 12, login: 'admin' }} onClose={() => {}} />, { path: '/settings' });
 
-    fireEvent.change(await screen.findByLabelText('Current password'), { target: { value: 'guess-one' } });
-    fireEvent.change(screen.getByLabelText('New password'), { target: { value: 'long-enough-1' } });
-    fireEvent.change(screen.getByLabelText('Type it again'), { target: { value: 'long-enough-1' } });
-    fireEvent.click(screen.getByRole('button', { name: 'Change password' }));
+    fireEvent.change(await screen.findByLabelText('Contraseña actual'), { target: { value: 'guess-one' } });
+    fireEvent.change(screen.getByLabelText('Nueva contraseña'), { target: { value: 'long-enough-1' } });
+    fireEvent.change(screen.getByLabelText('Escríbela de nuevo'), { target: { value: 'long-enough-1' } });
+    fireEvent.click(screen.getByRole('button', { name: 'Cambiar contraseña' }));
 
     await waitFor(() =>
-      expect(screen.getByText('Too many failed sign-ins. Wait a few minutes, then try again.')).toBeTruthy(),
+      expect(screen.getByText('Demasiados intentos fallidos de inicio de sesión. Espera unos minutos y vuelve a intentarlo.')).toBeTruthy(),
     );
   });
 });

@@ -16,7 +16,7 @@ import './AppShell.css';
 function PageSkeleton() {
   return (
     <div className="v2-pageskel" role="status">
-      <span className="v2-visually-hidden">Loading page…</span>
+      <span className="v2-visually-hidden">Cargando página…</span>
       <Skeleton width="180px" height="title" />
       <div className="v2-pageskel__card">
         <SkeletonRows count={6} />
@@ -142,7 +142,7 @@ export function AppShell() {
       <WhatsNewProvider>
         <div className="v2-shell">
           <a href="#v2-main" className="v2-skip" inert={(mobile && open) || undefined} onClick={skip}>
-            Skip to content
+            Saltar al contenido
           </a>
           <div
             ref={drawerRef}
@@ -161,7 +161,7 @@ export function AppShell() {
                 <IconButton
                   ref={menuRef}
                   size="md"
-                  label={open ? 'Close navigation' : 'Open navigation'}
+                  label={open ? 'Cerrar navegación' : 'Abrir navegación'}
                   aria-expanded={open}
                   aria-controls="v2-sidebar"
                   onClick={() => setOpen((v) => !v)}

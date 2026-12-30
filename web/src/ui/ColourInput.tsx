@@ -27,7 +27,7 @@ export function ColourInput({
   value,
   onChange,
   allowReset = true,
-  defaultLabel = 'Default',
+  defaultLabel = 'Predeterminado',
   disabled,
   className,
   'aria-labelledby': labelledBy,
@@ -69,7 +69,7 @@ export function ColourInput({
       />
       {allowReset && hex ? (
         <Button variant="ghost" size="sm" disabled={disabled} onClick={() => onChange(null)}>
-          Reset
+          Restablecer
         </Button>
       ) : null}
     </span>

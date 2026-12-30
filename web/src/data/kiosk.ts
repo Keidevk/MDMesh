@@ -13,9 +13,9 @@ const PIN_FIELD = CONFIG_FIELDS.find((f) => f.key === 'password');
 /** The exit PIN's help, its one line and its longer explanation, for tooltips beside a PIN field. */
 export const EXIT_PIN_HELP = [PIN_FIELD?.help, PIN_FIELD?.more].filter(Boolean).join(' ') || undefined;
 /** Placeholder of an exit-PIN input that may stay empty. */
-export const EXIT_PIN_PLACEHOLDER = 'Empty: no exit on the device (agent 0.3.6+)';
+export const EXIT_PIN_PLACEHOLDER = 'Vacío: sin salida en el dispositivo (agente 0.3.6+)';
 /** What a kiosk without an exit PIN means on the device, by agent version. */
-export const NO_PIN_MEANS = 'agents before 0.3.6 let anyone leave the kiosk; 0.3.6 and later have no exit on the device';
+export const NO_PIN_MEANS = 'los agentes anteriores a 0.3.6 permiten que cualquiera salga del kiosco; 0.3.6 y posteriores no tienen salida en el dispositivo';
 
 export type KioskChoice = {
   mode: 'launcher' | 'single';
@@ -156,9 +156,9 @@ export function configuredKioskCommand(k: ConfiguredKiosk): string {
 
 /** "Pinned to Signage Player" / "Launcher grid with 3 apps": what the configured kiosk shows. */
 export function configuredKioskSummary(k: ConfiguredKiosk): string {
-  if (k.payload.mode === 'single') return `Pinned to ${k.apps[0]?.name ?? k.payload.pinPackage}`;
+  if (k.payload.mode === 'single') return `Fijado en ${k.apps[0]?.name ?? k.payload.pinPackage}`;
   const n = k.apps.length;
-  return `Launcher grid with ${n} app${n === 1 ? '' : 's'}`;
+  return `Cuadrícula del lanzador con ${n} ${n === 1 ? 'aplicación' : 'aplicaciones'}`;
 }
 
 const OPEN = new Set(['pending', 'delivered', 'accepted']);

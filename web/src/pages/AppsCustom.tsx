@@ -153,9 +153,9 @@ export function AppsCustom({
       return;
     }
     if (!f.name.toLowerCase().endsWith('.apk')) {
-      toast.push('err', 'Not an APK', 'Drop an .apk, .xapk, .apks, .apkm or .zip file.');
+      toast.push('err', 'No es un APK', 'Suelta un archivo .apk, .xapk, .apks, .apkm o .zip.');
       setBundle(null);
-      setFile({ name: f.name, size: f.size, read: false, error: 'Not an Android app. Choose an .apk or a split bundle.' });
+      setFile({ name: f.name, size: f.size, read: false, error: 'No es una aplicación de Android. Elige un .apk o un paquete dividido.' });
       return;
     }
     setBundle(null);
@@ -191,29 +191,29 @@ export function AppsCustom({
               });
               setSavedAppId(saved.id); // enables the deploy dialog's "Add to a configuration"
               onLibraryChanged();
-              toast.push('ok', 'APK ready', 'Hosted, added to your Library — review and deploy.');
+              toast.push('ok', 'APK listo', 'Alojado y agregado a tu Biblioteca — revisa y despliega.');
             } catch {
               // Most likely it's already in the Library (same package+version). Reuse that entry so it stays
               // assignable to a configuration instead of silently dropping it (#60: never a second row).
               const existing = (await listApplications(fd.pkg).catch(() => [])).find((a) => a.pkg === fd.pkg);
               if (existing?.id) {
                 setSavedAppId(existing.id);
-                toast.push('ok', 'APK ready', 'Already in your Library — review and deploy.');
+                toast.push('ok', 'APK listo', 'Ya está en tu Biblioteca — revisa y despliega.');
               } else {
-                toast.push('ok', 'APK ready', 'Hosted — review and deploy. (Could not add to Library.)');
+                toast.push('ok', 'APK listo', 'Alojado — revisa y despliega. (No se pudo agregar a la Biblioteca.)');
               }
             }
           } else {
-            toast.push('ok', 'APK ready', 'Details filled in — review and deploy.');
+            toast.push('ok', 'APK listo', 'Datos completados — revisa y despliega.');
           }
         } else {
-          toast.push('ok', 'Details extracted', 'Couldn’t host the file — paste a URL to deploy.');
+          toast.push('ok', 'Datos extraídos', 'No se pudo alojar el archivo — pega una URL para desplegar.');
         }
       } catch {
-        toast.push('ok', 'Details extracted', 'Couldn’t host the file — paste a URL to deploy.');
+        toast.push('ok', 'Datos extraídos', 'No se pudo alojar el archivo — pega una URL para desplegar.');
       }
     } catch (e) {
-      toast.push('err', 'Upload failed', errorText(e));
+      toast.push('err', 'No se pudo subir', errorText(e));
       setFile(null);
     } finally {
       setUploading(false);
@@ -260,10 +260,10 @@ export function AppsCustom({
           // Non-fatal: still deployable via push-now; may already be in the Library.
         }
       }
-      const splits = `${b.parts.length} split${b.parts.length === 1 ? '' : 's'} hosted`;
-      toast.push('ok', 'Bundle ready', canAdd ? `${splits} — added to your Library.` : `${splits}.`);
+      const splits = `${b.parts.length} parte${b.parts.length === 1 ? '' : 's'} alojada${b.parts.length === 1 ? '' : 's'}`;
+      toast.push('ok', 'Paquete listo', canAdd ? `${splits} — se agregó a tu Biblioteca.` : `${splits}.`);
     } catch (e) {
-      toast.push('err', 'Bundle upload failed', bundleErrorText(e));
+      toast.push('err', 'No se pudo subir el paquete', bundleErrorText(e));
       setFile(null);
     } finally {
       setUploading(false);
@@ -274,11 +274,11 @@ export function AppsCustom({
   function checkedSha(): string | undefined | null {
     setShaTouched(true);
     if (shaInvalid) {
-      toast.push('err', 'Invalid SHA-256', 'Enter the APK’s SHA-256 as 64 hex characters.');
+      toast.push('err', 'SHA-256 no válido', 'Ingresa el SHA-256 del APK como 64 caracteres hexadecimales.');
       return null;
     }
     if (shaMissing) {
-      toast.push('err', 'SHA-256 required', 'This APK isn’t hosted by Celluclock: enter its SHA-256 so devices can verify it, or upload the file.');
+      toast.push('err', 'SHA-256 requerido', 'Celluclock no aloja este APK: ingresa su SHA-256 para que los dispositivos puedan verificarlo o sube el archivo.');
       return null;
     }
     return shaTrim ? shaTrim.toLowerCase() : undefined;
@@ -288,7 +288,7 @@ export function AppsCustom({
   function subjectFor(applicationId: number | undefined, checked: string | undefined): DeploySubject {
     if (bundle) {
       return {
-        label: name.trim() || bundle.name || 'Split bundle',
+        label: name.trim() || bundle.name || 'Paquete dividido',
         packageName: pkg.trim() || bundle.packageName,
         url: '', // no single URL for a bundle; parts carry the hosted splits
         versionCode: vc ? Number(vc) : bundle.versionCode,
@@ -297,7 +297,7 @@ export function AppsCustom({
       };
     }
     return {
-      label: name.trim() || 'Custom APK',
+      label: name.trim() || 'APK personalizado',
       packageName: pkg.trim(),
       url: effectiveUrl,
       versionCode: vc ? Number(vc) : undefined,
@@ -310,7 +310,7 @@ export function AppsCustom({
   function validateDeploy(): { sha: string | undefined } | null {
     if (bundle) return { sha: undefined };
     if (!effectiveUrl || !pkg.trim()) {
-      toast.push('err', 'Missing fields', 'APK URL and package name are required.');
+      toast.push('err', 'Faltan campos', 'La URL del APK y el nombre del paquete son obligatorios.');
       return null;
     }
     const checked = checkedSha();
@@ -323,7 +323,7 @@ export function AppsCustom({
   async function saveToLibrary(): Promise<number | undefined> {
     if (savedAppId) return savedAppId;
     if (!pkg.trim() || (!effectiveUrl && !isMultiPart)) {
-      toast.push('err', 'Missing fields', 'A package name and an APK URL (or a bundle) are required to add it to your Library.');
+      toast.push('err', 'Faltan campos', 'Se requieren un nombre de paquete y una URL de APK (o un paquete) para agregarlo a tu Biblioteca.');
       return undefined;
     }
     const checked = isMultiPart ? undefined : checkedSha();
@@ -345,16 +345,16 @@ export function AppsCustom({
       });
       setSavedAppId(saved.id);
       onLibraryChanged();
-      toast.push('ok', 'Added to Library', `${name.trim() || pkg.trim()} is in your Library — now assignable to a configuration.`);
+      toast.push('ok', 'Agregada a la Biblioteca', `${name.trim() || pkg.trim()} está en tu Biblioteca — ahora se puede asignar a una configuración.`);
       return saved.id;
     } catch (e) {
       const existing = (await listApplications(pkg.trim()).catch(() => [])).find((a) => a.pkg === pkg.trim());
       if (existing?.id) {
         setSavedAppId(existing.id);
-        toast.push('ok', 'Already in Library', 'This app is already in your Library — you can assign it to a configuration.');
+        toast.push('ok', 'Ya está en la Biblioteca', 'Esta aplicación ya está en tu Biblioteca — puedes asignarla a una configuración.');
         return existing.id;
       }
-      toast.push('err', 'Could not add to Library', e instanceof Error ? e.message : 'The server rejected the save.');
+      toast.push('err', 'No se pudo agregar a la Biblioteca', e instanceof Error ? e.message : 'El servidor rechazó el guardado.');
       return undefined;
     } finally {
       setSavingToLibrary(false);
@@ -371,21 +371,21 @@ export function AppsCustom({
 
   const chooseAnother = (choose: () => void) => (
     <Button size="md" disabled={uploading} onClick={choose}>
-      Choose another file
+      Elegir otro archivo
     </Button>
   );
 
   const fileDetail = file
     ? [
-        'Read successfully',
-        bundle ? `split bundle with ${bundle.parts.length} part${bundle.parts.length === 1 ? '' : 's'}` : 'APK',
+        'Leído correctamente',
+        bundle ? `paquete dividido con ${bundle.parts.length} parte${bundle.parts.length === 1 ? '' : 's'}` : 'APK',
         formatBytes(file.size),
       ]
         .filter(Boolean)
         .join(' · ')
     : '';
 
-  const versionText = [version, vc ? `(code ${vc})` : ''].filter(Boolean).join(' ') || '—';
+  const versionText = [version, vc ? `(código ${vc})` : ''].filter(Boolean).join(' ') || '—';
   const saved = !!savedAppId;
   const addDisabled = uploading || savingToLibrary || saved || !pkg.trim() || !hasInstallable;
   const deployDisabled = uploading || savingToLibrary || !hasSource;
@@ -399,21 +399,21 @@ export function AppsCustom({
           <Card as="section" gap={16} className="v2-apps-custom__main" aria-labelledby={headId}>
             <CardHeader
               titleId={headId}
-              title="Add your own app"
+              title="Agrega tu propia aplicación"
               className="v2-apps-custom__head"
-              actions={<Stepper steps={['File', 'Check details', 'Add']} current={step} />}
+              actions={<Stepper steps={['Archivo', 'Revisar datos', 'Agregar']} current={step} />}
             />
 
             {canUpload ? (
               <Segmented<Mode>
-                aria-label="Where the app comes from"
+                aria-label="De dónde viene la aplicación"
                 className="v2-apps-custom__mode"
                 value={mode}
                 onChange={switchMode}
                 disabled={uploading || savingToLibrary}
                 options={[
-                  { value: 'upload', label: 'Upload a file' },
-                  { value: 'link', label: 'Use a link' },
+                  { value: 'upload', label: 'Subir un archivo' },
+                  { value: 'link', label: 'Usar un enlace' },
                 ]}
               />
             ) : null}
@@ -424,10 +424,10 @@ export function AppsCustom({
                   accept={FILE_ACCEPT}
                   onFile={(f) => void onFile(f)}
                   busy={uploading}
-                  busyLabel={`Reading ${file?.name ?? 'the file'}…`}
-                  title="Drop an APK or a split bundle here, or choose one"
-                  hint="Celluclock reads the package name, version and checksum from the file."
-                  buttonLabel="Choose a file"
+                  busyLabel={`Leyendo ${file?.name ?? 'el archivo'}…`}
+                  title="Suelta un APK o un paquete dividido aquí, o elige uno"
+                  hint="Celluclock lee el nombre del paquete, la versión y la suma de verificación del archivo."
+                  buttonLabel="Elegir un archivo"
                   result={
                     file
                       ? (choose) =>
@@ -442,9 +442,9 @@ export function AppsCustom({
                 {hostFailed ? (
                   <Callout tone="warn" icon={<IconWarning size={16} />}>
                     <span className="v2-apps-calloutline">
-                      Celluclock read the file but couldn’t host it. Use a link to the APK to deploy it.
+                      Celluclock leyó el archivo pero no pudo alojarlo. Usa un enlace al APK para desplegarlo.
                       <Button size="sm" onClick={() => switchMode('link')}>
-                        Use a link
+                        Usar un enlace
                       </Button>
                     </span>
                   </Callout>
@@ -457,8 +457,8 @@ export function AppsCustom({
                 {mode === 'link' ? (
                   <Field
                     className="v2-apps-custom__wide"
-                    label="Link to the APK"
-                    help="Devices download the file from this address, so it must be reachable from them."
+                    label="Enlace al APK"
+                    help="Los dispositivos descargan el archivo desde esta dirección, así que debe ser accesible desde ellos."
                   >
                     <Input
                       type="url"
@@ -472,10 +472,10 @@ export function AppsCustom({
                     />
                   </Field>
                 ) : null}
-                <Field label="Display name" help={saved ? 'In the library under this name.' : 'What admins see in Celluclock.'}>
-                  <Input value={name} readOnly={saved} onChange={(e) => setName(e.target.value)} placeholder={pkg || 'Optional'} />
+                <Field label="Nombre visible" help={saved ? 'En la biblioteca con este nombre.' : 'Lo que ven los administradores en Celluclock.'}>
+                  <Input value={name} readOnly={saved} onChange={(e) => setName(e.target.value)} placeholder={pkg || 'Opcional'} />
                 </Field>
-                <Field label="Package name" help={pkgFromFile ? 'Read from the file.' : 'Required, e.g. com.example.app.'}>
+                <Field label="Nombre del paquete" help={pkgFromFile ? 'Leído del archivo.' : 'Obligatorio, p. ej. com.example.app.'}>
                   <Input
                     mono
                     value={pkg}
@@ -486,40 +486,40 @@ export function AppsCustom({
                   />
                 </Field>
                 {mode === 'upload' ? (
-                  <Field label="Version" help="Read from the file.">
+                  <Field label="Versión" help="Leído del archivo.">
                     <Input mono value={versionText} readOnly />
                   </Field>
                 ) : (
-                  <Field label="Version code" help="Optional. The versionCode from the app’s manifest.">
+                  <Field label="Código de versión" help="Opcional. El versionCode del manifiesto de la aplicación.">
                     <Input mono type="number" inputMode="numeric" value={vc} readOnly={saved} onChange={(e) => setVc(e.target.value)} />
                   </Field>
                 )}
                 {mode === 'upload' ? (
                   <Field
-                    label="SHA-256 checksum"
+                    label="Suma de verificación SHA-256"
                     helpTone="ok"
-                    help={bundle ? '✓ Worked out for each part of the bundle.' : '✓ Worked out by Celluclock, which hosts the file.'}
+                    help={bundle ? '✓ Calculada para cada parte del paquete.' : '✓ Calculada por Celluclock, que aloja el archivo.'}
                   >
                     <Input
-                      value={bundle ? `${bundle.parts.length} part${bundle.parts.length === 1 ? '' : 's'}, one checksum each` : 'Worked out by Celluclock'}
+                      value={bundle ? `${bundle.parts.length} parte${bundle.parts.length === 1 ? '' : 's'}, una suma de verificación por parte` : 'Calculada por Celluclock'}
                       readOnly
                     />
                   </Field>
                 ) : (
                   <Field
-                    label="SHA-256 checksum"
+                    label="Suma de verificación SHA-256"
                     help={
                       externalUrl
-                        ? 'Required: devices check the download against it. 64 hex characters.'
+                        ? 'Obligatoria: los dispositivos verifican la descarga con ella. 64 caracteres hexadecimales.'
                         : effectiveUrl
-                          ? 'Not needed: Celluclock hosts this file and works it out itself.'
-                          : '64 hex characters. Devices check the download against it.'
+                          ? 'No hace falta: Celluclock aloja este archivo y la calcula por su cuenta.'
+                          : '64 caracteres hexadecimales. Los dispositivos verifican la descarga con ella.'
                     }
                     error={
                       shaTouched && shaInvalid
-                        ? 'Enter the SHA-256 as 64 hex characters (0-9, a-f).'
+                        ? 'Ingresa el SHA-256 como 64 caracteres hexadecimales (0-9, a-f).'
                         : shaTouched && shaMissing
-                          ? 'Enter the checksum, or upload the file instead.'
+                          ? 'Ingresa la suma de verificación o, en su lugar, sube el archivo.'
                           : undefined
                     }
                   >
@@ -546,27 +546,27 @@ export function AppsCustom({
                   disabled={addDisabled}
                   onClick={() => void saveToLibrary()}
                 >
-                  {saved ? 'In library' : savingToLibrary ? 'Adding…' : 'Add to library'}
+                  {saved ? 'En la biblioteca' : savingToLibrary ? 'Agregando…' : 'Agregar a la biblioteca'}
                 </Button>
               ) : null}
               {onDeploy ? (
                 <Button size="lg" icon={<IconDownload size={16} />} disabled={deployDisabled} onClick={() => void addAndDeploy()}>
-                  {saved || !canAdd ? 'Deploy' : 'Add and deploy'}
+                  {saved || !canAdd ? 'Desplegar' : 'Agregar y desplegar'}
                 </Button>
               ) : null}
               <span className="v2-apps-custom__hint">
                 {saved
-                  ? 'It’s in the library. Nothing reaches devices until it is deployed or added to a configuration.'
-                  : 'Nothing reaches devices until it is deployed or added to a configuration.'}
+                  ? 'Está en la biblioteca. Nada llega a los dispositivos hasta que se despliegue o se agregue a una configuración.'
+                  : 'Nada llega a los dispositivos hasta que se despliegue o se agregue a una configuración.'}
               </span>
             </div>
           </Card>
         </GridCell>
 
         <GridCell span={4}>
-          <aside className="v2-apps-custom__side" aria-label="Help">
+          <aside className="v2-apps-custom__side" aria-label="Ayuda">
             <Card gap={12}>
-              <CardHeader title="Files Celluclock can read" />
+              <CardHeader title="Archivos que Celluclock puede leer" />
               <div className="v2-apps-sidecard__exts">
                 {FILE_EXTS.map((e) => (
                   <Badge key={e} tone="neutral" size="md" square mono>
@@ -574,24 +574,24 @@ export function AppsCustom({
                   </Badge>
                 ))}
               </div>
-              <p className="v2-apps-sidecard__text">Split bundles are unpacked on the server. Devices install every part together.</p>
+              <p className="v2-apps-sidecard__text">Los paquetes divididos se descomprimen en el servidor. Los dispositivos instalan todas las partes juntas.</p>
             </Card>
             <Card gap={12}>
-              <CardHeader title="Using a link" />
+              <CardHeader title="Usar un enlace" />
               <p className="v2-apps-sidecard__text">
-                Devices download the file themselves. You’ll need its SHA-256 checksum so they can check the download wasn’t
-                changed.
+                Los dispositivos descargan el archivo por su cuenta. Necesitarás su suma de verificación SHA-256 para que puedan comprobar que la descarga no fue
+                modificada.
               </p>
             </Card>
             <Card gap={12}>
-              <CardHeader title="Need an APK?" />
+              <CardHeader title="¿Necesitas un APK?" />
               <p className="v2-apps-sidecard__text">
-                Search a mirror for the package name. Only use files whose signature matches the developer’s.
+                Busca el nombre del paquete en un espejo. Usa solo archivos cuya firma coincida con la del desarrollador.
               </p>
               <Input
                 size="sm"
-                aria-label="Search a mirror for"
-                placeholder={pkg || 'App or package name'}
+                aria-label="Buscar en un espejo"
+                placeholder={pkg || 'Nombre de la aplicación o del paquete'}
                 value={query}
                 onChange={(e) => setQuery(e.target.value)}
               />

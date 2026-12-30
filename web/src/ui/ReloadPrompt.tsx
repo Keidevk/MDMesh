@@ -26,20 +26,20 @@ export function ReloadPrompt() {
     <Notice
       tone="idle"
       icon={<IconSync size={16} />}
-      aria-label="New console version"
+      aria-label="Nueva versión de la consola"
       action={
         <>
           <Button variant="primary" size="sm" onClick={() => window.location.reload()}>
-            Reload
+            Recargar
           </Button>
           <Button variant="ghost" size="sm" onClick={() => setDismissed(true)}>
-            Later
+            Más tarde
           </Button>
         </>
       }
     >
       <span>
-        Console <b className="v2-mono">v{live}</b> is live. Reload to load it.
+        La consola <b className="v2-mono">v{live}</b> ya está disponible. Recarga para cargarla.
       </span>
     </Notice>
   );

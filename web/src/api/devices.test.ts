@@ -36,16 +36,16 @@ describe('bulkDeletePartial', () => {
 describe('bulkErrorText', () => {
   it('words the server keys a bulk change can answer', () => {
     expect(bulkErrorText(new ApiError('error.permission.denied', 'ERROR', 200))).toBe(
-      'You can’t change one or more of these devices, so nothing was changed.',
+      'No puedes cambiar uno o más de estos dispositivos, así que no se realizó ningún cambio.',
     );
   });
 
   it('names the configuration as a cause when the change is to a configuration', () => {
     expect(bulkErrorText(new ApiError('error.permission.denied', 'ERROR', 200), 'configuration')).toBe(
-      'You can’t change one or more of these devices, or use this configuration, so nothing was changed.',
+      'No puedes cambiar uno o más de estos dispositivos ni usar esta configuración, así que no se realizó ningún cambio.',
     );
     expect(bulkErrorText(new ApiError('error.device.configuration.required', 'ERROR', 200), 'configuration')).toBe(
-      'Choose a configuration to move the devices to.',
+      'Elige una configuración a la cual mover los dispositivos.',
     );
   });
 

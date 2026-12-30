@@ -55,8 +55,8 @@ describe('LocationMap', () => {
     const { container } = render(<LocationMap fixes={FIXES} label="Map" />);
     const zoomIn = container.querySelector('a.leaflet-control-zoom-in')!;
     const zoomOut = container.querySelector('a.leaflet-control-zoom-out')!;
-    expect(zoomIn.getAttribute('aria-label')).toBe('Zoom in');
-    expect(zoomOut.getAttribute('aria-label')).toBe('Zoom out');
+    expect(zoomIn.getAttribute('aria-label')).toBe('Acercar');
+    expect(zoomOut.getAttribute('aria-label')).toBe('Alejar');
     expect(zoomIn.querySelector('svg path')?.getAttribute('d')).toBe('M8 2.5v11M2.5 8h11');
     expect(zoomOut.querySelector('svg path')?.getAttribute('d')).toBe('M2.5 8h11');
     const credit = container.querySelector('.leaflet-control-attribution')!;
@@ -90,6 +90,6 @@ describe('LocationMap', () => {
     const outer = container.firstElementChild!;
     expect(outer.classList.contains('x')).toBe(true);
     expect(outer.querySelector('[role=region]')).not.toBeNull();
-    expect(outer.querySelector('ul[aria-label="Map key"]')).not.toBeNull();
+    expect(outer.querySelector('ul[aria-label="Referencia del mapa"]')).not.toBeNull();
   });
 });

@@ -28,8 +28,8 @@ export const ISSUE_ORDER: ReadonlyArray<IssueKind> = ['failed', 'outOfSync', 'ag
 export function issueKind(v: SyncVerdict | null | undefined): IssueKind | null {
   if (!v) return null;
   if (v.tone === 'alert') return 'failed';
-  if (v.label === 'Out of sync') return 'outOfSync';
-  if (v.label === 'Agent too old') return 'agentTooOld';
+  if (v.label === 'Desincronizado') return 'outOfSync';
+  if (v.label === 'Agente desactualizado') return 'agentTooOld';
   if (v.label === SOME_DEFERRED_LABEL) return 'deferred';
   if (v.label === DEVICE_RESET_LABEL) return 'reset';
   return null;
@@ -41,11 +41,11 @@ export function isConfigIssue(v: SyncVerdict | null | undefined): boolean {
 
 /** Why a device needs attention, in the same words on every page. */
 export const ISSUE_REASON: Record<IssueKind, string> = {
-  failed: 'Configuration failed to apply',
-  outOfSync: 'Configuration out of sync',
-  agentTooOld: 'Agent too old for configuration sync',
-  deferred: 'Some settings deferred',
-  reset: 'Configuration out of date on the device',
+  failed: 'Error al aplicar la configuración',
+  outOfSync: 'Configuración desincronizada',
+  agentTooOld: 'Agente desactualizado para sincronizar la configuración',
+  deferred: 'Algunos ajustes diferidos',
+  reset: 'Configuración desactualizada en el dispositivo',
 };
 
 export const ISSUE_TONE: Record<IssueKind, 'alert' | 'warn'> = {

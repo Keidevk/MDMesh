@@ -66,16 +66,16 @@ function Row({ label, children }: { label?: string; children: ReactNode }) {
 }
 
 function Boom(): ReactNode {
-  throw new Error('Demo crash: this page threw while rendering.');
+  throw new Error('Fallo de demostración: esta página falló al renderizarse.');
 }
 
 const MENU: MenuEntry[] = [
-  { key: 'lock', label: 'Lock', icon: <Icons.IconLock size={15} />, onSelect: () => {} },
-  { key: 'ring', label: 'Ring', icon: <Icons.IconRing size={15} />, onSelect: () => {} },
-  { key: 'cfg', label: 'Change configuration', icon: <Icons.IconSliders />, onSelect: () => {} },
-  { key: 'off', label: 'Exit kiosk', icon: <Icons.IconExitKiosk size={15} />, onSelect: () => {}, disabled: true },
+  { key: 'lock', label: 'Bloquear', icon: <Icons.IconLock size={15} />, onSelect: () => {} },
+  { key: 'ring', label: 'Hacer sonar', icon: <Icons.IconRing size={15} />, onSelect: () => {} },
+  { key: 'cfg', label: 'Cambiar configuración', icon: <Icons.IconSliders />, onSelect: () => {} },
+  { key: 'off', label: 'Salir del kiosco', icon: <Icons.IconExitKiosk size={15} />, onSelect: () => {}, disabled: true },
   'separator',
-  { key: 'del', label: 'Delete', icon: <Icons.IconTrash />, onSelect: () => {}, danger: true },
+  { key: 'del', label: 'Eliminar', icon: <Icons.IconTrash />, onSelect: () => {}, danger: true },
 ];
 
 export function GalleryMore() {
@@ -95,74 +95,74 @@ export function GalleryMore() {
     <>
       <Section
         id="menu"
-        title="Menu"
+        title="Menú"
         note={
-          'Enter / Space / ArrowDown open, arrows and type-ahead move, Esc closes and returns focus. Each action shows in ' +
-          'one place per surface: the primary and up to two safe secondaries are buttons, the rest go in the “…”, ' +
-          'destructive last after a separator. A menu of one safe item is a button instead; a lone destructive one ' +
-          '(a card’s or row’s Delete) stays in the “…”. ' +
-          'A header that sums up a panel repeats only its most used actions; its “…” ends with “All actions →”. ' +
-          'Choosing an item returns focus to the trigger (a dialog it opens returns it there too); an item that ' +
-          'moves focus itself, such as “All actions →” to its card, sets movesFocus.'
+          'Enter / Espacio / Flecha abajo abren; las flechas y el type-ahead mueven; Esc cierra y devuelve el foco. Cada acción aparece en ' +
+          'un solo lugar por superficie: la principal y hasta dos secundarias seguras son botones, el resto va en “…”, ' +
+          'las destructivas al final después de un separador. Un menú con un solo elemento seguro es un botón; uno destructivo único ' +
+          '(el Eliminar de una tarjeta o fila) se queda en “…”. ' +
+          'Un encabezado que resume un panel repite solo sus acciones más usadas; su “…” termina con “Todas las acciones →”. ' +
+          'Elegir un elemento devuelve el foco al disparador (un diálogo que abre también lo devuelve ahí); un elemento que ' +
+          'mueve el foco por sí mismo, como “Todas las acciones →” a su tarjeta, establece movesFocus.'
         }
       >
         <Row label="icon md / sm">
-          <Menu label="More actions for KSK-0151" items={MENU} />
-          <Menu label="More for Cafeteria Signage" iconSize="sm" items={MENU} />
+          <Menu label="Más acciones para KSK-0151" items={MENU} />
+          <Menu label="Más para Cartelera de cafetería" iconSize="sm" items={MENU} />
         </Row>
-        <Row label="button">
-          <Menu label="More actions" trigger="button" items={MENU} />
-          <Menu label="Actions" trigger="button" buttonText="Actions" buttonSize="md" items={MENU} align="start" />
+        <Row label="botón">
+          <Menu label="Más acciones" trigger="button" items={MENU} />
+          <Menu label="Acciones" trigger="button" buttonText="Acciones" buttonSize="md" items={MENU} align="start" />
         </Row>
       </Section>
 
       <Card padding="list" clip aria-labelledby="gal-pager-h">
         <CardHeader inset title="BulkSelectionBar, Pagination" titleId="gal-pager-h" actions={<CountMeta shown={6} total={14} to="/devices" />} />
         <BulkSelectionBar count={selected} total={248} onSelectAll={() => setSelected(248)} onClear={() => setSelected(0)}>
-          <Button icon={<Icons.IconPlay />}>Run action</Button>
-          <Button icon={<Icons.IconSliders />}>Change configuration</Button>
+          <Button icon={<Icons.IconPlay />}>Ejecutar acción</Button>
+          <Button icon={<Icons.IconSliders />}>Cambiar configuración</Button>
           <Button variant="danger" icon={<Icons.IconTrash />}>
-            Delete
+            Eliminar
           </Button>
         </BulkSelectionBar>
         <div style={{ padding: '16px' }} className="gal-sub">
-          (table rows)
+          (filas de tabla)
         </div>
-        <Pagination page={page} pageSize={size} total={248} onPageChange={setPage} pageSizeOptions={[10, 50, 100]} onPageSizeChange={setSize} noun="devices" />
+        <Pagination page={page} pageSize={size} total={248} onPageChange={setPage} pageSizeOptions={[10, 50, 100]} onPageSizeChange={setSize} noun="dispositivos" />
       </Card>
       <BulkSelectionBar variant="standalone" count={2} onClear={() => {}}>
-        <Button icon={<Icons.IconPlay />}>Run action</Button>
+        <Button icon={<Icons.IconPlay />}>Ejecutar acción</Button>
       </BulkSelectionBar>
-      <Pagination variant="plain" page={1} pageSize={9} total={248} onPageChange={() => {}} suffix="· needs attention first" />
+      <Pagination variant="plain" page={1} pageSize={9} total={248} onPageChange={() => {}} suffix="· primero los que requieren atención" />
       <ShowMore onClick={() => {}} />
 
-      <Section id="devcells" title="Device cells" note="DeviceIdentity, PresenceStatus, ConfigSync, BatteryBar.">
-        <Row label="row">
-          <DeviceIdentity to="/devices/101" name="Wayfinding, level 2" number="KSK-0151" kind="kiosk" model="Galaxy Tab A8" />
-          <DeviceIdentity name="Front desk tablet" number="TAB-0220" kind="tablet" model="Lenovo Tab M10" dupCount={2} />
+      <Section id="devcells" title="Celdas de dispositivo" note="DeviceIdentity, PresenceStatus, ConfigSync, BatteryBar.">
+        <Row label="fila">
+          <DeviceIdentity to="/devices/101" name="Orientación, nivel 2" number="KSK-0151" kind="kiosk" model="Galaxy Tab A8" />
+          <DeviceIdentity name="Tableta de recepción" number="TAB-0220" kind="tablet" model="Lenovo Tab M10" dupCount={2} />
         </Row>
-        <Row label="attention / card">
-          <DeviceIdentity variant="attention" name="Warehouse scanner 4" number="TAB-0217" kind="scanner" />
+        <Row label="atención / tarjeta">
+          <DeviceIdentity variant="attention" name="Escáner de almacén 4" number="TAB-0217" kind="scanner" />
           <div style={{ width: 300 }}>
-            <DeviceIdentity variant="card" name="Lobby check-in, Building A with a long name" number="KSK-0142" kind="kiosk" model="Galaxy Tab A8" />
+            <DeviceIdentity variant="card" name="Registro en recepción, Edificio A con un nombre largo" number="KSK-0142" kind="kiosk" model="Galaxy Tab A8" />
           </div>
         </Row>
-        <Row label="presence">
-          <PresenceStatus status="attention" reason="Battery low, not charging" />
-          <PresenceStatus status="online" reason="Kiosk running" />
-          <PresenceStatus status="offline" reason="Last seen on Wi-Fi “WH-North”" />
+        <Row label="presencia">
+          <PresenceStatus status="attention" reason="Batería baja, no está cargando" />
+          <PresenceStatus status="online" reason="Kiosco en ejecución" />
+          <PresenceStatus status="offline" reason="Visto por última vez en Wi-Fi “WH-North”" />
           <div style={{ width: 260 }}>
-            <PresenceStatus layout="inline" status="attention" reason="Agent 0.2.9 out of date and more" />
+            <PresenceStatus layout="inline" status="attention" reason="Agente 0.2.9 desactualizado y más" />
           </div>
         </Row>
-        <Row label="config">
-          <ConfigSync name="Managed Launcher" to="/configurations/2" sync="applyFailed" />
-          <ConfigSync name="Unassigned" sync="noConfiguration" />
+        <Row label="configuración">
+          <ConfigSync name="Launcher administrado" to="/configurations/2" sync="applyFailed" />
+          <ConfigSync name="Sin asignar" sync="noConfiguration" />
           <div style={{ width: 360 }}>
-            <ConfigSync layout="row" name="Background (Agent) Mode" sync="inSync" />
+            <ConfigSync layout="row" name="Modo segundo plano (agente)" sync="inSync" />
           </div>
         </Row>
-        <Row label="battery">
+        <Row label="batería">
           <BatteryBar percent={9} />
           <BatteryBar percent={31} charging />
           <BatteryBar percent={100} />
@@ -172,55 +172,55 @@ export function GalleryMore() {
         </Row>
       </Section>
 
-      <Section id="chips" title="Chip, LinkTabs, Tabs sizes">
+      <Section id="chips" title="Chip, LinkTabs, Tabs: tamaños">
         <Row label="chips">
           <Chip tone="alert" to="/devices?filter=failed">
-            1 config failed
+            1 configuración fallida
           </Chip>
-          <Chip to="/devices?filter=agent">9 agent out of date</Chip>
+          <Chip to="/devices?filter=agent">9 agentes desactualizados</Chip>
           <Chip onClick={() => setPressed((p) => !p)} pressed={pressed}>
-            4 battery low
+            4 con batería baja
           </Chip>
           <Chip tone="outline" onClick={() => {}}>
-            Outline
+            Contorno
           </Chip>
         </Row>
-        <Row label="LinkTabs tab">
+        <Row label="pestaña LinkTabs">
           <LinkTabs
-            aria-label="App source"
+            aria-label="Origen de la aplicación"
             items={[
-              { key: 'lib', to: '/_gallery', label: 'Library', icon: <Icons.IconLibrary />, count: 8, active: true },
-              { key: 'apk', to: '/_gallery?source=custom', label: 'Custom APK', icon: <Icons.IconUpload />, active: false },
+              { key: 'lib', to: '/_gallery', label: 'Biblioteca', icon: <Icons.IconLibrary />, count: 8, active: true },
+              { key: 'apk', to: '/_gallery?source=custom', label: 'APK personalizado', icon: <Icons.IconUpload />, active: false },
               { key: 'fd', to: '/_gallery?source=fdroid', label: 'F-Droid', icon: <Icons.IconAndroid />, active: false },
-              { key: 'play', to: '#', label: 'Play Store', disabled: true, badge: 'Later' },
+              { key: 'play', to: '#', label: 'Play Store', disabled: true, badge: 'Más tarde' },
             ]}
           />
         </Row>
         <Row label="LinkTabs lg">
           <LinkTabs
             size="lg"
-            aria-label="View"
+            aria-label="Vista"
             items={[
-              { key: 't', to: '/_gallery', label: 'Table', icon: <Icons.IconTable />, active: true },
-              { key: 'c', to: '/_gallery?view=cards', label: 'Cards', icon: <Icons.IconCards />, active: false },
+              { key: 't', to: '/_gallery', label: 'Tabla', icon: <Icons.IconTable />, active: true },
+              { key: 'c', to: '/_gallery?view=cards', label: 'Tarjetas', icon: <Icons.IconCards />, active: false },
             ]}
           />
         </Row>
         <Row label="Tabs md">
           <Tabs
             size="md"
-            aria-label="Method"
+            aria-label="Método"
             idBase="gal-method"
             value={qr}
             onChange={setQr}
             items={[
-              { key: 'qr', label: 'QR code' },
+              { key: 'qr', label: 'Código QR' },
               { key: 'token', label: 'Token' },
             ]}
           />
           {/* A tab names the panel it controls (aria-controls), so the demo renders one. */}
           <TabPanel idBase="gal-method" tabKey={qr}>
-            {qr === 'qr' ? 'Scan the code' : 'Type the token'}
+            {qr === 'qr' ? 'Escanea el código' : 'Escribe el token'}
           </TabPanel>
         </Row>
       </Section>
@@ -231,27 +231,27 @@ export function GalleryMore() {
           items={[
             {
               key: 1,
-              device: <DeviceIdentity variant="attention" to="/devices/101" name="Wayfinding, level 2" number="KSK-0151" kind="kiosk" />,
-              reason: 'Configuration failed to apply',
+              device: <DeviceIdentity variant="attention" to="/devices/101" name="Orientación, nivel 2" number="KSK-0151" kind="kiosk" />,
+              reason: 'No se pudo aplicar la configuración',
               tone: 'alert',
               when: <RelativeTime value={now - 3 * min} />,
-              action: <Button size="sm">Retry apply</Button>,
+              action: <Button size="sm">Reintentar aplicar</Button>,
             },
             {
               key: 2,
-              device: <DeviceIdentity variant="attention" name="Courier, route 14" number="PHN-0032" kind="phone" />,
-              reason: 'Agent 0.2.9 is out of date',
+              device: <DeviceIdentity variant="attention" name="Mensajero, ruta 14" number="PHN-0032" kind="phone" />,
+              reason: 'El agente 0.2.9 está desactualizado',
               tone: 'warn',
               when: <RelativeTime value={now - min} />,
-              action: <Button size="sm">Update agent</Button>,
+              action: <Button size="sm">Actualizar agente</Button>,
             },
             {
               key: 3,
-              device: <DeviceIdentity variant="attention" name="Cafeteria menu board" number="KSK-0150" kind="signage" />,
-              reason: 'Offline, never reported config',
+              device: <DeviceIdentity variant="attention" name="Cartelera de menú de cafetería" number="KSK-0150" kind="signage" />,
+              reason: 'Sin conexión, nunca reportó la configuración',
               tone: 'idle',
               when: <RelativeTime value={now - 2 * 24 * 60 * min} />,
-              action: <Button size="sm">Open device</Button>,
+              action: <Button size="sm">Abrir dispositivo</Button>,
             },
           ]}
         />
@@ -259,21 +259,21 @@ export function GalleryMore() {
 
       <Card padding="list" clip aria-labelledby="gal-act-h">
         <CardHeader inset title="ActivityList" titleId="gal-act-h" />
-        <ActivityList aria-label="Recent activity">
-          <ActivityRow icon={<Icons.IconAlert size={15} />} tone="alert" who="KSK-0151" whoTo="/devices/101" what="failed to apply its configuration" detail="USB storage needs device owner" when={<RelativeTime value={now - 3 * min} />} />
-          <ActivityRow icon={<Icons.IconCheck size={15} />} tone="ok" who="KSK-0151" what="synced" detail="Requested by admin" when={<RelativeTime value={now - 3 * min} />} />
-          <ActivityRow icon={<Icons.IconBattery />} tone="warn" who="TAB-0217" what="reported low battery" detail="9%" when={<RelativeTime value={now - 4 * min} />} />
-          <ActivityRow icon={<Icons.IconNetwork />} tone="idle" who="PHN-0031" what="changed network" detail="Wi-Fi to mobile data" when={<RelativeTime value={now - 52 * min} />} />
+        <ActivityList aria-label="Actividad reciente">
+          <ActivityRow icon={<Icons.IconAlert size={15} />} tone="alert" who="KSK-0151" whoTo="/devices/101" what="no pudo aplicar su configuración" detail="El almacenamiento USB requiere propietario del dispositivo" when={<RelativeTime value={now - 3 * min} />} />
+          <ActivityRow icon={<Icons.IconCheck size={15} />} tone="ok" who="KSK-0151" what="se sincronizó" detail="Solicitado por el administrador" when={<RelativeTime value={now - 3 * min} />} />
+          <ActivityRow icon={<Icons.IconBattery />} tone="warn" who="TAB-0217" what="reportó batería baja" detail="9%" when={<RelativeTime value={now - 4 * min} />} />
+          <ActivityRow icon={<Icons.IconNetwork />} tone="idle" who="PHN-0031" what="cambió de red" detail="Wi-Fi a datos móviles" when={<RelativeTime value={now - 52 * min} />} />
         </ActivityList>
       </Card>
 
       <Card padding="list" clip aria-labelledby="gal-cmd-h">
-        <CardHeader inset spacing={8} title="CommandList" titleId="gal-cmd-h" actions={<a href="#gal-cmd-h">All activity</a>} />
+        <CardHeader inset spacing={8} title="CommandList" titleId="gal-cmd-h" actions={<a href="#gal-cmd-h">Toda la actividad</a>} />
         <CommandList
           items={[
-            { key: 1, label: 'Apply configuration', detail: 'USB storage: permission denied', status: 'failed', when: <RelativeTime value={now - 3 * min} /> },
-            { key: 2, label: 'Sync now', detail: 'Sent by admin', status: 'done', when: <RelativeTime value={now - 3 * min} /> },
-            { key: 3, label: 'Lock', detail: 'Not delivered within 24h', status: 'expired', when: <RelativeTime style="long" value={now - 26 * 60 * min} /> },
+            { key: 1, label: 'Aplicar configuración', detail: 'Almacenamiento USB: permiso denegado', status: 'failed', when: <RelativeTime value={now - 3 * min} /> },
+            { key: 2, label: 'Sincronizar ahora', detail: 'Enviado por el administrador', status: 'done', when: <RelativeTime value={now - 3 * min} /> },
+            { key: 3, label: 'Bloquear', detail: 'No entregado en 24 h', status: 'expired', when: <RelativeTime style="long" value={now - 26 * 60 * min} /> },
           ]}
         />
       </Card>
@@ -281,72 +281,72 @@ export function GalleryMore() {
       <FleetSummary
         total={248}
         legend={[
-          { key: 'on', label: 'Online', count: 211, tone: 'ok', to: '/devices?status=online' },
-          { key: 'att', label: 'Need attention', count: 14, tone: 'warn', to: '/devices?status=attention' },
-          { key: 'off', label: 'Offline', count: 23, tone: 'idle', to: '/devices?status=offline' },
+          { key: 'on', label: 'En línea', count: 211, tone: 'ok', to: '/devices?status=online' },
+          { key: 'att', label: 'Requieren atención', count: 14, tone: 'warn', to: '/devices?status=attention' },
+          { key: 'off', label: 'Sin conexión', count: 23, tone: 'idle', to: '/devices?status=offline' },
         ]}
         stats={
           <StatGrid>
-            <StatCell label="Config in sync" value="226" of="/248" notes={[{ text: '1 failed', tone: 'alert' }, { text: '12 applying', tone: 'warn' }]} />
-            <StatCell label="Agent 0.3.3" value="239" of="/248" notes={[{ text: '9 on older versions', tone: 'warn' }, { text: '1 rollout running' }]} />
-            <StatCell label="Commands today" value="64" notes={[{ text: '3 failed', tone: 'alert' }, { text: '5 waiting for device' }]} />
+            <StatCell label="Configuración sincronizada" value="226" of="/248" notes={[{ text: '1 fallida', tone: 'alert' }, { text: '12 aplicando', tone: 'warn' }]} />
+            <StatCell label="Agente 0.3.3" value="239" of="/248" notes={[{ text: '9 en versiones anteriores', tone: 'warn' }, { text: '1 despliegue en curso' }]} />
+            <StatCell label="Comandos de hoy" value="64" notes={[{ text: '3 fallidos', tone: 'alert' }, { text: '5 esperando al dispositivo' }]} />
           </StatGrid>
         }
       />
 
-      <Section id="steps" title="Stepper, RolloutSteps, NumberedSteps, numbered header" padding="roomy">
-        <Stepper steps={['File', 'Check details', 'Add']} current={1} />
+      <Section id="steps" title="Stepper, RolloutSteps, NumberedSteps, encabezado numerado" padding="roomy">
+        <Stepper steps={['Archivo', 'Revisar datos', 'Agregar']} current={1} />
         <RolloutSteps
           steps={[
-            { key: 1, step: 'Step 1', name: 'Canary', state: 'In progress', stateTone: 'warn', active: true, done: 1, busy: 1, total: 2, note: 'PHN-0027 updated · PHN-0032 installing' },
-            { key: 2, step: 'Step 2', name: 'Everyone else', state: 'Waiting', done: 0, total: 7, note: 'Starts when you promote the rollout.' },
+            { key: 1, step: 'Paso 1', name: 'Canario', state: 'En progreso', stateTone: 'warn', active: true, done: 1, busy: 1, total: 2, note: 'PHN-0027 actualizado · PHN-0032 instalando' },
+            { key: 2, step: 'Paso 2', name: 'Todos los demás', state: 'En espera', done: 0, total: 7, note: 'Comienza cuando promuevas el despliegue.' },
           ]}
         />
         <Card padding="roomy" gap={16}>
-          <CardHeader number={2} size={17} title="Enroll the device" actions={<span className="gal-sub">(QR / Token tabs)</span>} />
+          <CardHeader number={2} size={17} title="Inscribe el dispositivo" actions={<span className="gal-sub">(pestañas QR / Token)</span>} />
           <NumberedSteps
             steps={[
-              'Factory-reset the device, or start with one fresh from the box.',
-              'On the first welcome screen, tap the same spot six times.',
-              'Scan this code when the camera opens.',
+              'Restablece el dispositivo de fábrica, o empieza con uno nuevo salido de la caja.',
+              'En la primera pantalla de bienvenida, toca el mismo punto seis veces.',
+              'Escanea este código cuando se abra la cámara.',
             ]}
           />
         </Card>
       </Section>
 
       <Section id="files" title="FileDropZone, FileReadPanel" padding="roomy">
-        <FileDropZone accept=".apk,.apks,.xapk,.apkm,.zip" hint=".apk, .apks, .xapk, .apkm or .zip" onFile={(f) => setFile(f.name)} />
+        <FileDropZone accept=".apk,.apks,.xapk,.apkm,.zip" hint=".apk, .apks, .xapk, .apkm o .zip" onFile={(f) => setFile(f.name)} />
         <FileReadPanel
           name={file ?? 'route-planner-5.2.0.apks'}
-          detail="Read successfully · split bundle with 3 parts · 41.0 MB"
-          action={<Button size="md">Choose another file</Button>}
+          detail="Leído correctamente · paquete dividido con 3 partes · 41.0 MB"
+          action={<Button size="md">Elegir otro archivo</Button>}
         />
-        <FileReadPanel tone="alert" name="notes.pdf" detail="Not an Android app. Choose an .apk or a split bundle." />
+        <FileReadPanel tone="alert" name="notes.pdf" detail="No es una aplicación de Android. Elige un .apk o un paquete dividido." />
       </Section>
 
       <Section id="colour" title="ColourInput, PasswordInput, RuleList, CopyField, AppTile, RelativeTime" padding="rows">
-        <FieldRow label="Background colour" help="Behind the app icons.">
+        <FieldRow label="Color de fondo" help="Detrás de los iconos de las aplicaciones.">
           {({ labelId }) => <ColourInput aria-labelledby={labelId} value={colour} onChange={setColour} />}
         </FieldRow>
-        <FieldRow label="Text colour" help="Unset: the launcher default.">
+        <FieldRow label="Color del texto" help="Sin definir: el valor predeterminado del launcher.">
           {({ labelId }) => <ColourInput aria-labelledby={labelId} value={colour2} onChange={setColour2} />}
         </FieldRow>
         <div className="gal-grid" style={{ padding: '13px 0', borderTop: '1px solid var(--line-soft)' }}>
-          <Field label="New password">
+          <Field label="Nueva contraseña">
             <PasswordInput value={pw} onChange={(e) => setPw(e.target.value)} autoComplete="new-password" aria-describedby="gal-rules" />
           </Field>
-          <Field label="Type it again">
+          <Field label="Escríbela de nuevo">
             <PasswordInput value={pw2} onChange={(e) => setPw2(e.target.value)} autoComplete="new-password" tone={pw2 && pw2 !== pw ? 'invalid' : 'default'} aria-describedby="gal-rules" />
           </Field>
           <RuleList
             id="gal-rules"
             rules={[
-              { key: 'len', label: 'At least 8 characters', met: pw.length === 0 ? null : pw.length >= 8 },
-              { key: 'match', label: 'Both passwords match', met: pw2.length === 0 ? null : pw === pw2 },
-              { key: 'n', label: 'Not checked yet', met: null },
+              { key: 'len', label: 'Al menos 8 caracteres', met: pw.length === 0 ? null : pw.length >= 8 },
+              { key: 'match', label: 'Ambas contraseñas coinciden', met: pw2.length === 0 ? null : pw === pw2 },
+              { key: 'n', label: 'Aún sin verificar', met: null },
             ]}
           />
-          <Field label="Enrollment token">
+          <Field label="Token de inscripción">
             <CopyField value="mdm_tok_7f3a9c21e4b84d0b9a6c" />
           </Field>
         </div>
@@ -358,20 +358,20 @@ export function GalleryMore() {
         </Row>
         <Row label="RelativeTime">
           <span className="gal-sub">
-            <RelativeTime value={now - 20_000} seconds prefix="Updated " />
+            <RelativeTime value={now - 20_000} seconds prefix="Actualizado " />
           </span>
           <RelativeTime value={now - 3 * min} />
-          <RelativeTime value={now - 2 * 60 * min} style="long" prefix="Checked " />
+          <RelativeTime value={now - 2 * 60 * min} style="long" prefix="Comprobado " />
           <RelativeTime value={now - 26 * 60 * min} style="long" />
           <RelativeTime value={null} />
         </Row>
       </Section>
 
-      <Section id="qr" title="QrPanel" note="Imported directly (keeps qrcode out of other chunks). Full screen opens a viewport-sized modal.">
-        <QrPanel value='{"android.app.extra.PROVISIONING_DEVICE_ADMIN_COMPONENT_NAME":"demo"}' label="Enrollment QR code for Field Phones" onNewCode={() => {}} />
+      <Section id="qr" title="QrPanel" note="Importado directamente (mantiene qrcode fuera de otros chunks). Pantalla completa abre un modal del tamaño de la ventana.">
+        <QrPanel value='{"android.app.extra.PROVISIONING_DEVICE_ADMIN_COMPONENT_NAME":"demo"}' label="Código QR de inscripción para Teléfonos de campo" onNewCode={() => {}} />
       </Section>
 
-      <Section id="paddings" title="Card paddings" note="default 20/24 · rows 20/24/8 · roomy 20/24/24 · compact 18/24 · snug 16/24/18 · rail 20/20/16 · facts 4/20/16 · side 18/20.">
+      <Section id="paddings" title="Rellenos de tarjeta" note="default 20/24 · rows 20/24/8 · roomy 20/24/24 · compact 18/24 · snug 16/24/18 · rail 20/20/16 · facts 4/20/16 · side 18/20.">
         <div className="gal-cards">
           {(['default', 'rows', 'roomy', 'compact', 'snug', 'rail', 'facts', 'side'] as CardPadding[]).map((p) => (
             <Card key={p} padding={p} style={{ background: 'var(--app)' }}>
@@ -383,12 +383,12 @@ export function GalleryMore() {
         </div>
       </Section>
 
-      <Section id="boundary" title="PageErrorBoundary" note="A crash inside a page replaces only the page; the shell keeps working.">
+      <Section id="boundary" title="PageErrorBoundary" note="Un fallo dentro de una página reemplaza solo la página; el armazón sigue funcionando.">
         <Row>
-          <Button onClick={() => setCrash(true)}>Crash the demo</Button>
+          <Button onClick={() => setCrash(true)}>Hacer fallar la demo</Button>
         </Row>
         <PageErrorBoundary key={String(crash)}>
-          {crash ? <Boom /> : <span className="gal-sub">Healthy.</span>}
+          {crash ? <Boom /> : <span className="gal-sub">Sin errores.</span>}
         </PageErrorBoundary>
       </Section>
     </>

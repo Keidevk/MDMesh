@@ -21,6 +21,7 @@ import {
 import { getSyncSummary, type ConfigSyncSummary } from '../api/configSync';
 import {
   CONFIG_FIELDS,
+  FIELD_GROUP_LABELS,
   GROUP_NOTES,
   GROUP_ORDER,
   LEGACY_FIELDS,
@@ -175,34 +176,34 @@ function EditorLoader({ id, from }: { id: string; from: string | null }) {
   }, [id, from, isNew, attempt]);
 
   const crumbs = (label: string) => (
-    <Breadcrumb items={[{ label: 'Configurations', to: paths.configurations }, { label }]} />
+    <Breadcrumb items={[{ label: 'Configuraciones', to: paths.configurations }, { label }]} />
   );
 
   if (state.kind !== 'ready') {
-    const title = isNew ? 'New configuration' : 'Configuration';
+    const title = isNew ? 'Nueva configuración' : 'Configuración';
     return (
       <>
         <PageHeader title={title} breadcrumb={crumbs(title)} />
         {state.kind === 'loading' ? (
           <Card aria-busy="true">
-            <SkeletonFacts count={6} label="Loading configuration…" />
+            <SkeletonFacts count={6} label="Cargando configuración…" />
           </Card>
         ) : state.kind === 'error' ? (
-          <ErrorState thing="this configuration" onRetry={() => setAttempt((n) => n + 1)} />
+          <ErrorState thing="esta configuración" onRetry={() => setAttempt((n) => n + 1)} />
         ) : (
           <Card>
             <EmptyState
               icon={<IconConfigurations />}
-              title={state.template ? 'Template not found' : 'Configuration not found'}
+              title={state.template ? 'Plantilla no encontrada' : 'Configuración no encontrada'}
               action={
                 <ButtonLink to={paths.configurations}>
-                  All configurations
+                  Todas las configuraciones
                 </ButtonLink>
               }
             >
               {state.template
-                ? 'The configuration to copy no longer exists, or you don’t have access to it.'
-                : 'It may have been deleted, or you don’t have access to it.'}
+                ? 'La configuración que se iba a copiar ya no existe, o no tienes acceso a ella.'
+                : 'Es posible que se haya eliminado, o que no tengas acceso a ella.'}
             </EmptyState>
           </Card>
         )}
@@ -262,7 +263,7 @@ type Item = { eyebrow: string; help?: string; kiosk?: boolean } | string;
 const LAYOUT: Record<'kiosk' | 'network' | 'security' | 'enrollment', Item[]> = {
   kiosk: [
     'kioskMode',
-    { eyebrow: 'Buttons and system screens', kiosk: true },
+    { eyebrow: 'Botones y pantallas del sistema', kiosk: true },
     'kioskHome',
     'kioskRecents',
     'kioskNotifications',
@@ -270,10 +271,10 @@ const LAYOUT: Record<'kiosk' | 'network' | 'security' | 'enrollment', Item[]> = 
     'kioskKeyguard',
     'kioskLockButtons',
     'kioskLockVolume',
-    { eyebrow: 'Leaving kiosk mode', kiosk: true },
+    { eyebrow: 'Salir del modo kiosco', kiosk: true },
     'kioskExit',
     'password',
-    { eyebrow: 'Launcher look', kiosk: true },
+    { eyebrow: 'Aspecto del lanzador', kiosk: true },
     'backgroundColor',
     'textColor',
     'iconSize',
@@ -289,20 +290,20 @@ for (const [sec, items] of Object.entries(LAYOUT) as Array<[keyof typeof LAYOUT,
 
 /** Board help where it is clearer and still accurate; otherwise configFields help is used. */
 const HELP: Record<string, string> = {
-  kioskMode: 'When off, the settings below are ignored and the device uses its own launcher.',
-  kioskHome: 'The Android home button or gesture.',
-  kioskRecents: 'The app switcher. Needs Home button on (Android requires it).',
-  kioskNotifications: 'The notification shade. Needs Home button on (Android requires it).',
+  kioskMode: 'Cuando está desactivado, se ignoran las configuraciones de abajo y el dispositivo usa su propio lanzador.',
+  kioskHome: 'El botón o gesto de Inicio de Android.',
+  kioskRecents: 'El selector de aplicaciones. Requiere el botón Inicio activado (Android lo exige).',
+  kioskNotifications: 'El panel de notificaciones. Requiere el botón Inicio activado (Android lo exige).',
 };
 
 const SECTION_SUB = {
-  kiosk: 'Lock the screen to the apps marked “Show in kiosk”.',
-  network: `Radios, location and connectivity. ${GROUP_NOTES.Network ?? ''}`.trim(),
-  security: `What people on the device can change. ${GROUP_NOTES.Restrictions ?? ''}`.trim(),
+  kiosk: 'Bloquea la pantalla en las aplicaciones marcadas como “Mostrar en kiosco”.',
+  network: `Radios, ubicación y conectividad. ${GROUP_NOTES.Network ?? ''}`.trim(),
+  security: `Lo que las personas en el dispositivo pueden cambiar. ${GROUP_NOTES.Restrictions ?? ''}`.trim(),
   enrollment: GROUP_NOTES.Enrollment ?? '',
 };
 
-const LEGACY_NOTE = 'The Celluclock agent ignores these. They stay stored, and saving keeps their values.';
+const LEGACY_NOTE = 'El agente Celluclock ignora estas opciones. Siguen guardadas y al guardar se conservan sus valores.';
 
 // ---- change detection ----------------------------------------------------------------------------------------------
 
@@ -339,16 +340,16 @@ function changedKeys(before: Configuration, after: Configuration): Set<string> {
   return out;
 }
 
-const changedLabel = (n: number) => (n > 0 ? `${n} changed` : '');
+const changedLabel = (n: number) => (n > 0 ? `${n} ${n === 1 ? 'cambio' : 'cambios'}` : '');
 
 /** Save-bar sentence for a configuration devices use: agents too old for config.apply never pick a change up. */
 function syncMessage(row: ConfigSyncSummary): string {
   const old = Math.min(row.unsupported, row.total);
-  if (old === 0) return 'Devices using this configuration pick up the changes on their next sync.';
-  const tooOld = (n: number) => `${n === 1 ? 'has an agent' : 'have agents'} too old for configuration sync`;
+  if (old === 0) return 'Los dispositivos que usan esta configuración recogen los cambios en su próxima sincronización.';
+  const tooOld = (n: number) => n === 1 ? 'tiene un agente demasiado antiguo para la sincronización de configuración' : 'tienen agentes demasiado antiguos para la sincronización de configuración';
   if (old === row.total)
-    return `${row.total === 1 ? 'The device' : `All ${row.total} devices`} using this configuration ${tooOld(row.total)}, so ${row.total === 1 ? 'it does' : 'they do'} not pick up changes until the agent is updated.`;
-  return `Devices using this configuration pick up the changes on their next sync, except ${plural(old, 'device')} that ${tooOld(old)}.`;
+    return `${row.total === 1 ? 'El dispositivo que usa' : `Los ${row.total} dispositivos que usan`} esta configuración ${tooOld(row.total)}, así que ${row.total === 1 ? 'no recogerá' : 'no recogerán'} los cambios hasta que se actualice el agente.`;
+  return `Los dispositivos que usan esta configuración recogen los cambios en su próxima sincronización, excepto ${plural(old, 'dispositivo', 'dispositivos')} que ${tooOld(old)}.`;
 }
 
 const FOCUSABLE = ['input', 'select', 'textarea', 'button'].map((tag) => `${tag}:not(:disabled)`).join(', ');
@@ -481,15 +482,15 @@ function Editor({
     apps: { meta: appsChanged ? changedLabel(appsChanged) : String(allowed.length) },
     kiosk: {
       meta: pinProblem
-        ? 'Check PIN'
+        ? 'Revisar PIN'
         : kioskChanged
           ? changedLabel(kioskChanged)
           : defaultPin
-            ? 'Default PIN'
+            ? 'PIN predeterminado'
             : noPin
-              ? 'No PIN'
+              ? 'Sin PIN'
               : legacyPin
-                ? 'Old PIN'
+                ? 'PIN antiguo'
                 : '',
       metaTone: pinProblem ? 'alert' : !kioskChanged && (defaultPin || noPin || legacyPin) ? 'warn' : 'default',
     },
@@ -553,28 +554,28 @@ function Editor({
 
   function requestSave() {
     if (backgroundUploading) {
-      toast.push('err', 'Image still uploading', 'Wait for the selected background image to finish uploading before saving.');
+      toast.push('err', 'La imagen aún se está subiendo', 'Espera a que termine de subirse la imagen de fondo seleccionada antes de guardar.');
       return;
     }
     if (!String(draft.name ?? '').trim()) {
-      setNameError('Give the configuration a name.');
-      toast.push('err', 'Name required', 'Give the configuration a name.');
+      setNameError('Dale un nombre a la configuración.');
+      toast.push('err', 'Nombre obligatorio', 'Dale un nombre a la configuración.');
       nameRef.current?.focus();
       return;
     }
     if (!appsReady) {
-      toast.push('err', 'Still loading', 'The assigned apps are still loading — try again in a moment.');
+      toast.push('err', 'Aún cargando', 'Las aplicaciones asignadas aún se están cargando; inténtalo de nuevo en un momento.');
       return;
     }
     if (pinProblem) {
-      toast.push('err', 'Check the exit PIN', pinProblem);
+      toast.push('err', 'Revisa el PIN de salida', pinProblem);
       focusSection('kiosk');
       document.querySelector<HTMLInputElement>(`[aria-labelledby="${ids}-password"]`)?.focus({ preventScroll: true });
       return;
     }
     const invalid = host.validate();
     if (invalid) {
-      toast.push('err', `Fix ${plural(invalid.problems, 'problem')} before saving`, `${invalid.title}: ${invalid.message}`);
+      toast.push('err', `Corrige ${plural(invalid.problems, 'problema', 'problemas')} antes de guardar`, `${invalid.title}: ${invalid.message}`);
       focusSection(invalid.anchor);
       return;
     }
@@ -594,7 +595,7 @@ function Editor({
       // Its `extensions` are the loaded ones, with the namespaces the sections changed on top (saveConfiguration).
       const name = String(draft.name ?? '').trim();
       await saveConfiguration({ ...draft, name, extensions: baseline.extensions }, host.changed);
-      toast.push('ok', isNew ? 'Configuration created' : 'Configuration saved', name);
+      toast.push('ok', isNew ? 'Configuración creada' : 'Configuración guardada', name);
       const watch: ConfigWatch | undefined =
         initial.id != null ? { id: initial.id, until: Date.now() + WATCH_MS } : undefined;
       guard.exit(paths.configurations, watch ? { watch } : undefined);
@@ -603,14 +604,14 @@ function Editor({
       const refused = extensionErrorsOf(e);
       if (refused) {
         host.showServerErrors(refused);
-        toast.push('err', 'Save failed', refused.map((r) => r.message).join(' '));
+        toast.push('err', 'No se pudo guardar', refused.map((r) => r.message).join(' '));
         setBusy(false);
         return;
       }
       const msg = e instanceof Error ? e.message : '';
       const dup = /duplicate/i.test(msg);
-      if (dup) setNameError('A configuration with that name exists.');
-      toast.push('err', 'Save failed', dup ? 'A configuration with that name exists.' : msg);
+      if (dup) setNameError('Ya existe una configuración con ese nombre.');
+      toast.push('err', 'No se pudo guardar', dup ? 'Ya existe una configuración con ese nombre.' : msg);
       setBusy(false);
     }
   }
@@ -625,17 +626,17 @@ function Editor({
 
   // ---- rows ----
   const pinWarn = pinProblem
-    ? `${pinProblem} Devices on this configuration keep the PIN they have until you save.`
+    ? `${pinProblem} Los dispositivos de esta configuración conservan el PIN que tienen hasta que guardes.`
     : defaultPin
     ? readOnly
-      ? 'This template uses a well-known default PIN. Duplicate it, set your own PIN, and move its devices to the copy.'
-      : 'This is a well-known default PIN: anyone who knows it can leave kiosk. Choose one only your staff know.'
+      ? 'Esta plantilla usa un PIN predeterminado conocido. Duplícala, establece tu propio PIN y mueve sus dispositivos a la copia.'
+      : 'Este es un PIN predeterminado conocido: cualquiera que lo sepa puede salir del kiosco. Elige uno que solo conozca tu personal.'
     : noPin
       ? readOnly
-        ? 'This template has no exit PIN. Duplicate it, set a PIN, and move its devices to the copy.'
-        : 'No exit PIN: agents before 0.3.6 let anyone leave kiosk; later ones have no exit on the device. Set one.'
+        ? 'Esta plantilla no tiene PIN de salida. Duplícala, establece un PIN y mueve sus dispositivos a la copia.'
+        : 'Sin PIN de salida: los agentes anteriores a 0.3.6 permiten que cualquiera salga del kiosco; los posteriores no tienen salida en el dispositivo. Establece uno.'
       : legacyPin
-        ? 'This PIN was saved before exit PINs had to be 6 to 12 digits. Devices keep using it, but it is easier to guess. Set a new one.'
+        ? 'Este PIN se guardó antes de que los PIN de salida tuvieran que tener de 6 a 12 dígitos. Los dispositivos lo siguen usando, pero es más fácil de adivinar. Establece uno nuevo.'
         : null;
 
   const row = (key: string, opts: { divider?: boolean } = {}) => {
@@ -692,7 +693,7 @@ function Editor({
   async function uploadBackgroundImage(picked: File) {
     const typeProblem = kioskImageProblem({ type: picked.type, size: 0 });
     if (typeProblem) {
-      toast.push('err', 'Image not used', typeProblem);
+      toast.push('err', 'Imagen no usada', typeProblem);
       return;
     }
     setBackgroundUploading(true);
@@ -702,19 +703,19 @@ function Editor({
       try {
         file = (await normalizeKioskImage(picked)).file;
       } catch (e) {
-        toast.push('err', 'Image not used', e instanceof Error ? e.message : 'The image could not be read.');
+        toast.push('err', 'Imagen no usada', e instanceof Error ? e.message : 'No se pudo leer la imagen.');
         return;
       }
       const problem = kioskImageProblem(file);
       if (problem) {
-        toast.push('err', 'Image not used', problem);
+        toast.push('err', 'Imagen no usada', problem);
         return;
       }
       // Hosted under a name from its content: an edited image with the same file name doesn't clash with the old one.
       const name = kioskImageUploadName(file.name, await kioskImageContentId(file));
       const temporary = await uploadRawFile(new File([file], name, { type: file.type }));
       const saved = await commitUpload(temporary.serverPath);
-      if (saved.id == null) throw new Error('The server did not return the uploaded image identity.');
+      if (saved.id == null) throw new Error('El servidor no devolvió la identidad de la imagen subida.');
       // URL and checksum are server-canonicalized on save. Clearing the old values avoids a stale preview payload.
       // Another image: its own focal point starts at the centre (Fill or Fit stays as chosen).
       setDraft((d) => ({
@@ -726,9 +727,9 @@ function Editor({
         backgroundImageFocalX: 0.5,
         backgroundImageFocalY: 0.5,
       }));
-      toast.push('ok', 'Background image uploaded', 'Check the preview, then save and apply the configuration to use it in kiosk.');
+      toast.push('ok', 'Imagen de fondo subida', 'Revisa la vista previa y luego guarda y aplica la configuración para usarla en el kiosco.');
     } catch (e) {
-      toast.push('err', 'Image upload failed', kioskImageErrorText(e));
+      toast.push('err', 'No se pudo subir la imagen', kioskImageErrorText(e));
     } finally {
       setBackgroundUploading(false);
     }
@@ -750,8 +751,8 @@ function Editor({
   const backgroundImageRow = kioskOn ? (
     <FieldRow
       id={`${ids}-backgroundImage`}
-      label="Background image"
-      help={<FieldHelp text="A PNG, JPEG or WebP photo behind the kiosk launcher." more="Where the image can’t be shown, the background color is used." />}
+      label="Imagen de fondo"
+      help={<FieldHelp text="Una foto PNG, JPEG o WebP detrás del lanzador de kiosco." more="Donde no se puede mostrar la imagen, se usa el color de fondo." />}
       adornment={
         <>
           <AgentTag version={KIOSK_IMAGE_AGENT} />
@@ -825,7 +826,7 @@ function Editor({
           backgroundImageFocalY: item.fileId === backgroundFileId ? d.backgroundImageFocalY : 0.5,
         }));
         setGalleryOpen(false);
-        toast.push('ok', 'Background image chosen', `${item.name}. Save and apply the configuration to use it in kiosk.`);
+        toast.push('ok', 'Imagen de fondo elegida', `${item.name}. Guarda y aplica la configuración para usarla en el kiosco.`);
       }}
     />
   ) : null;
@@ -833,7 +834,7 @@ function Editor({
   const renderItems = (items: Item[]) =>
     items.map((it) => {
       if (typeof it === 'string') return row(it);
-      const help = it.kiosk ? (kioskOn ? 'Only applies in kiosk mode' : 'Turn on kiosk mode to change these') : it.help;
+      const help = it.kiosk ? (kioskOn ? 'Solo se aplica en modo kiosco' : 'Activa el modo kiosco para cambiar estas opciones') : it.help;
       return (
         <div key={it.eyebrow} className="v2-cfged-eyebrow">
           <Eyebrow as="h3" help={help}>
@@ -857,16 +858,16 @@ function Editor({
   );
 
   // ---- header ----
-  const savedName = isNew ? 'New configuration' : String(baseline.name ?? '');
+  const savedName = isNew ? 'Nueva configuración' : String(baseline.name ?? '');
   const usedBy = usedByLine(syncRow);
   let subtitle: ReactNode = null;
-  if (isNew) subtitle = base ? `Based on “${base.name}”. Not saved yet.` : 'Not saved yet.';
+  if (isNew) subtitle = base ? `Basada en “${base.name}”. Aún sin guardar.` : 'Aún sin guardar.';
   else if (usedBy && initial.id != null)
     subtitle = (
       <>
-        Used by{' '}
+        Usado por{' '}
         <Link to={`${paths.devices}?config=${initial.id}`} className="v2-cfged-devlink">
-          {plural(usedBy.count, 'device')}
+          {plural(usedBy.count, 'dispositivo', 'dispositivos')}
         </Link>
         {usedBy.rest}
       </>
@@ -874,48 +875,48 @@ function Editor({
   else if (wipedOnly(syncRow) > 0 && initial.id != null)
     subtitle = (
       <>
-        Used only by{' '}
+        Usado solo por{' '}
         <Link to={`${paths.devices}?status=wiped&config=${initial.id}`} className="v2-cfged-devlink">
-          {plural(wipedOnly(syncRow), 'wiped device')}
+          {plural(wipedOnly(syncRow), 'dispositivo borrado', 'dispositivos borrados')}
         </Link>
         .
       </>
     );
-  else if (syncKnown) subtitle = 'Not used by any device yet.';
+  else if (syncKnown) subtitle = 'Ningún dispositivo lo usa todavía.';
 
   // Duplicate = the server copy (PUT /configurations/copy), the same path as the list's Duplicate: it copies every
   // setting, the apps, configuration files and app settings of the saved configuration.
   const actions = isNew ? (
     <Button size="lg" variant="primary" onClick={requestSave} disabled={busy || !appsReady || backgroundUploading}>
-      {busy ? 'Creating…' : 'Create configuration'}
+      {busy ? 'Creando…' : 'Crear configuración'}
     </Button>
   ) : !canCopy ? null : readOnly ? (
     <Button size="lg" variant="primary" icon={<IconCopy />} onClick={() => setCopying(true)}>
-      Duplicate to edit
+      Duplicar para editar
     </Button>
   ) : (
     <>
       <Button icon={<IconCopy />} onClick={() => setCopying(true)}>
-        Duplicate
+        Duplicar
       </Button>
       <Button variant="danger" icon={<IconTrash />} onClick={() => setDeleting(true)}>
-        Delete
+        Eliminar
       </Button>
     </>
   );
 
   // ---- save bar sentence ----
   let message: ReactNode;
-  if (appsError && !appsReady) message = 'Saving is off until the assigned apps load.';
-  else if (!appsReady) message = 'Loading the assigned apps…';
+  if (appsError && !appsReady) message = 'Guardar está desactivado hasta que se carguen las aplicaciones asignadas.';
+  else if (!appsReady) message = 'Cargando las aplicaciones asignadas…';
   else if (kioskKeys.length > 0 && deviceCount != null && deviceCount > 0)
-    message = `Kiosk settings change on ${plural(deviceCount, 'device')}. ${deviceCount === 1 ? 'It re-applies' : 'They re-apply'} kiosk at the next check-in.`;
+    message = `La configuración del kiosco cambia en ${plural(deviceCount, 'dispositivo', 'dispositivos')}. ${deviceCount === 1 ? 'Volverá a aplicar' : 'Volverán a aplicar'} el kiosco en la próxima conexión.`;
   else if (kioskKeys.length > 0 && deviceCount == null)
-    message = 'Kiosk settings change on the devices that use this configuration, at their next check-in.';
-  else if (isNew) message = 'This configuration is not saved yet.';
+    message = 'La configuración del kiosco cambia en los dispositivos que usan esta configuración, en su próxima conexión.';
+  else if (isNew) message = 'Esta configuración aún no está guardada.';
   else if (syncRow && syncRow.total > 0) message = syncMessage(syncRow);
   else if (wipedOnly(syncRow) > 0) message = `${wipedOnlyLine(syncRow)}.`;
-  else if (syncKnown) message = 'No device uses this configuration yet.';
+  else if (syncKnown) message = 'Ningún dispositivo usa esta configuración todavía.';
 
   // ---- sections ----
   // Core's cards, which its contributions render among the extensions' sections (ext/core/config.tsx).
@@ -923,7 +924,7 @@ function Editor({
     identity: (
       <Card as="section" id="identity" aria-labelledby={`${ids}-identity-h`} gap={14}>
         <h2 id={`${ids}-identity-h`} className="v2-cfged-h2">
-          Identity
+          Identidad
         </h2>
         <div className="v2-cfged-identity">
           <Field
@@ -970,20 +971,20 @@ function Editor({
       <Card as="section" id="apps" padding="rows" aria-labelledby={`${ids}-apps-h`}>
         <CardHeader
           titleId={`${ids}-apps-h`}
-          title="Apps"
-          subtitle="What gets installed, and which apps the kiosk shows."
+          title="Aplicaciones"
+          subtitle="Qué se instala y qué aplicaciones muestra el kiosco."
           spacing={12}
           actions={
             readOnly ? undefined : (
               <Button size="sm" icon={<IconPlus />} onClick={() => setPickerOpen(true)} disabled={!appsReady || !libraryReady}>
-                Add apps
+                Agregar aplicaciones
               </Button>
             )
           }
         />
         {library === 'error' ? (
           <div className="v2-cfged-libnote">
-            <ErrorState thing="the app library" detail="Apps can’t be added until it loads." onRetry={onRetryLibrary} />
+            <ErrorState thing="la biblioteca de aplicaciones" detail="No se pueden agregar aplicaciones hasta que cargue." onRetry={onRetryLibrary} />
           </div>
         ) : null}
         <FieldRow
@@ -991,8 +992,8 @@ function Editor({
           label={FIELD.mainAppId.label}
           help={
             <FieldHelp
-              text={kioskOn ? FIELD.mainAppId.help : 'The app the kiosk opens. Turn kiosk mode on to choose one.'}
-              more={kioskOn ? 'Only apps set to Install and shown in kiosk can be chosen.' : undefined}
+              text={kioskOn ? FIELD.mainAppId.help : 'La aplicación que abre el kiosco. Activa el modo kiosco para elegir una.'}
+              more={kioskOn ? 'Solo se pueden elegir aplicaciones configuradas como Instalar y mostradas en el kiosco.' : undefined}
             />
           }
           adornment={changed.has('mainAppId') && !readOnly ? <ChangedChip /> : undefined}
@@ -1031,14 +1032,14 @@ function Editor({
             if (permissions.length === 0) return null;
             return (
               <details className="v2-cfged-permission-app">
-                <summary>Permissions · {permissions.length} available</summary>
-                <p>Each device applies what its Android and the app support. Default lifts the override.</p>
+                <summary>Permisos · {permissions.length} {permissions.length === 1 ? 'disponible' : 'disponibles'}</summary>
+                <p>Cada dispositivo aplica lo que su Android y la aplicación admiten. Predeterminado quita la anulación.</p>
                 {permissions.map((permission) => (
                   <label className="v2-cfged-permission-app__row" key={permission}>
                     <span>{managedAppPermissionLabel(permission)}</span>
                     {/* The shared Select: the 3:1 input border every select has (componentEdges.test.ts). */}
                     <Select size="sm" aria-label={managedAppPermissionLabel(permission)} value={appPermissionState(app.id, permission)} disabled={readOnly} onChange={(e) => setAppPermission(app.id, permission, e.target.value)}>
-                      <option value="default">Default</option><option value="grant">Grant</option><option value="deny">Deny</option>
+                      <option value="default">Predeterminado</option><option value="grant">Conceder</option><option value="deny">Denegar</option>
                     </Select>
                   </label>
                 ))}
@@ -1047,27 +1048,27 @@ function Editor({
           }}
         />
         <details className="v2-cfged-apps__note">
-          <summary>What On devices does</summary>
+          <summary>Qué hace En dispositivos</summary>
           <p>
-            “Do not install” keeps an app listed without installing it. “Remove” takes the app out of this
-            configuration; it is not uninstalled from devices yet.
-            {kioskOn ? ' “Show in kiosk” sets whether an installed app appears in the kiosk launcher.' : ''}
+            “No instalar” mantiene una aplicación listada sin instalarla. “Eliminar” quita la aplicación de esta
+            configuración; todavía no se desinstala de los dispositivos.
+            {kioskOn ? ' “Mostrar en kiosco” define si una aplicación instalada aparece en el lanzador de kiosco.' : ''}
           </p>
         </details>
       </Card>
     ),
-    kiosk: section('kiosk', 'Kiosk'),
-    network: section('network', 'Network'),
-    security: section('security', 'Security and restrictions'),
-    enrollment: section('enrollment', 'Enrollment'),
+    kiosk: section('kiosk', 'Kiosco'),
+    network: section('network', 'Red'),
+    security: section('security', 'Seguridad y restricciones'),
+    enrollment: section('enrollment', 'Inscripción'),
     headwind: (
       <Card as="section" id="headwind" tone="dashed" padding="none" className="v2-cfged-hw" aria-labelledby={`${ids}-hw-h`}>
         <div className="v2-cfged-hw__head">
           <div className="v2-cfged-hw__text">
             <h2 id={`${ids}-hw-h`} className="v2-cfged-h2">
-              Legacy launcher settings <span className="v2-cfged-hw__count v2-num">{LEGACY_FIELDS.length}</span>
+              Configuración del lanzador heredada <span className="v2-cfged-hw__count v2-num">{LEGACY_FIELDS.length}</span>
             </h2>
-            <span className="v2-cfged-hw__sub">Only the Headwind launcher read these. {hwChanged ? `${hwChanged} changed.` : ''}</span>
+            <span className="v2-cfged-hw__sub">Solo el lanzador Headwind leía estas opciones. {hwChanged ? `${hwChanged} ${hwChanged === 1 ? 'cambio' : 'cambios'}.` : ''}</span>
           </div>
           <Button
             size="sm"
@@ -1076,7 +1077,7 @@ function Editor({
             iconEnd={<IconChevronDown className={advanced ? 'v2-cfged-chev is-open' : 'v2-cfged-chev'} />}
             onClick={() => setAdvanced((v) => !v)}
           >
-            {advanced ? 'Hide settings' : 'Show settings'}
+            {advanced ? 'Ocultar configuración' : 'Mostrar configuración'}
           </Button>
         </div>
         {advanced ? (
@@ -1085,7 +1086,7 @@ function Editor({
             {legacyGroups.map(({ group, fields }) => (
               <div key={group} className="v2-cfged-hw__group">
                 <div className="v2-cfged-eyebrow">
-                  <Eyebrow as="h3">{group}</Eyebrow>
+                  <Eyebrow as="h3">{FIELD_GROUP_LABELS[group]}</Eyebrow>
                 </div>
                 {fields.map((f) => row(f.key))}
               </div>
@@ -1107,10 +1108,10 @@ function Editor({
             <span className="v2-cfged-tags">
               {readOnly ? (
                 <Badge tone="neutral" size="md" icon={<IconLockSmall />}>
-                  Built-in
+                  Integrada
                 </Badge>
               ) : null}
-              {baseline.kioskMode === true ? <Badge size="md">Kiosk</Badge> : null}
+              {baseline.kioskMode === true ? <Badge size="md">Kiosco</Badge> : null}
             </span>
           ) : undefined
         }
@@ -1121,19 +1122,19 @@ function Editor({
 
       {readOnly ? (
         <Callout tone="info" icon={<IconInfo size={16} />}>
-          A built-in template is view only. Duplicate it to make your own editable copy.
+          Una plantilla integrada es solo de lectura. Duplícala para crear tu propia copia editable.
         </Callout>
       ) : null}
 
       {appsError && !appsReady ? (
         <ErrorState
-          thing="this configuration’s assigned apps"
-          detail="Saving is off until they load, so the app list isn’t wiped."
+          thing="las aplicaciones asignadas de esta configuración"
+          detail="Guardar está desactivado hasta que carguen, para no borrar la lista de aplicaciones."
           onRetry={() => setAppsAttempt((n) => n + 1)}
         />
       ) : null}
 
-      <SectionLayout nav={<SectionNav aria-label="Sections" items={host.nav} />}>
+      <SectionLayout nav={<SectionNav aria-label="Secciones" items={host.nav} />}>
         <CoreConfigProvider parts={coreParts}>{host.sections}</CoreConfigProvider>
 
         {readOnly ? null : (
@@ -1142,9 +1143,9 @@ function Editor({
             message={message}
             onDiscard={discard}
             onSave={requestSave}
-            saveLabel={isNew ? 'Create configuration' : 'Save and apply'}
+            saveLabel={isNew ? 'Crear configuración' : 'Guardar y aplicar'}
             busy={busy}
-            busyLabel={isNew ? 'Creating…' : 'Saving…'}
+            busyLabel={isNew ? 'Creando…' : 'Guardando…'}
             saveDisabled={!appsReady || backgroundUploading}
           />
         )}
@@ -1170,7 +1171,7 @@ function Editor({
       />
       <CopyConfigModal
         source={copying ? initial : null}
-        note={count > 0 ? 'Unsaved changes on this page are not copied.' : undefined}
+        note={count > 0 ? 'Los cambios sin guardar de esta página no se copian.' : undefined}
         onClose={() => setCopying(false)}
         onDone={(_name, copyId) => {
           setCopying(false);

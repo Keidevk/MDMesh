@@ -43,15 +43,15 @@ export class AppErrorBoundary extends Component<{ children: ReactNode }, State> 
     return (
       <div role="alert">
         <AuthLayout
-          title="Couldn’t load the console"
+          title="No se pudo cargar la consola"
           subtitle={
             chunk
-              ? 'The console was probably updated while this tab was open. Reload to get the current version.'
-              : 'Something went wrong while starting it. Reload to try again.'
+              ? 'Es probable que la consola se haya actualizado mientras esta pestaña estaba abierta. Recarga para obtener la versión actual.'
+              : 'Algo salió mal al iniciarla. Recarga para intentarlo de nuevo.'
           }
         >
           <Button variant="primary" size="lg" block onClick={() => window.location.reload()}>
-            Reload
+            Recargar
           </Button>
         </AuthLayout>
       </div>

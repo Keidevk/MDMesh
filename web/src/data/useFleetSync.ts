@@ -20,9 +20,9 @@ import {
   type SyncVerdict,
 } from './fleetHealth';
 
-const NO_CONFIGURATION: SyncVerdict = { tone: 'idle', label: 'No configuration' };
-const IN_SYNC: SyncVerdict = { tone: 'ok', label: 'In sync' };
-const NOT_REPORTED: SyncVerdict = { tone: 'idle', label: 'Not reported yet' };
+const NO_CONFIGURATION: SyncVerdict = { tone: 'idle', label: 'Sin configuración' };
+const IN_SYNC: SyncVerdict = { tone: 'ok', label: 'Sincronizado' };
+const NOT_REPORTED: SyncVerdict = { tone: 'idle', label: 'Sin reportar' };
 
 export interface FleetSync {
   /** Known sync state, or undefined while unknown. */

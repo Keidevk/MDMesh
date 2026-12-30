@@ -8,7 +8,7 @@ describe('scrollStopProps', () => {
   });
 
   it('names the region after the table’s aria-label', () => {
-    expect(scrollStopProps(true, 'Devices')).toEqual({ tabIndex: 0, role: 'region', 'aria-label': 'Scrollable: Devices' });
+    expect(scrollStopProps(true, 'Devices')).toEqual({ tabIndex: 0, role: 'region', 'aria-label': 'Desplazable: Devices' });
   });
 
   it('points at the table’s label when the table is named by aria-labelledby', () => {
@@ -16,6 +16,6 @@ describe('scrollStopProps', () => {
   });
 
   it('falls back to a generic name', () => {
-    expect(scrollStopProps(true)).toEqual({ tabIndex: 0, role: 'region', 'aria-label': 'Scrollable table' });
+    expect(scrollStopProps(true)).toEqual({ tabIndex: 0, role: 'region', 'aria-label': 'Tabla desplazable' });
   });
 });

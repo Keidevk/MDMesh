@@ -21,7 +21,7 @@ export interface CopyFieldProps {
  * (page fill + card border). If the clipboard is unavailable (plain http), the text is selected and the
  * button asks for Ctrl+C instead.
  */
-export function CopyField({ value, onCopied, copyLabel = 'Copy', className, 'aria-label': ariaLabel }: CopyFieldProps) {
+export function CopyField({ value, onCopied, copyLabel = 'Copiar', className, 'aria-label': ariaLabel }: CopyFieldProps) {
   const field = useFieldControl();
   const input = useRef<HTMLInputElement>(null);
   const [state, setState] = useState<'idle' | 'copied' | 'manual'>('idle');
@@ -56,10 +56,10 @@ export function CopyField({ value, onCopied, copyLabel = 'Copy', className, 'ari
         onFocus={(e) => e.target.select()}
       />
       <Button icon={state === 'copied' ? <IconCheck size={14} /> : <IconCopy size={14} />} onClick={() => void copy()}>
-        {state === 'copied' ? 'Copied' : state === 'manual' ? 'Press Ctrl+C' : copyLabel}
+        {state === 'copied' ? 'Copiado' : state === 'manual' ? 'Pulsa Ctrl+C' : copyLabel}
       </Button>
       <span className="v2-visually-hidden" aria-live="polite">
-        {state === 'copied' ? 'Copied to the clipboard' : state === 'manual' ? 'Selected. Press Control+C to copy.' : ''}
+        {state === 'copied' ? 'Copiado al portapapeles' : state === 'manual' ? 'Seleccionado. Pulsa Control+C para copiar.' : ''}
       </span>
     </span>
   );

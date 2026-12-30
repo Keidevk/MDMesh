@@ -65,7 +65,7 @@ export function scanProgress(
 ): { state: 'pending' } | { state: 'done' } | { state: 'failed'; reason: string } {
   const c = history.find((h) => String(h.id) === id);
   if (c?.status === 'done') return { state: 'done' };
-  if (c && FAILED.has(c.status)) return { state: 'failed', reason: c.detail || `Device returned ${c.status}` };
+  if (c && FAILED.has(c.status)) return { state: 'failed', reason: c.detail || `El dispositivo devolvió ${c.status}` };
   return { state: 'pending' };
 }
 
@@ -93,7 +93,7 @@ export function csvField(v: string | number | undefined): string {
 }
 
 export function appsCsv(apps: readonly AppInfo[]): string {
-  const header = ['name', 'package', 'versionName', 'versionCode', 'system'];
-  const rows = apps.map((a) => [a.label, a.pkg, a.versionName, a.versionCode, a.system ? 'yes' : 'no']);
+  const header = ['nombre', 'paquete', 'versión', 'código de versión', 'sistema'];
+  const rows = apps.map((a) => [a.label, a.pkg, a.versionName, a.versionCode, a.system ? 'sí' : 'no']);
   return [header, ...rows].map((r) => r.map(csvField).join(',')).join('\r\n') + '\r\n';
 }

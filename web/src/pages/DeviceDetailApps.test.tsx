@@ -64,36 +64,36 @@ describe('the Apps tab', () => {
     openApps({ history: [scan(9, 'done', APPS), scan(3, 'done', [{ pkg: 'com.old', label: 'Old' }])] });
     await within(await screen.findByRole('tabpanel')).findByRole('table');
     expect(appNames()).toEqual(['com.acme.nolabel', 'com.acme.odd', 'Scanner']);
-    expect(within(panel()).getByText('3 apps', { exact: false })).toBeTruthy();
+    expect(within(panel()).getByText('3 aplicaciones', { exact: false })).toBeTruthy();
     expect(within(panel()).getByText('2.1 (21)')).toBeTruthy();
 
-    fireEvent.click(within(panel()).getByRole('checkbox', { name: 'Show system apps' }));
+    fireEvent.click(within(panel()).getByRole('checkbox', { name: 'Mostrar aplicaciones del sistema' }));
     expect(appNames()).toEqual(['com.acme.nolabel', 'com.acme.odd', 'Scanner', 'Settings']);
-    expect(within(panel()).getByText('4 apps', { exact: false })).toBeTruthy();
-    fireEvent.change(within(panel()).getByRole('searchbox', { name: 'Search apps' }), { target: { value: 'android' } });
+    expect(within(panel()).getByText('4 aplicaciones', { exact: false })).toBeTruthy();
+    fireEvent.change(within(panel()).getByRole('searchbox', { name: 'Buscar aplicaciones' }), { target: { value: 'android' } });
     expect(appNames()).toEqual(['Settings']);
-    fireEvent.change(within(panel()).getByRole('searchbox', { name: 'Search apps' }), { target: { value: 'nothing' } });
-    expect(within(panel()).getByText('No apps match.')).toBeTruthy();
+    fireEvent.change(within(panel()).getByRole('searchbox', { name: 'Buscar aplicaciones' }), { target: { value: 'nothing' } });
+    expect(within(panel()).getByText('No hay aplicaciones que coincidan.')).toBeTruthy();
   });
 
   it('says there is no recent scan rather than never scanned, offers Scan now to a role with edit_devices, and hides Export CSV', async () => {
     openApps({ history: [scan(5, 'pending'), scan(4, 'failed', undefined, 'Result too large')] });
-    expect(await screen.findByText('No recent scan')).toBeTruthy();
-    expect(within(panel()).getByRole('button', { name: 'Scan now' })).toBeTruthy();
+    expect(await screen.findByText('Sin escaneo reciente')).toBeTruthy();
+    expect(within(panel()).getByRole('button', { name: 'Escanear ahora' })).toBeTruthy();
     // Nothing to export yet: the button waits for a scan that lists apps.
-    expect(within(panel()).queryByRole('button', { name: 'Export CSV' })).toBeNull();
+    expect(within(panel()).queryByRole('button', { name: 'Exportar CSV' })).toBeNull();
   });
 
   it('shows the list without Scan now to a role without edit_devices', async () => {
     openApps({ user: ROLES.observer, history: [scan(9, 'done', APPS)] });
     await within(await screen.findByRole('tabpanel')).findByRole('table');
-    expect(within(panel()).queryByRole('button', { name: 'Scan now' })).toBeNull();
-    expect((within(panel()).getByRole('button', { name: 'Export CSV' }) as HTMLButtonElement).disabled).toBe(false);
+    expect(within(panel()).queryByRole('button', { name: 'Escanear ahora' })).toBeNull();
+    expect((within(panel()).getByRole('button', { name: 'Exportar CSV' }) as HTMLButtonElement).disabled).toBe(false);
   });
 
   it('Scan now queues apps.scan and shows its result from the history', async () => {
     const fetch = openApps({ answer: scan(42, 'done', [{ pkg: 'com.fresh', label: 'Fresh' }]) });
-    fireEvent.click(await screen.findByRole('button', { name: 'Scan now' }));
+    fireEvent.click(await screen.findByRole('button', { name: 'Escanear ahora' }));
     await waitFor(() => expect(appNames()).toEqual(['Fresh']));
     const posts = fetch.mock.calls.filter(([input, init]) => String(input).endsWith(`/devices/${DEVICE.number}/commands`) && init?.method === 'POST');
     expect(posts.map(([, init]) => JSON.parse(String(init?.body)))).toEqual([{ type: 'apps.scan' }]);
@@ -101,8 +101,8 @@ describe('the Apps tab', () => {
 
   it('Scan now shows why the device gave no list', async () => {
     openApps({ answer: scan(42, 'failed', undefined, 'Scan refused') });
-    fireEvent.click(await screen.findByRole('button', { name: 'Scan now' }));
+    fireEvent.click(await screen.findByRole('button', { name: 'Escanear ahora' }));
     expect((await within(panel()).findByRole('alert')).textContent).toBe('Scan refused');
-    expect(within(panel()).getByRole('button', { name: 'Scan now' })).toBeTruthy();
+    expect(within(panel()).getByRole('button', { name: 'Escanear ahora' })).toBeTruthy();
   });
 });

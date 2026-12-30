@@ -30,19 +30,19 @@ function Harness({ initialFit = 'fill' as FitMode, onChange }: { initialFit?: Fi
   );
 }
 
-const picker = () => screen.getByRole('slider', { name: 'Focal point' });
+const picker = () => screen.getByRole('slider', { name: 'Punto focal' });
 
 describe('KioskPlacement', () => {
   it('moves the focal point with the arrow keys, Shift for bigger steps, Home to the centre', async () => {
     render(<Harness />);
     fireEvent.keyDown(picker(), { key: 'ArrowRight' });
-    expect(picker().getAttribute('aria-valuetext')).toBe('51% across, 50% down');
+    expect(picker().getAttribute('aria-valuetext')).toBe('51% de ancho, 50% de alto');
     fireEvent.keyDown(picker(), { key: 'ArrowDown', shiftKey: true });
-    expect(picker().getAttribute('aria-valuetext')).toBe('51% across, 60% down');
+    expect(picker().getAttribute('aria-valuetext')).toBe('51% de ancho, 60% de alto');
     for (let i = 0; i < 20; i++) fireEvent.keyDown(picker(), { key: 'ArrowLeft', shiftKey: true });
-    expect(picker().getAttribute('aria-valuetext')).toBe('0% across, 60% down');
+    expect(picker().getAttribute('aria-valuetext')).toBe('0% de ancho, 60% de alto');
     fireEvent.keyDown(picker(), { key: 'Home' });
-    expect(picker().getAttribute('aria-valuetext')).toBe('50% across, 50% down');
+    expect(picker().getAttribute('aria-valuetext')).toBe('50% de ancho, 50% de alto');
     const res = await axe.run(document.body, {
       runOnly: { type: 'tag', values: ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'] },
       rules: { 'color-contrast': { enabled: false } },
@@ -67,17 +67,17 @@ describe('KioskPlacement', () => {
     fireEvent.pointerCancel(area, { pointerId: 2 });
     fireEvent.pointerMove(area, { clientX: 300, clientY: 200, pointerId: 2 });
     expect(seen[seen.length - 1]).toEqual({ x: 0.25, y: 0.2 });
-    fireEvent.click(screen.getByRole('button', { name: 'Centre' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Centrar' }));
     expect(seen[seen.length - 1]).toEqual({ x: 0.5, y: 0.5 });
   });
 
   it('switches to Fit, where the focal point is not used', () => {
     render(<Harness />);
-    fireEvent.click(screen.getByRole('radio', { name: 'Fit' }));
+    fireEvent.click(screen.getByRole('radio', { name: 'Ajustar' }));
     expect(picker().getAttribute('aria-disabled')).toBe('true');
     expect(picker().getAttribute('tabindex')).toBe('-1');
     fireEvent.keyDown(picker(), { key: 'ArrowRight' });
-    expect(picker().getAttribute('aria-valuetext')).toBe('50% across, 50% down');
-    expect(screen.getByText(/focal point is not used/)).toBeTruthy();
+    expect(picker().getAttribute('aria-valuetext')).toBe('50% de ancho, 50% de alto');
+    expect(screen.getByText(/no se usa el punto focal/)).toBeTruthy();
   });
 });

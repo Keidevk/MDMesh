@@ -68,7 +68,7 @@ export function KioskPlacement({
     onFocal({ x: round2(clamp01(focal.x + d[0])), y: round2(clamp01(focal.y + d[1])) });
   };
 
-  const valueText = `${pct(focal.x)} across, ${pct(focal.y)} down`;
+  const valueText = `${pct(focal.x)} de ancho, ${pct(focal.y)} de alto`;
   // The picker is at most 280 px wide and 200 px tall, in the image's proportions, and narrower when its column is
   // (a 320 px window): the CSS caps it at the column's width and the aspect ratio keeps the proportions.
   const scale = Math.min(280 / width, 200 / height);
@@ -77,26 +77,26 @@ export function KioskPlacement({
     <div className="v2-kbp">
       <div className="v2-kbp__row">
         <span id={`${ids}-fit`} className="v2-kbp__label">
-          Fit
+          Ajuste
         </span>
         <Segmented
           aria-labelledby={`${ids}-fit`}
           size="sm"
           disabled={disabled}
           options={[
-            { value: 'fill', label: 'Fill' },
-            { value: 'fit', label: 'Fit' },
+            { value: 'fill', label: 'Rellenar' },
+            { value: 'fit', label: 'Ajustar' },
           ]}
           value={fit}
           onChange={(v) => onFit(v as FitMode)}
         />
         <span className="v2-kbp__hint">
-          {fit === 'fit' ? 'The whole image, with bars of the background color.' : 'Fills the screen; the edges may be cropped.'}
+          {fit === 'fit' ? 'La imagen completa, con barras del color de fondo.' : 'Llena la pantalla; los bordes pueden recortarse.'}
         </span>
       </div>
       <div className="v2-kbp__row v2-kbp__row--top">
         <span id={`${ids}-focal`} className="v2-kbp__label">
-          Focal point
+          Punto focal
         </span>
         <div className="v2-kbp__focal">
           <div
@@ -139,12 +139,12 @@ export function KioskPlacement({
           </div>
           <p id={`${ids}-focal-help`} className="v2-kbp__hint">
             {fit === 'fit'
-              ? 'Fit shows the whole image, so the focal point is not used.'
-              : `${valueText}. Click or drag on the image, or use the arrow keys (Shift for bigger steps); what is around it stays in view when the image is cropped.`}
+              ? 'Ajustar muestra la imagen completa, así que no se usa el punto focal.'
+              : `${valueText}. Haz clic o arrastra sobre la imagen, o usa las teclas de flecha (Mayús para pasos más grandes); lo que hay alrededor permanece visible cuando se recorta la imagen.`}
           </p>
           <div>
             <Button size="sm" onClick={() => onFocal(DEFAULT_FOCAL)} disabled={focalOff || (focal.x === 0.5 && focal.y === 0.5)}>
-              Centre
+              Centrar
             </Button>
           </div>
         </div>

@@ -29,16 +29,16 @@ export interface AttentionReason {
 }
 
 const ROW: Record<IssueKind, { action: RowAction; phrase: string }> = {
-  failed: { action: 'open', phrase: 'a configuration that failed to apply' },
-  outOfSync: { action: 'sync', phrase: 'a configuration out of sync' },
-  agentTooOld: { action: 'agent', phrase: 'an out-of-date agent' },
-  deferred: { action: 'open', phrase: 'deferred settings' },
-  reset: { action: 'sync', phrase: 'a configuration out of date on the device' },
+  failed: { action: 'open', phrase: 'una configuración que no se pudo aplicar' },
+  outOfSync: { action: 'sync', phrase: 'una configuración fuera de sincronía' },
+  agentTooOld: { action: 'agent', phrase: 'un agente desactualizado' },
+  deferred: { action: 'open', phrase: 'configuraciones diferidas' },
+  reset: { action: 'sync', phrase: 'una configuración desactualizada en el dispositivo' },
 };
 
 /** Row wording, tone and action for a configuration issue (summarizeStatus output) or offline. */
 export function reasonFor(issue: ConfigIssue | undefined): AttentionReason {
-  if (!issue) return { text: 'Offline', tone: 'idle', action: 'open', phrase: 'being offline' };
+  if (!issue) return { text: 'Sin conexión', tone: 'idle', action: 'open', phrase: 'estar sin conexión' };
   const k = issueKind(issue);
   if (!k) return { text: issue.label, tone: issue.tone, action: 'open', phrase: issue.label.toLowerCase() };
   return { text: ISSUE_REASON[k], tone: ISSUE_TONE[k], ...ROW[k] };

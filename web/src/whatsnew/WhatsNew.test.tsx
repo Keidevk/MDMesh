@@ -75,17 +75,17 @@ function visit(
 }
 
 const SIGNED_IN = { 'hmdm.admin.user': JSON.stringify(ROLES.superAdmin) };
-const dialog = () => screen.queryByRole('dialog', { name: /What’s new/ });
+const dialog = () => screen.queryByRole('dialog', { name: /Novedades/ });
 /** Long enough for the status, the notes and a dialog that would open. */
 const settle = () => waitFor(() => expect(screen.getByRole('main')).toBeTruthy()).then(() => new Promise((r) => setTimeout(r, 50)));
 
 describe('What’s new: when it opens by itself', () => {
   it('opens once after an upgrade (this browser used the console before), and not again', async () => {
     visit('/devices', { before: SIGNED_IN });
-    const d = await screen.findByRole('dialog', { name: 'What’s new in 0.4.0' });
-    expect(within(d).getByText('Released 2026-11-04.')).toBeTruthy();
+    const d = await screen.findByRole('dialog', { name: 'Novedades en 0.4.0' });
+    expect(within(d).getByText('Publicada el 2026-11-04.')).toBeTruthy();
     expect(localStorage.getItem(seenKey('0.4.0'))).toBe('seen');
-    fireEvent.click(within(d).getByRole('button', { name: 'Done' }));
+    fireEvent.click(within(d).getByRole('button', { name: 'Listo' }));
     await waitFor(() => expect(dialog()).toBeNull());
 
     // The next page load, same browser.
@@ -97,7 +97,7 @@ describe('What’s new: when it opens by itself', () => {
 
   it('opens after an upgrade from a version that already had it', async () => {
     visit('/', { before: { [seenKey('0.3.7')]: 'seen' }, user: ROLES.admin });
-    expect(await screen.findByRole('dialog', { name: 'What’s new in 0.4.0' })).toBeTruthy();
+    expect(await screen.findByRole('dialog', { name: 'Novedades en 0.4.0' })).toBeTruthy();
   });
 
   it('stays closed on a version this browser has seen', async () => {
@@ -135,18 +135,18 @@ describe('What’s new: when it opens by itself', () => {
           ? new Response(JSON.stringify({ status: 'OK', message: null, data: ROLES.superAdmin }))
           : undefined,
     });
-    expect(await screen.findByRole('button', { name: 'Sign in' })).toBeTruthy();
+    expect(await screen.findByRole('button', { name: 'Iniciar sesión' })).toBeTruthy();
     expect(localStorage.getItem(seenKey('0.4.0'))).toBeNull();
-    fireEvent.change(screen.getByLabelText('Username'), { target: { value: 'admin' } });
-    fireEvent.change(screen.getByLabelText('Password'), { target: { value: 'pw' } });
-    fireEvent.click(screen.getByRole('button', { name: 'Sign in' }));
-    expect(await screen.findByRole('dialog', { name: 'What’s new in 0.4.0' })).toBeTruthy();
+    fireEvent.change(screen.getByLabelText('Usuario'), { target: { value: 'admin' } });
+    fireEvent.change(screen.getByLabelText('Contraseña'), { target: { value: 'pw' } });
+    fireEvent.click(screen.getByRole('button', { name: 'Iniciar sesión' }));
+    expect(await screen.findByRole('dialog', { name: 'Novedades en 0.4.0' })).toBeTruthy();
     expect(localStorage.getItem(seenKey('0.4.0'))).toBe('seen');
   });
 
   it('counts the v0.3 density key as history, but not the theme key this console writes itself', async () => {
     visit('/', { before: { 'mdmesh-density': 'compact' } });
-    expect(await screen.findByRole('dialog', { name: 'What’s new in 0.4.0' })).toBeTruthy();
+    expect(await screen.findByRole('dialog', { name: 'Novedades en 0.4.0' })).toBeTruthy();
     cleanup();
     localStorage.clear();
     // A browser whose first visit (the sign-in page, say) was this console's: only the theme key, so still a first visit.
@@ -169,15 +169,15 @@ describe('What’s new: when it opens by itself', () => {
             : undefined,
     });
     // The shell mounts from the stored sign-in, the session is refused, and the sign-in page replaces it.
-    expect(await screen.findByRole('button', { name: 'Sign in' })).toBeTruthy();
+    expect(await screen.findByRole('button', { name: 'Iniciar sesión' })).toBeTruthy();
     expect(dialog()).toBeNull();
     expect(localStorage.getItem(seenKey('0.4.0'))).toBeNull();
 
     expired = false;
-    fireEvent.change(screen.getByLabelText('Username'), { target: { value: 'admin' } });
-    fireEvent.change(screen.getByLabelText('Password'), { target: { value: 'pw' } });
-    fireEvent.click(screen.getByRole('button', { name: 'Sign in' }));
-    expect(await screen.findByRole('dialog', { name: 'What’s new in 0.4.0' })).toBeTruthy();
+    fireEvent.change(screen.getByLabelText('Usuario'), { target: { value: 'admin' } });
+    fireEvent.change(screen.getByLabelText('Contraseña'), { target: { value: 'pw' } });
+    fireEvent.click(screen.getByRole('button', { name: 'Iniciar sesión' }));
+    expect(await screen.findByRole('dialog', { name: 'Novedades en 0.4.0' })).toBeTruthy();
     expect(localStorage.getItem(seenKey('0.4.0'))).toBe('seen');
   });
 
@@ -199,19 +199,19 @@ describe('What’s new: when it opens by itself', () => {
       // A later answer (Check now) reports another version this console has notes for.
       override: (path) => (path.startsWith('/update/check') ? new Response(JSON.stringify(status('0.4.0'))) : undefined),
     });
-    const first = await screen.findByRole('dialog', { name: 'What’s new in 0.3.7' });
-    fireEvent.click(within(first).getByRole('button', { name: 'Done' }));
+    const first = await screen.findByRole('dialog', { name: 'Novedades en 0.3.7' });
+    fireEvent.click(within(first).getByRole('button', { name: 'Listo' }));
     await waitFor(() => expect(dialog()).toBeNull());
-    fireEvent.click(await screen.findByRole('button', { name: 'Check now' }));
+    fireEvent.click(await screen.findByRole('button', { name: 'Comprobar ahora' }));
     // Settings' link follows the new version; the dialog stays closed, and 0.4.0 is still unseen for the next load.
-    const link = await screen.findByRole('button', { name: 'What’s new' });
+    const link = await screen.findByRole('button', { name: 'Novedades' });
     await waitFor(() => expect(link.closest('dd')?.textContent).toContain('0.4.0'));
     await settle();
     expect(dialog()).toBeNull();
     expect(localStorage.getItem(seenKey('0.4.0'))).toBeNull();
     // It still opens by hand.
     fireEvent.click(link);
-    expect(await screen.findByRole('dialog', { name: 'What’s new in 0.4.0' })).toBeTruthy();
+    expect(await screen.findByRole('dialog', { name: 'Novedades en 0.4.0' })).toBeTruthy();
   });
 
   it('notes that didn’t load don’t use up the page load’s one opening', async () => {
@@ -223,8 +223,8 @@ describe('What’s new: when it opens by itself', () => {
     await settle();
     expect(dialog()).toBeNull();
     expect(localStorage.getItem(seenKey('0.3.6'))).toBeNull();
-    fireEvent.click(await screen.findByRole('button', { name: 'Check now' }));
-    expect(await screen.findByRole('dialog', { name: 'What’s new in 0.4.0' })).toBeTruthy();
+    fireEvent.click(await screen.findByRole('button', { name: 'Comprobar ahora' }));
+    expect(await screen.findByRole('dialog', { name: 'Novedades en 0.4.0' })).toBeTruthy();
   });
 
   it.each(['/login', '/set-password'])('never opens over %s', async (path) => {
@@ -238,38 +238,38 @@ describe('What’s new: when it opens by itself', () => {
 describe('What’s new: the dialog', () => {
   it('opens again from Settings, beside the version, and gives focus back to the link', async () => {
     visit('/settings', { before: { ...SIGNED_IN, [seenKey('0.4.0')]: 'seen' } });
-    const link = await screen.findByRole('button', { name: 'What’s new' });
+    const link = await screen.findByRole('button', { name: 'Novedades' });
     expect(link.closest('dd')?.textContent).toContain('0.4.0');
     link.focus();
     fireEvent.click(link);
-    const d = await screen.findByRole('dialog', { name: 'What’s new in 0.4.0' });
+    const d = await screen.findByRole('dialog', { name: 'Novedades en 0.4.0' });
     // New first, then Heads-up, Upgrading and Fixes; Under the hood behind its toggle.
-    expect(within(d).getAllByRole('heading', { level: 3 }).map((h) => h.textContent)).toEqual(['New', 'Heads-up', 'Upgrading', 'Fixes']);
+    expect(within(d).getAllByRole('heading', { level: 3 }).map((h) => h.textContent)).toEqual(['Nuevo', 'Atención', 'Actualización', 'Correcciones']);
     // One label, open or not: aria-expanded says which.
-    const more = within(d).getByRole('button', { name: 'Under the hood (2)' });
+    const more = within(d).getByRole('button', { name: 'Bajo el capó (2)' });
     expect(more.getAttribute('aria-expanded')).toBe('false');
     fireEvent.click(more);
-    expect(within(d).getByRole('heading', { name: 'Under the hood' })).toBeTruthy();
-    expect(within(d).getByRole('button', { name: 'Under the hood (2)' })).toBe(more);
+    expect(within(d).getByRole('heading', { name: 'Bajo el capó' })).toBeTruthy();
+    expect(within(d).getByRole('button', { name: 'Bajo el capó (2)' })).toBe(more);
     expect(more.getAttribute('aria-expanded')).toBe('true');
     expect(within(d).getByText('vitest').tagName).toBe('CODE');
     expect(within(d).getByText('Settings').tagName).toBe('STRONG');
-    expect(within(d).getByRole('link', { name: 'Full release notes on GitHub ↗' }).getAttribute('href')).toBe(
+    expect(within(d).getByRole('link', { name: 'Notas completas de la versión en GitHub ↗' }).getAttribute('href')).toBe(
       'https://github.com/MDMesh-app/MDMesh/releases/tag/v0.4.0',
     );
     // Focus starts at the top of the notes (a long release opens at its title), inside the dialog.
     expect(d.contains(document.activeElement)).toBe(true);
     expect(document.activeElement?.className).toContain('v2-whatsnew__start');
-    fireEvent.click(within(d).getByRole('button', { name: 'Done' }));
+    fireEvent.click(within(d).getByRole('button', { name: 'Listo' }));
     await waitFor(() => expect(dialog()).toBeNull());
     expect(document.activeElement).toBe(link);
   });
 
   it('has no link in Settings for a version without notes', async () => {
     visit('/settings', { before: SIGNED_IN, current: '0.9.9' });
-    const server = await screen.findByRole('region', { name: 'Server' });
+    const server = await screen.findByRole('region', { name: 'Servidor' });
     await within(server).findByText('0.9.9');
-    expect(screen.queryByRole('button', { name: 'What’s new' })).toBeNull();
+    expect(screen.queryByRole('button', { name: 'Novedades' })).toBeNull();
   });
 
   it('closes when a link into the console is followed, and goes there', async () => {
@@ -277,10 +277,10 @@ describe('What’s new: the dialog', () => {
     Object.defineProperty(Element.prototype, 'scrollIntoView', { configurable: true, value: () => {} });
     try {
       visit('/', { before: SIGNED_IN });
-      const d = await screen.findByRole('dialog', { name: 'What’s new in 0.4.0' });
+      const d = await screen.findByRole('dialog', { name: 'Novedades en 0.4.0' });
       fireEvent.click(within(d).getByRole('link', { name: 'Updates' }));
       await waitFor(() => expect(dialog()).toBeNull());
-      expect(await screen.findByRole('heading', { name: 'Settings', level: 1 })).toBeTruthy();
+      expect(await screen.findByRole('heading', { name: 'Configuración', level: 1 })).toBeTruthy();
     } finally {
       delete (Element.prototype as { scrollIntoView?: unknown }).scrollIntoView;
     }
@@ -320,7 +320,7 @@ describe('NotesView', () => {
 
   it('shows Under the hood without a toggle when it is all there is', () => {
     show('Under the hood\n- Tests.');
-    expect(screen.getByRole('heading', { name: 'Under the hood' })).toBeTruthy();
+    expect(screen.getByRole('heading', { name: 'Bajo el capó' })).toBeTruthy();
     expect(screen.queryByRole('button')).toBeNull();
   });
 });

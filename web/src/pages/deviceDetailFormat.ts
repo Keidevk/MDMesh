@@ -46,14 +46,14 @@ export function fmtStorage(total: number | undefined, free: number | undefined):
     if (free != null && free >= 0 && free <= total) return `${gb(total - free)} / ${gb(total)} GB`;
     return `${gb(total)} GB`;
   }
-  if (free != null && free >= 0) return `${fmtBytes(free)} free`;
+  if (free != null && free >= 0) return `${fmtBytes(free)} libres`;
   return DASH;
 }
 
 /** "Always-on" / "Battery-saver" for the agent's power mode. */
 export function powerLabel(mode?: string | null): string | undefined {
-  if (mode === 'alwaysOn') return 'Always-on';
-  if (mode === 'adaptive') return 'Battery-saver';
+  if (mode === 'alwaysOn') return 'Siempre activo';
+  if (mode === 'adaptive') return 'Ahorro de batería';
   return undefined;
 }
 
@@ -62,8 +62,8 @@ export function networkLabel(type?: string): string | undefined {
   if (!type) return undefined;
   const t = type.toLowerCase();
   if (t === 'wifi' || t === 'wi-fi') return 'Wi-Fi';
-  if (t === 'cellular' || t === 'mobile') return 'Mobile data';
-  if (t === 'none') return 'No network';
+  if (t === 'cellular' || t === 'mobile') return 'Datos móviles';
+  if (t === 'none') return 'Sin red';
   if (t === 'ethernet') return 'Ethernet';
   return type;
 }
@@ -71,7 +71,7 @@ export function networkLabel(type?: string): string | undefined {
 /** Android location provider → label; the raw value goes in a tooltip. */
 export function providerLabel(p?: unknown): string | undefined {
   if (typeof p !== 'string' || !p) return undefined;
-  const map: Record<string, string> = { fused: 'Fused', gps: 'GPS', network: 'Network', passive: 'Passive' };
+  const map: Record<string, string> = { fused: 'Fusionado', gps: 'GPS', network: 'Red', passive: 'Pasivo' };
   return map[p.toLowerCase()] ?? p;
 }
 
@@ -127,7 +127,7 @@ export const LOCATION_RANGES: ReadonlyArray<{ value: number; label: string }> = 
   { value: 1, label: '1h' },
   { value: 24, label: '24h' },
   { value: 168, label: '7d' },
-  { value: 0, label: 'All' },
+  { value: 0, label: 'Todo' },
 ];
 
 /** The `since` of a range (listLocations): `hours` before `now`, or 0 for All. */
@@ -138,19 +138,23 @@ export function locationSince(hours: number, now: number): number {
 /** "the last hour", "the last 24 hours", "the last 7 days"; undefined for All. */
 export function rangePhrase(hours: number): string | undefined {
   if (hours <= 0) return undefined;
-  if (hours === 1) return 'the last hour';
-  return hours > 24 && hours % 24 === 0 ? `the last ${hours / 24} days` : `the last ${hours} hours`;
+  if (hours === 1) return 'la última hora';
+  return hours > 24 && hours % 24 === 0
+    ? `los últimos ${hours / 24} días`
+    : `las últimas ${hours} horas`;
 }
 
 /** "12 fixes", or "newest 500 in this range" when the server's cap cut the list (the range holds more). */
 export function fixesCount(count: number, hours: number): string {
-  if (count >= LOCATION_HISTORY_LIMIT) return hours > 0 ? `newest ${count} in this range` : `newest ${count} fixes`;
-  return `${count} fix${count === 1 ? '' : 'es'}`;
+  if (count >= LOCATION_HISTORY_LIMIT) {
+    return hours > 0 ? `las ${count} más recientes en este rango` : `las ${count} más recientes`;
+  }
+  return `${count} ${count === 1 ? 'ubicación' : 'ubicaciones'}`;
 }
 
 /** "6m", "2h", "just now": an age without the trailing "ago" (rail "Fix age"). */
 export function fmtAge(ms: number, now: number): string {
-  return formatRelative(ms, now, 'short').replace(/ ago$/, '');
+  return formatRelative(ms, now, 'short').replace(/^hace\s+/, '').replace(/ ago$/, '');
 }
 
 /** A command's time: "3m ago", "2h ago" within a day, then "Yesterday", "3 days ago", the date. */
@@ -176,7 +180,7 @@ export function makeModel(manufacturer?: string, model?: string): string | undef
 
 /** Short revision for display, 7 characters as git shows them ("8b04d7a"); "Out of date" for the agent's stale marker. */
 export function shortRevision(r?: string | null): string {
-  if (r === DEVICE_RESET_REVISION) return 'Out of date';
+  if (r === DEVICE_RESET_REVISION) return 'Desactualizada';
   return r ? r.slice(0, 7) : DASH;
 }
 
@@ -201,9 +205,9 @@ export function commandStatus(status: string): { kind: StatusKind; label?: strin
     case 'pending':
       return { kind: 'pending' };
     case 'delivered':
-      return { kind: 'pending', label: 'Delivered' };
+      return { kind: 'pending', label: 'Entregado' };
     case 'accepted':
-      return { kind: 'pending', label: 'Running' };
+      return { kind: 'pending', label: 'En ejecución' };
     default:
       return { kind: 'pending', label: capitalise(status) };
   }

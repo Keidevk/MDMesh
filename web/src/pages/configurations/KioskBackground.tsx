@@ -42,7 +42,7 @@ export function useKioskBackgroundInfo(fileId: number | null | undefined): {
       .then((info) => !cancelled && setState({ fileId, info, error: null }))
       .catch((e: unknown) => {
         if (cancelled) return;
-        const msg = e instanceof Error && e.message && !/^error\./.test(e.message) ? e.message : 'The image could not be read.';
+        const msg = e instanceof Error && e.message && !/^error\./.test(e.message) ? e.message : 'No se pudo leer la imagen.';
         setState({ fileId, info: null, error: msg });
       });
     return () => {
@@ -101,40 +101,40 @@ export function KioskBackgroundField({
         <KioskBackgroundSummary info={info} />
       ) : fileId != null ? (
         <p className="v2-kbg__state" role={error ? 'alert' : 'status'}>
-          {error ?? 'Reading the image…'}
+          {error ?? 'Leyendo la imagen…'}
         </p>
       ) : legacyUrl ? (
         <p className="v2-kbg__state">
-          Legacy wallpaper URL <span className="v2-mono v2-kbg__url">{legacyUrl}</span>. Agents ignore it; choose an image
-          to show one.
+          URL de fondo de pantalla heredada <span className="v2-mono v2-kbg__url">{legacyUrl}</span>. Los agentes la
+          ignoran; elige una imagen para mostrar una.
         </p>
       ) : (
-        <p className="v2-kbg__state">No image: the kiosk shows its background color.</p>
+        <p className="v2-kbg__state">Sin imagen: el kiosco muestra su color de fondo.</p>
       )}
       <div className="v2-kbg__actions" role="group" aria-labelledby={labelId}>
         <Button size="sm" onClick={() => inputRef.current?.click()} disabled={readOnly || uploading}>
-          {uploading ? 'Uploading…' : has ? 'Replace image' : 'Choose image'}
+          {uploading ? 'Subiendo…' : has ? 'Reemplazar imagen' : 'Elegir imagen'}
         </Button>
         {onBrowse ? (
           <Button size="sm" onClick={onBrowse} disabled={readOnly || uploading}>
-            Choose from uploaded
+            Elegir de las subidas
           </Button>
         ) : null}
         {has ? (
           <Button size="sm" onClick={onRemove} disabled={readOnly || uploading}>
-            Remove
+            Eliminar
           </Button>
         ) : null}
       </div>
       <details className="v2-kbg__how">
-        <summary>How it works</summary>
+        <summary>Cómo funciona</summary>
         <ul>
-          <li>At most 10 MB and 16 megapixels. The console scales larger photos to 3840 px before uploading.</li>
-          <li>The server removes location, camera and other details before devices get the image.</li>
-          <li>Devices download it only over HTTPS and check it by its SHA-256; on any problem they keep the color.</li>
-          <li>Text gets a plate of the background color where the image behind it is busy, so it stays readable.</li>
-          <li>It is hosted in Files, where anyone with its link can open it: don't use a confidential image.</li>
-          <li>Remove also clears the legacy Background image URL.</li>
+          <li>Máximo 10 MB y 16 megapíxeles. La consola reduce las fotos más grandes a 3840 px antes de subirlas.</li>
+          <li>El servidor elimina la ubicación, la cámara y otros datos antes de que los dispositivos obtengan la imagen.</li>
+          <li>Los dispositivos la descargan solo por HTTPS y la verifican con su SHA-256; si hay algún problema, mantienen el color.</li>
+          <li>El texto recibe una placa del color de fondo donde la imagen detrás es recargada, para que siga siendo legible.</li>
+          <li>Se aloja en Archivos, donde cualquiera con su enlace puede abrirla: no uses una imagen confidencial.</li>
+          <li>Eliminar también borra la URL de imagen de fondo heredada.</li>
         </ul>
       </details>
     </div>
@@ -143,7 +143,7 @@ export function KioskBackgroundField({
 
 /**
  * Whether the thumbnail at `url` failed to load. Tied to the URL that failed, so another image (a replace, or a
- * gallery pick) gets its own thumbnail instead of "Preview unavailable" from the one before.
+ * gallery pick) gets its own thumbnail instead of "Vista previa no disponible" from the one before.
  */
 function useBrokenImage(url: string): [boolean, () => void] {
   const [brokenUrl, setBrokenUrl] = useState<string | null>(null);
@@ -157,12 +157,12 @@ export function KioskBackgroundSummary({ info }: { info: KioskBackgroundImageInf
   return (
     <div className="v2-kbg__summary">
       {broken ? (
-        <div className="v2-kbg__thumb v2-kbg__thumb--missing">Preview unavailable</div>
+        <div className="v2-kbg__thumb v2-kbg__thumb--missing">Vista previa no disponible</div>
       ) : (
         <img
           className="v2-kbg__thumb"
           src={hostedPath(info.url)}
-          alt={`Current kiosk background: ${info.name}, ${dims} pixels`}
+          alt={`Fondo actual del kiosco: ${info.name}, ${dims} píxeles`}
           width={160}
           height={100}
           loading="lazy"
@@ -173,15 +173,15 @@ export function KioskBackgroundSummary({ info }: { info: KioskBackgroundImageInf
         <KeyValueList
           variant="rail"
           items={[
-            { key: 'name', label: 'File', value: <span className="v2-kbg__name">{info.name}</span> },
-            { key: 'size', label: 'Size', value: `${dims} px · ${fmtBytes(info.size)} · ${info.format}` },
-            { key: 'uploaded', label: 'Uploaded', value: fmtDateTime(info.uploadTime ?? undefined) },
+            { key: 'name', label: 'Archivo', value: <span className="v2-kbg__name">{info.name}</span> },
+            { key: 'size', label: 'Tamaño', value: `${dims} px · ${fmtBytes(info.size)} · ${info.format}` },
+            { key: 'uploaded', label: 'Subida', value: fmtDateTime(info.uploadTime ?? undefined) },
             {
               key: 'sha',
               label: 'SHA-256',
               mono: true,
               value: (
-                <span title={info.sha256} aria-label={`SHA-256 starting ${shortSha(info.sha256)}`}>
+                <span title={info.sha256} aria-label={`SHA-256 que empieza por ${shortSha(info.sha256)}`}>
                   {shortSha(info.sha256)}
                 </span>
               ),
@@ -190,12 +190,12 @@ export function KioskBackgroundSummary({ info }: { info: KioskBackgroundImageInf
         />
         {info.fromAnotherAccount ? (
           <p className="v2-kbg__note">
-            <IconInfo size={14} /> An image of the main account, which this configuration was copied from. Replace it
-            to use one of this account’s images.
+            <IconInfo size={14} /> Una imagen de la cuenta principal, de la cual se copió esta configuración. Reemplázala
+            para usar una imagen de esta cuenta.
           </p>
         ) : info.hasMetadata ? (
           <p className="v2-kbg__note">
-            <IconInfo size={14} /> Its location and camera details are removed when you save.
+            <IconInfo size={14} /> Sus datos de ubicación y cámara se eliminan al guardar.
           </p>
         ) : null}
       </div>
@@ -219,14 +219,14 @@ export function DeviceKioskBackground({
 }) {
   const titleId = useId();
   const [broken, setBroken] = useBrokenImage(image.url);
-  const name = configName ?? 'Its configuration';
+  const name = configName ?? 'Su configuración';
   return (
     <Card aria-labelledby={titleId} className="v2-kbg-device">
       {broken ? null : (
         <img
           className="v2-kbg-device__thumb"
           src={hostedPath(image.url)}
-          alt="Kiosk background image"
+          alt="Imagen de fondo del kiosco"
           width={72}
           height={48}
           loading="lazy"
@@ -235,14 +235,14 @@ export function DeviceKioskBackground({
       )}
       <div className="v2-kbg-device__body">
         <h2 id={titleId} className="v2-kbg-device__title">
-          Kiosk background
+          Fondo del kiosco
         </h2>
         <p className="v2-kbg-device__text">
-          {configurationId != null ? <Link to={paths.configuration(configurationId)}>{name}</Link> : name} sets the image{' '}
+          {configurationId != null ? <Link to={paths.configuration(configurationId)}>{name}</Link> : name} establece la imagen{' '}
           <span className="v2-mono" title={image.sha256}>
             {shortSha(image.sha256)}
           </span>
-          . Whether the device shows it isn&rsquo;t reported yet.
+          . Todavía no se informa si el dispositivo la muestra.
         </p>
       </div>
     </Card>

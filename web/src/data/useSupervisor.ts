@@ -143,7 +143,7 @@ export function SupervisorProvider({ children }: { children: ReactNode }) {
  */
 export function useSupervisor(idlePollMs = DEFAULT_IDLE_MS): SupervisorState {
   const ctx = useContext(Ctx);
-  if (!ctx) throw new Error('useSupervisor must be used within SupervisorProvider');
+  if (!ctx) throw new Error('useSupervisor debe usarse dentro de SupervisorProvider');
   const { demand, status, loaded, reachable, refresh, setStatus, patch } = ctx;
   useEffect(() => demand(idlePollMs), [demand, idlePollMs]);
   return { status, loaded, reachable, refresh, setStatus, patch };

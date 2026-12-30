@@ -242,7 +242,7 @@ export function BulkActions({
   return actions.map((entry) => <BulkButton key={entry.key} entry={entry} rows={rows} helpers={helpers} />);
 }
 
-const plural = (n: number) => `${n} device${n === 1 ? '' : 's'}`;
+const plural = (n: number) => `${n} ${n === 1 ? 'dispositivo' : 'dispositivos'}`;
 
 /** The Devices list's helpers: `refresh` reloads the list, `sendCommand` queues and toasts. */
 export function useDeviceActionHelpers(refresh: () => void): DeviceActionHelpers {
@@ -256,13 +256,13 @@ export function useDeviceActionHelpers(refresh: () => void): DeviceActionHelpers
         // The bulk endpoint refuses these; one device would go through the single-device one, which does not.
         // Core sends them only from the device page, behind its confirmation.
         if (isBulkForbidden(request.type)) {
-          toast.push('err', `${label} failed`, BULK_FORBIDDEN_TEXT);
+          toast.push('err', `${label} falló`, BULK_FORBIDDEN_TEXT);
           return false;
         }
         if (devices.length === 1) {
           const [device] = devices;
           await queueCommand(device.number, request);
-          toast.push('ok', `${label} queued`, device.number);
+          toast.push('ok', `${label}: en cola`, device.number);
           const nudge = await forceSync(device.number).catch(() => undefined); // nudge, as on the device page
           if (nudge?.connected === false) toast.push('warn', ...notConnected(device.number, 'command'));
         } else {
@@ -271,11 +271,11 @@ export function useDeviceActionHelpers(refresh: () => void): DeviceActionHelpers
             request,
           );
           const skipped = res.skipped?.length ?? 0;
-          toast.push('ok', `${label} queued`, `Queued for ${plural(res.queued)}` + (skipped ? ` (${skipped} skipped)` : '') + '.');
+          toast.push('ok', `${label}: en cola`, `En cola para ${plural(res.queued)}` + (skipped ? ` (${skipped} omitidos)` : '') + '.');
         }
         return true;
       } catch (e) {
-        toast.push('err', `${label} failed`, commandErrorText(e));
+        toast.push('err', `${label} falló`, commandErrorText(e));
         return false;
       }
     }

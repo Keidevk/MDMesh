@@ -52,7 +52,7 @@ export function useActiveRollout(): RolloutState {
       setLoadError(null);
     } catch (e) {
       if (!on.current || id !== seq.current) return;
-      setLoadError((e as Error).message || 'Could not load the rollout.');
+      setLoadError((e as Error).message || 'No se pudo cargar el despliegue.');
     }
     setLoaded(true);
     arm();

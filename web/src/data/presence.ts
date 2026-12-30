@@ -14,7 +14,7 @@ export function isOnline(lastUpdate?: number, now: number = Date.now()): boolean
  */
 export function notConnected(number: string, after: 'sync' | 'command'): [title: string, body: string] {
   return [
-    `${number} isn’t connected right now`,
-    after === 'sync' ? 'It syncs at its next check-in.' : 'It gets the command at its next check-in.',
+    `${number} no está conectado en este momento`,
+    after === 'sync' ? 'Se sincronizará en su próximo reporte.' : 'Recibirá el comando en su próximo reporte.',
   ];
 }

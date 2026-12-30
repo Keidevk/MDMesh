@@ -12,34 +12,34 @@ const commands = [
 
 describe('eventDetail: commandResult', () => {
   it('names the command and its result, not "1234:done"', () => {
-    expect(eventDetail({ type: 'commandResult', detail: '1234:done' }, { commands })).toBe('Lock: done');
+    expect(eventDetail({ type: 'commandResult', detail: '1234:done' }, { commands })).toBe('Bloquear: listo');
   });
 
   it('adds the package and the failure reason when the result is the command’s final one', () => {
     expect(eventDetail({ type: 'commandResult', detail: '1300:failed' }, { commands })).toBe(
-      'Install app: failed · com.acme.scan · checksum mismatch',
+      'Instalar aplicación: falló · com.acme.scan · checksum mismatch',
     );
   });
 
   it('leaves the final detail off an earlier step of the same command', () => {
     expect(eventDetail({ type: 'commandResult', detail: '1300:accepted' }, { commands })).toBe(
-      'Install app: running · com.acme.scan',
+      'Instalar aplicación: en ejecución · com.acme.scan',
     );
   });
 
   it('says the step in words', () => {
-    expect(eventDetail({ type: 'commandResult', detail: '1234:unsupported' }, { commands })).toBe('Lock: not supported');
-    expect(eventDetail({ type: 'commandResult', detail: '1234:expired' }, { commands })).toBe('Lock: expired');
+    expect(eventDetail({ type: 'commandResult', detail: '1234:unsupported' }, { commands })).toBe('Bloquear: no compatible');
+    expect(eventDetail({ type: 'commandResult', detail: '1234:expired' }, { commands })).toBe('Bloquear: expirado');
   });
 
   it('names a command the console has no name for by its type', () => {
-    expect(eventDetail({ type: 'commandResult', detail: '1301:done' }, { commands })).toBe('x.custom: done');
-    expect(eventDetail({ type: 'commandResult', detail: '1302:done' }, { commands })).toBe('Sync configuration: done');
+    expect(eventDetail({ type: 'commandResult', detail: '1301:done' }, { commands })).toBe('x.custom: listo');
+    expect(eventDetail({ type: 'commandResult', detail: '1302:done' }, { commands })).toBe('Sincronizar configuración: listo');
   });
 
   it('without the command in the history: its number and the result', () => {
-    expect(eventDetail({ type: 'commandResult', detail: '99:done' }, { commands })).toBe('Command #99: done');
-    expect(eventDetail({ type: 'commandResult', detail: '99:failed' })).toBe('Command #99: failed');
+    expect(eventDetail({ type: 'commandResult', detail: '99:done' }, { commands })).toBe('Comando #99: listo');
+    expect(eventDetail({ type: 'commandResult', detail: '99:failed' })).toBe('Comando #99: falló');
   });
 
   it('keeps a detail it can’t parse as it is', () => {
@@ -63,8 +63,8 @@ describe('eventDetail: device events', () => {
   });
 
   it('kiosk exit and return: says where it happened in words', () => {
-    expect(eventDetail({ type: 'kioskExit', detail: 'exited on-device' })).toBe('With the exit PIN, on the device');
-    expect(eventDetail({ type: 'kioskReturn', detail: 'returned on-device' })).toBe('From the device');
+    expect(eventDetail({ type: 'kioskExit', detail: 'exited on-device' })).toBe('Con el PIN de salida, en el dispositivo');
+    expect(eventDetail({ type: 'kioskReturn', detail: 'returned on-device' })).toBe('Desde el dispositivo');
   });
 
   it('anything else: the agent’s detail', () => {
@@ -78,10 +78,10 @@ describe('eventDetail: device events', () => {
 
 describe('event labels and verbs', () => {
   it('cover the kiosk exit and return', () => {
-    expect(EVENT_LABELS.kioskExit).toBe('Left kiosk mode');
-    expect(EVENT_LABELS.kioskReturn).toBe('Returned to kiosk mode');
-    expect(EVENT_VERBS.kioskExit).toBe('left kiosk mode');
-    expect(EVENT_VERBS.kioskReturn).toBe('returned to kiosk mode');
+    expect(EVENT_LABELS.kioskExit).toBe('Salió del modo kiosco');
+    expect(EVENT_LABELS.kioskReturn).toBe('Volvió al modo kiosco');
+    expect(EVENT_VERBS.kioskExit).toBe('salió del modo kiosco');
+    expect(EVENT_VERBS.kioskReturn).toBe('volvió al modo kiosco');
   });
 
   it('give every labelled event a verb, and the other way round', () => {

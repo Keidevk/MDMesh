@@ -202,7 +202,7 @@ export function ConfigurationsPage() {
   // With no template the chooser would offer one option (Blank): create directly instead (K7).
   const chooses = templates.length > 0;
   const newConfig = () => (chooses ? setChooserOpen(true) : navigate(paths.configuration('new')));
-  const newLabel = 'New configuration';
+  const newLabel = 'Nueva configuración';
   // Whether there are templates (and so the chooser) is known once the list is in: until then New configuration
   // waits. After a failed load it opens a blank one, as nothing else can be offered.
   const listing = configs === null && !error;
@@ -211,7 +211,7 @@ export function ConfigurationsPage() {
   if (configs === null) {
     body = (
       <Card padding="none" clip aria-busy="true">
-        <SkeletonRows count={4} label="Loading configurations…" />
+        <SkeletonRows count={4} label="Cargando configuraciones…" />
       </Card>
     );
   } else if (configs.length === 0) {
@@ -219,7 +219,7 @@ export function ConfigurationsPage() {
       <Card>
         <EmptyState
           icon={<IconConfigurations />}
-          title="No configurations yet"
+          title="Aún no hay configuraciones"
           action={
             canAdd ? (
               <Button variant="primary" icon={<IconPlus />} onClick={newConfig}>
@@ -228,7 +228,7 @@ export function ConfigurationsPage() {
             ) : undefined
           }
         >
-          {canAdd ? 'Create one to set the apps and rules your devices follow.' : undefined}
+          {canAdd ? 'Crea una para establecer las aplicaciones y reglas que siguen tus dispositivos.' : undefined}
         </EmptyState>
       </Card>
     );
@@ -239,7 +239,7 @@ export function ConfigurationsPage() {
           <EmptyState
             bare
             icon={<IconSearch />}
-            title="No configurations match"
+            title="No hay configuraciones que coincidan"
             action={
               <Button
                 size="sm"
@@ -248,16 +248,16 @@ export function ConfigurationsPage() {
                   setShow('all');
                 }}
               >
-                Show all configurations
+                Mostrar todas las configuraciones
               </Button>
             }
           >
-            Try another name or description.
+            Prueba con otro nombre o descripción.
           </EmptyState>
         </Card>
       ) : (
         // Cards on the page grid, three to a row on wide screens; each row's cards end level (comparable content).
-        <Grid as="ul" stretch aria-label="Configurations" className="v2-configs__grid">
+        <Grid as="ul" stretch aria-label="Configuraciones" className="v2-configs__grid">
           {shown.map((c) => (
             <GridCell as="li" span={4} key={c.id ?? c.name}>
               <ConfigCard
@@ -286,8 +286,8 @@ export function ConfigurationsPage() {
   return (
     <>
       <PageHeader
-        title="Configurations"
-        subtitle="The apps, kiosk rules and restrictions a device follows. Devices pick up changes on their next sync."
+        title="Configuraciones"
+        subtitle="Las aplicaciones, reglas de kiosco y restricciones que sigue un dispositivo. Los dispositivos recogen los cambios en su próxima sincronización."
         subtitleMaxCh={72}
         actions={
           canAdd ? (
@@ -303,18 +303,18 @@ export function ConfigurationsPage() {
           className="v2-configs-toolbar__search"
           value={q}
           onChange={setQ}
-          placeholder="Search configurations"
-          aria-label="Search configurations"
+          placeholder="Buscar configuraciones"
+          aria-label="Buscar configuraciones"
         />
         {bothKinds ? (
           <Segmented<Show>
-            aria-label="Show"
+            aria-label="Mostrar"
             value={show}
             onChange={setShow}
             options={[
-              { value: 'all', label: 'All', count: counts.all },
-              { value: 'custom', label: 'Custom', count: counts.custom },
-              { value: 'builtin', label: 'Built-in', count: counts.builtin },
+              { value: 'all', label: 'Todas', count: counts.all },
+              { value: 'custom', label: 'Personalizadas', count: counts.custom },
+              { value: 'builtin', label: 'Integradas', count: counts.builtin },
             ]}
           />
         ) : null}
@@ -322,14 +322,14 @@ export function ConfigurationsPage() {
         {unassigned ? (
           <Link className="v2-configs-toolbar__unassigned" to={`${paths.devices}?config=none`}>
             <span aria-hidden="true" className="v2-configs-toolbar__ring" />
-            {unassigned === 1 ? '1 device has no configuration' : `${unassigned} devices have no configuration`} · Assign
+            {unassigned === 1 ? '1 dispositivo no tiene configuración' : `${unassigned} dispositivos no tienen configuración`} · Asignar
           </Link>
         ) : null}
       </div>
 
-      {error ? <ErrorState thing="configurations" onRetry={() => void load()} /> : null}
+      {error ? <ErrorState thing="configuraciones" onRetry={() => void load()} /> : null}
       {libraryFailed && !error ? (
-        <ErrorState thing="the app library" detail="Some main apps show as “—”." onRetry={loadLibrary} />
+        <ErrorState thing="la biblioteca de aplicaciones" detail="Algunas aplicaciones principales aparecen como “—”." onRetry={loadLibrary} />
       ) : null}
 
       {body}
@@ -383,28 +383,28 @@ function ConfigIdentity({ c }: { c: Configuration }) {
         </Link>
         {locked ? (
           <Badge tone="neutral" icon={<IconLockSmall />}>
-            Built-in
+            Integrada
           </Badge>
         ) : null}
-        {c.kioskMode ? <Badge>Kiosk</Badge> : null}
+        {c.kioskMode ? <Badge>Kiosco</Badge> : null}
         {hasDefaultPin(c) ? (
-          <Tooltip content="The kiosk exit PIN is a well-known default. Change it.">
+          <Tooltip content="El PIN de salida del kiosco es un valor predeterminado conocido. Cámbialo.">
             <Badge tone="warn" tabIndex={0}>
-              Default PIN
+              PIN predeterminado
             </Badge>
           </Tooltip>
         ) : null}
         {hasNoPin(c) ? (
-          <Tooltip content="Kiosk mode has no exit PIN. Set one.">
+          <Tooltip content="El modo kiosco no tiene PIN de salida. Establece uno.">
             <Badge tone="warn" tabIndex={0}>
-              No PIN
+              Sin PIN
             </Badge>
           </Tooltip>
         ) : null}
         {hasLegacyPin(c) ? (
-          <Tooltip content="The kiosk exit PIN isn’t 6 to 12 digits (it was saved before that rule). Devices keep it. Set a new one.">
+          <Tooltip content="El PIN de salida del kiosco no tiene entre 6 y 12 dígitos (se guardó antes de esa regla). Los dispositivos lo mantienen. Establece uno nuevo.">
             <Badge tone="warn" tabIndex={0}>
-              Old PIN
+              PIN antiguo
             </Badge>
           </Tooltip>
         ) : null}
@@ -459,9 +459,9 @@ function SyncCell({ row, failed, loaded }: { row?: ConfigSyncSummary; failed: bo
 function RowMenu({ c, onDelete }: { c: Configuration; onDelete?: () => void }) {
   if (isLocked(c) || !onDelete) return null;
   const menu: MenuEntry[] = [
-    { key: 'delete', label: 'Delete', textValue: 'Delete', icon: <IconTrash />, danger: true, onSelect: onDelete },
+    { key: 'delete', label: 'Eliminar', textValue: 'Eliminar', icon: <IconTrash />, danger: true, onSelect: onDelete },
   ];
-  return <Menu items={menu} label={`More for ${c.name}`} iconSize="xs" align="end" />;
+  return <Menu items={menu} label={`Más para ${c.name}`} iconSize="xs" align="end" />;
 }
 
 /**
@@ -503,23 +503,23 @@ function ConfigCard({
         className="v2-configs-card__meta"
         columns="minmax(0, 1.6fr) repeat(2, minmax(0, 1fr))"
         cells={[
-          { key: 'main', label: 'Main app', value: <MainApp c={c} apps={apps} assigned={assigned} /> },
+          { key: 'main', label: 'Aplicación principal', value: <MainApp c={c} apps={apps} assigned={assigned} /> },
           {
             key: 'apps',
-            label: 'Apps',
+            label: 'Aplicaciones',
             value: assigned === undefined ? <Skeleton width="2ch" /> : assigned === null ? '—' : assigned.length,
           },
-          { key: 'devices', label: 'Devices', value: devices === undefined ? <Skeleton width="2ch" /> : devices },
+          { key: 'devices', label: 'Dispositivos', value: devices === undefined ? <Skeleton width="2ch" /> : devices },
         ]}
       />
       <SyncCell row={sync} failed={syncFailed} loaded={syncLoaded} />
       <div className="v2-configs-card__foot">
         <ButtonLink to={to} size="sm" icon={locked ? undefined : <IconPencil />}>
-          {locked ? 'View' : 'Edit'}
+          {locked ? 'Ver' : 'Editar'}
         </ButtonLink>
         {onCopy ? (
           <Button size="sm" icon={<IconCopy />} onClick={onCopy}>
-            {locked ? 'Duplicate to edit' : 'Duplicate'}
+            {locked ? 'Duplicar para editar' : 'Duplicar'}
           </Button>
         ) : null}
       </div>

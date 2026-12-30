@@ -43,13 +43,13 @@ export function outcomeKeyLabel(key: string): string {
     const rest = key.slice('appPermissions.'.length);
     const split = rest.indexOf('.android.permission.');
     if (split > 0) return `${rest.slice(0, split)}: ${words(rest.slice(split + '.android.permission.'.length)).toLowerCase()}`;
-    return `App permission: ${rest}`;
+    return `Permiso de aplicación: ${rest}`;
   }
   const k = key.startsWith('policies.') ? key.slice('policies.'.length) : key;
-  if (k === 'kiosk') return 'Kiosk mode';
-  if (k === 'location') return 'Location reporting';
-  if (k === 'connectivity') return 'Connectivity';
-  if (k === 'apps' || k === 'applications') return 'Apps';
+  if (k === 'kiosk') return 'Modo kiosco';
+  if (k === 'location') return 'Reporte de ubicación';
+  if (k === 'connectivity') return 'Conectividad';
+  if (k === 'apps' || k === 'applications') return 'Aplicaciones';
   const plugin = key.startsWith('policies.') ? PLUGIN_KEY.exec(k) : null;
   if (plugin) return `${plugin[1]}: ${words(plugin[2])}`;
   return FIELD_LABEL.get(k) ?? key;
@@ -79,11 +79,11 @@ export interface OutcomeDeviceContext {
  */
 export function unsupportedOutcomeReason(key: string, context: OutcomeDeviceContext): string | undefined {
   if (key !== 'policies.locationServices') return undefined;
-  if (context.isDeviceOwner === false) return 'Requires Device Owner mode.';
+  if (context.isDeviceOwner === false) return 'Requiere el modo Propietario del dispositivo.';
   if (context.androidSdkInt != null && context.androidSdkInt < 30) {
-    return `Requires Android 11 or later (this device is API ${context.androidSdkInt}).`;
+    return `Requiere Android 11 o posterior (este dispositivo es API ${context.androidSdkInt}).`;
   }
-  return 'Requires an agent that supports Location services.';
+  return 'Requiere un agente compatible con Servicios de ubicación.';
 }
 
 /** Classify one outcome string from `lastCommand.detail` (proto config-apply-result). */
@@ -93,11 +93,11 @@ export function classifyOutcome(key: string, raw: string): Outcome {
     const r = raw.slice(p.length).replace(/^[:\s]+/, '').trim();
     return r || undefined;
   };
-  if (raw === 'applied') return { key, label, kind: 'applied', text: 'Applied' };
-  if (raw === 'unsupported') return { key, label, kind: 'unsupported', text: 'Not supported' };
-  if (raw === 'not-requested') return { key, label, kind: 'unsupported', text: 'Not requested by this app' };
-  if (raw.startsWith('deferred')) return { key, label, kind: 'deferred', text: 'Deferred', reason: reasonOf('deferred') };
-  if (raw.startsWith('failed')) return { key, label, kind: 'failed', text: 'Failed', reason: reasonOf('failed') };
+  if (raw === 'applied') return { key, label, kind: 'applied', text: 'Aplicado' };
+  if (raw === 'unsupported') return { key, label, kind: 'unsupported', text: 'No compatible' };
+  if (raw === 'not-requested') return { key, label, kind: 'unsupported', text: 'No solicitado por esta aplicación' };
+  if (raw.startsWith('deferred')) return { key, label, kind: 'deferred', text: 'Diferido', reason: reasonOf('deferred') };
+  if (raw.startsWith('failed')) return { key, label, kind: 'failed', text: 'Falló', reason: reasonOf('failed') };
   return { key, label, kind: 'failed', text: raw };
 }
 
@@ -106,10 +106,10 @@ export function outcomeSummary(list: Outcome[]): string {
   const n = (k: OutcomeKind) => list.filter((o) => o.kind === k).length;
   const parts: string[] = [];
   const applied = n('applied');
-  parts.push(`${applied} setting${applied === 1 ? '' : 's'} applied`);
-  if (n('failed')) parts.push(`${n('failed')} failed`);
-  if (n('deferred')) parts.push(`${n('deferred')} deferred`);
-  if (n('unsupported')) parts.push(`${n('unsupported')} not supported on this device`);
+  parts.push(`${applied} ${applied === 1 ? 'configuración aplicada' : 'configuraciones aplicadas'}`);
+  if (n('failed')) parts.push(`${n('failed')} ${n('failed') === 1 ? 'falló' : 'fallaron'}`);
+  if (n('deferred')) parts.push(`${n('deferred')} ${n('deferred') === 1 ? 'diferida' : 'diferidas'}`);
+  if (n('unsupported')) parts.push(`${n('unsupported')} ${n('unsupported') === 1 ? 'no compatible' : 'no compatibles'} en este dispositivo`);
   return `${parts.join(', ')}.`;
 }
 

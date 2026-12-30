@@ -100,7 +100,7 @@ export async function resolveApp(app: Application): Promise<DeploySubject> {
       /* malformed parts: ignore, fall back to url */
     }
   }
-  if (!url && !(parts && parts.length)) throw new Error('This app has no APK to deploy.');
+  if (!url && !(parts && parts.length)) throw new Error('Esta aplicación no tiene un APK para desplegar.');
   return { label: app.name, packageName: app.pkg, url: url ?? '', versionCode, sha256, applicationId: app.id, parts };
 }
 

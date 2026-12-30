@@ -63,157 +63,173 @@ export interface FieldDef {
 
 /** Policy where true = allowed, false = blocked. */
 const ALLOW_BLOCK: TriSegment[] = [
-  { value: null, label: 'Not managed' }, { value: true, label: 'Allow' }, { value: false, label: 'Block' },
+  { value: null, label: 'No administrado' }, { value: true, label: 'Permitir' }, { value: false, label: 'Bloquear' },
 ];
 /** Policy stored as "disableX": true = blocked, false = allowed. */
 const ALLOW_BLOCK_INVERTED: TriSegment[] = [
-  { value: null, label: 'Not managed' }, { value: false, label: 'Allow' }, { value: true, label: 'Block' },
+  { value: null, label: 'No administrado' }, { value: false, label: 'Permitir' }, { value: true, label: 'Bloquear' },
 ];
 export const DEFAULT_SEGMENTS: TriSegment[] = [
-  { value: null, label: 'Not managed' }, { value: true, label: 'On' }, { value: false, label: 'Off' },
+  { value: null, label: 'No administrado' }, { value: true, label: 'Activado' }, { value: false, label: 'Desactivado' },
 ];
 
 // Behaviour that depends on the agent version (agent 0.3.4 / protocol 1.4): `help` is one line, `more` the detail.
-const WIFI_RADIO_MORE = 'Off is skipped (shown as deferred) while Wi-Fi is the only network, so the device stays reachable, and is tried again at the next configuration change, reboot or agent update. Phones that switch mobile data off while on Wi-Fi cannot apply it. If the device cannot reach the server for about 30 minutes after Wi-Fi was turned off (SIM removed, server only reachable on the Wi-Fi network), the agent turns Wi-Fi back on and keeps it on until the configuration is changed; Off then shows as deferred. A longer server outage, or a user cutting the device off (airplane mode, pulling the SIM), does the same. Any change to the configuration applies Off again. Not managed lifts the lock and leaves the radio as it is.';
-const CONNECTIVITY_MORE = 'Older agents ignore it. Battery-saver holds the live connection only while the screen is on or the device is charging, so a command sent to a locked phone on battery waits for the next heartbeat (about 10 minutes, longer in deep Doze) or for the screen to come on. Always-on keeps the connection up 24/7, so commands such as Lock, Ring or Wipe reach a locked phone without waiting for the heartbeat, at a battery cost. The mode set here is applied again when the configuration changes, the device restarts or the agent updates, so a mode set on a device page lasts only until then. To keep a lost device on Always-on, set its configuration to Always-on (or move the device to one that is). To switch devices back, choose Battery-saver; — (not managed) leaves each device as it is.';
-const LOCATION_MORE = 'Do not track collects no location with agent 0.3.4 or later, and the server drops any location an older agent still reports. Last known (passive) reports the location the device already has at each check-in; GPS (fresh fix) asks for a new fix each time (more accurate, more battery).';
-const LOCATION_SERVICES_MORE = 'Needs an Android 11+ Device Owner device; older agents report it unsupported. While managed, the user cannot change the setting. Not managed restores the user setting control but leaves Location services in their current state. This is separate from Location reporting, which controls what Celluclock collects.';
-const FRP_HELP = 'Needs Device Owner and Android 11 (API 30) or later. On makes a wiped device demand an authorized Google account at setup; the Google account IDs below are allowed to unlock it. Off disables Factory Reset Protection. This does not prevent a wipe — it decides whether the reset device demands an account afterwards. Not managed leaves the device as it is (an earlier policy is only cleared when the configuration stops managing the field).';
-const FRP_ACCOUNTS_HELP = 'Google account ID allowed to unlock a wiped device: the account e-mail (e.g. admin@acme.com).';
-const FRP_ACCOUNTS_MORE = 'Enter the Google account ID, which is the e-mail address of the Google account (the one added under Settings → Passwords & accounts → Google on the device, or the one typed when the device was set up). Several accounts: one per line or comma-separated. Empty keeps the platform default: the device\'s last account before the reset.';
+const WIFI_RADIO_MORE = 'Desactivado se omite (se muestra como diferido) mientras el Wi-Fi sea la única red, para que el dispositivo siga siendo accesible, y se vuelve a intentar en el siguiente cambio de configuración, reinicio o actualización del agente. Los teléfonos que desactivan los datos móviles mientras están en Wi-Fi no pueden aplicarlo. Si el dispositivo no puede comunicarse con el servidor durante unos 30 minutos después de desactivar el Wi-Fi (SIM retirada, servidor accesible solo en la red Wi-Fi), el agente vuelve a activar el Wi-Fi y lo mantiene activado hasta que se cambie la configuración; Desactivado entonces se muestra como diferido. Una caída del servidor más prolongada, o que un usuario desconecte el dispositivo (modo avión, retirar la SIM), produce el mismo efecto. Cualquier cambio en la configuración vuelve a aplicar Desactivado. No administrado quita el bloqueo y deja la radio como está.';
+const CONNECTIVITY_MORE = 'Los agentes anteriores lo ignoran. Ahorro de batería mantiene la conexión activa solo mientras la pantalla está encendida o el dispositivo se está cargando, así que un comando enviado a un teléfono bloqueado con batería espera el siguiente latido (unos 10 minutos, más en Doze profundo) o a que se encienda la pantalla. Siempre activo mantiene la conexión abierta 24/7, así que comandos como Bloquear, Sonar o Borrar llegan a un teléfono bloqueado sin esperar el latido, a costa de la batería. El modo establecido aquí se vuelve a aplicar cuando cambia la configuración, el dispositivo se reinicia o el agente se actualiza, así que un modo establecido en la página de un dispositivo dura solo hasta entonces. Para mantener un dispositivo perdido en Siempre activo, establece su configuración en Siempre activo (o mueve el dispositivo a una que lo tenga). Para volver los dispositivos atrás, elige Ahorro de batería; — (no administrado) deja cada dispositivo como está.';
+const LOCATION_MORE = 'No rastrear no recopila ubicación con el agente 0.3.4 o posterior, y el servidor descarta cualquier ubicación que un agente anterior siga reportando. Última conocida (pasiva) informa la ubicación que el dispositivo ya tiene en cada conexión; GPS (fijación nueva) pide una fijación nueva cada vez (más preciso, más batería).';
+const LOCATION_SERVICES_MORE = 'Requiere un dispositivo con Propietario del dispositivo en Android 11 o posterior; los agentes anteriores lo reportan como no compatible. Mientras está administrado, el usuario no puede cambiar la configuración. No administrado restaura el control de configuración del usuario pero deja los Servicios de ubicación en su estado actual. Esto es independiente del Reporte de ubicación, que controla lo que recopila Celluclock.';
+const FRP_HELP = 'Requiere Propietario del dispositivo y Android 11 (API 30) o posterior. Activado hace que un dispositivo borrado exija una cuenta de Google autorizada durante la configuración; los ID de cuenta de Google de abajo pueden desbloquearlo. Desactivado desactiva la Protección contra restablecimiento de fábrica. Esto no impide un borrado: decide si el dispositivo restablecido exige una cuenta después. No administrado deja el dispositivo como está (una política anterior solo se borra cuando la configuración deja de administrar el campo).';
+const FRP_ACCOUNTS_HELP = 'ID de cuenta de Google autorizado para desbloquear un dispositivo borrado: el correo de la cuenta (p. ej. admin@acme.com).';
+const FRP_ACCOUNTS_MORE = 'Introduce el ID de cuenta de Google, que es la dirección de correo de la cuenta de Google (la que se agregó en Configuración → Contraseñas y cuentas → Google en el dispositivo, o la que se escribió al configurar el dispositivo). Varias cuentas: una por línea o separadas por comas. Vacío mantiene el valor predeterminado de la plataforma: la última cuenta del dispositivo antes del restablecimiento.';
 
 export const GROUP_ORDER: FieldGroup[] = [
   'Identity', 'Apps', 'Kiosk', 'Kiosk appearance', 'Network', 'Restrictions', 'Security & Reset', 'Enrollment',
   'Security', 'Display', 'Updates', 'Advanced',
 ];
 
+/** Display names for the field groups used in the editor. */
+export const FIELD_GROUP_LABELS: Record<FieldGroup, string> = {
+  Identity: 'Identidad',
+  Apps: 'Aplicaciones',
+  Kiosk: 'Kiosco',
+  'Kiosk appearance': 'Apariencia del kiosco',
+  Network: 'Red',
+  Restrictions: 'Restricciones',
+  'Security & Reset': 'Seguridad y restablecimiento',
+  Enrollment: 'Inscripción',
+  Security: 'Seguridad',
+  Display: 'Pantalla',
+  Updates: 'Actualizaciones',
+  Advanced: 'Avanzado',
+};
+
 /** One-line notes under a section heading of the main editor. */
 export const GROUP_NOTES: Partial<Record<FieldGroup, string>> = {
-  Kiosk: 'Everything below kiosk mode applies only while kiosk mode is on.',
-  'Kiosk appearance': 'The look of the Celluclock kiosk launcher, while kiosk mode is on.',
-  Network: 'Not managed leaves a setting as it is, except Wi-Fi radio and Location services: Not managed lifts their lock.',
+  Kiosk: 'Todo lo que está debajo del modo kiosco se aplica solo mientras el modo kiosco está activado.',
+  'Kiosk appearance': 'El aspecto del lanzador de kiosco de Celluclock, mientras el modo kiosco está activado.',
+  Network: 'No administrado deja una configuración como está, excepto la radio de Wi-Fi y los Servicios de ubicación: No administrado quita su bloqueo.',
   Restrictions:
-    'Not managed leaves a setting as it is, except Camera (agent 0.5.0+: it restores access after an Celluclock block) and Safe Mode (see its setting).',
-  'Security & Reset': 'Factory Reset Protection (EFRP) needs Android 11+ Device Owner devices and agent 0.3.5 or later. It does not prevent a wipe.',
-  Enrollment: 'Not sent to devices: the Enroll page can put this Wi-Fi in the enrollment QR.',
+    'No administrado deja una configuración como está, excepto Cámara (agente 0.5.0+: restaura el acceso después de un bloqueo de Celluclock) y Modo seguro (consulta su configuración).',
+  'Security & Reset': 'La Protección contra restablecimiento de fábrica (EFRP) requiere dispositivos con Propietario del dispositivo en Android 11+ y agente 0.3.5 o posterior. No impide un borrado.',
+  Enrollment: 'No se envía a los dispositivos: la página Inscribir puede incluir este Wi-Fi en el código QR de inscripción.',
 };
 
 export const CONFIG_FIELDS: FieldDef[] = [
   // ── Identity ──────────────────────────────────────────────────────────────
-  { key: 'name', label: 'Name', type: 'text', group: 'Identity', metadata: true, help: 'Unique name for this configuration template.' },
-  { key: 'description', label: 'Description', type: 'textarea', group: 'Identity', metadata: true, help: 'Optional notes about what this template is for.' },
+  { key: 'name', label: 'Nombre', type: 'text', group: 'Identity', metadata: true, help: 'Nombre único para esta plantilla de configuración.' },
+  { key: 'description', label: 'Descripción', type: 'textarea', group: 'Identity', metadata: true, help: 'Notas opcionales sobre para qué sirve esta plantilla.' },
 
   // ── Apps ──────────────────────────────────────────────────────────────────
-  { key: 'mainAppId', label: 'Main app', type: 'app', group: 'Apps', enforced: true, kioskOnly: true, help: 'The app the kiosk opens, pinned full-screen when it is the only kiosk app.' },
-  { key: 'contentAppId', label: 'Content app', type: 'app', group: 'Apps', help: 'App the Headwind launcher showed instead of its icon grid.' },
-  { key: 'autostartForeground', label: 'Keep apps foreground', type: 'tri', group: 'Apps', help: 'Headwind launcher kept auto-started apps in the foreground.' },
+  { key: 'mainAppId', label: 'Aplicación principal', type: 'app', group: 'Apps', enforced: true, kioskOnly: true, help: 'La aplicación que abre el kiosco, fijada en pantalla completa cuando es la única aplicación del kiosco.' },
+  { key: 'contentAppId', label: 'Aplicación de contenido', type: 'app', group: 'Apps', help: 'Aplicación que el lanzador Headwind mostraba en lugar de su cuadrícula de iconos.' },
+  { key: 'autostartForeground', label: 'Mantener aplicaciones en primer plano', type: 'tri', group: 'Apps', help: 'El lanzador Headwind mantenía en primer plano las aplicaciones de inicio automático.' },
 
   // ── Kiosk ─────────────────────────────────────────────────────────────────
-  { key: 'kioskMode', label: 'Kiosk mode', type: 'switch', group: 'Kiosk', enforced: true, help: 'Lock the device to the main app, or to the apps shown in kiosk.' },
-  { key: 'kioskExit', label: 'Kiosk exit', type: 'flag', group: 'Kiosk', enforced: true, kioskOnly: true, flagLabels: ['Hidden gesture', 'Visible button'], help: 'How to reach the exit PIN prompt: a visible button, or 7 taps top-right.' },
-  { key: 'password', label: 'Kiosk exit PIN', type: 'password', group: 'Kiosk', enforced: true, kioskOnly: true, help: '6 to 12 digits, asked for when someone leaves kiosk on the device.', more: 'Leave it empty and the device has no exit (end kiosk from the console; agents before 0.3.6 let anyone leave). With agent 0.5.0, 5 wrong PINs lock the exit for 1 minute, each further 3 for longer up to 1 hour, then every wrong PIN for another hour; Clear PIN lockout on the device page ends a lockout, and so does a new PIN. Administrators get an email if the server can send email (SMTP).' },
-  { key: 'kioskHome', label: 'Home button', type: 'flag', group: 'Kiosk', enforced: true, kioskOnly: true, help: 'Allow the Home button in kiosk.' },
-  { key: 'kioskRecents', label: 'Recents button', type: 'flag', group: 'Kiosk', enforced: true, kioskOnly: true, help: 'Allow the Recent-apps button in kiosk. Needs Home button on.' },
-  { key: 'kioskNotifications', label: 'Notifications', type: 'flag', group: 'Kiosk', enforced: true, kioskOnly: true, help: 'Allow the notification shade in kiosk. Needs Home button on.' },
-  { key: 'kioskSystemInfo', label: 'System info', type: 'flag', group: 'Kiosk', enforced: true, kioskOnly: true, help: 'Show the status bar (time, battery, signal) in kiosk.' },
-  { key: 'kioskKeyguard', label: 'Lock screen', type: 'flag', group: 'Kiosk', enforced: true, kioskOnly: true, help: 'Allow the lock screen in kiosk.' },
-  { key: 'kioskLockButtons', label: 'Lock hardware buttons', type: 'flag', group: 'Kiosk', enforced: true, kioskOnly: true, help: 'Block the power menu in kiosk. Volume buttons have their own setting.' },
-  { key: 'kioskLockVolume', label: 'Lock volume buttons (kiosk)', type: 'flag', group: 'Kiosk', enforced: true, kioskOnly: true, help: 'Blocks volume changes in kiosk. Android mutes the device while locked.', more: 'Ring is silent while volume is locked; the lock is lifted when kiosk ends.', agent: '0.3.4' },
-  { key: 'runDefaultLauncher', label: 'Allow stock launcher', type: 'tri', group: 'Kiosk', help: 'Headwind launcher did not make itself Home. Celluclock takes Home in kiosk only.' },
-  { key: 'kioskScreenOn', label: 'Keep screen on', type: 'tri', group: 'Kiosk', help: 'Headwind launcher kept the screen awake in kiosk.' },
-  { key: 'showWifi', label: 'Show Wi-Fi on error', type: 'tri', group: 'Kiosk', help: 'Headwind launcher showed Wi-Fi settings when it could not reach the server.' },
+  { key: 'kioskMode', label: 'Modo kiosco', type: 'switch', group: 'Kiosk', enforced: true, help: 'Bloquea el dispositivo en la aplicación principal, o en las aplicaciones mostradas en el kiosco.' },
+  { key: 'kioskExit', label: 'Salida del kiosco', type: 'flag', group: 'Kiosk', enforced: true, kioskOnly: true, flagLabels: ['Gesto oculto', 'Botón visible'], help: 'Cómo llegar al aviso del PIN de salida: un botón visible o 7 toques en la esquina superior derecha.' },
+  { key: 'password', label: 'PIN de salida del kiosco', type: 'password', group: 'Kiosk', enforced: true, kioskOnly: true, help: 'De 6 a 12 dígitos, se solicita cuando alguien sale del kiosco en el dispositivo.', more: 'Déjalo vacío y el dispositivo no tendrá salida (finaliza el kiosco desde la consola; los agentes anteriores a 0.3.6 permiten que cualquiera salga). Con el agente 0.5.0, 5 PIN incorrectos bloquean la salida durante 1 minuto, cada 3 adicionales por más tiempo hasta 1 hora, y luego cada PIN incorrecto por otra hora; Borrar bloqueo de PIN en la página del dispositivo termina un bloqueo, igual que un PIN nuevo. Los administradores reciben un correo si el servidor puede enviar correo (SMTP).' },
+  { key: 'kioskHome', label: 'Botón Inicio', type: 'flag', group: 'Kiosk', enforced: true, kioskOnly: true, help: 'Permitir el botón Inicio en el kiosco.' },
+  { key: 'kioskRecents', label: 'Botón Recientes', type: 'flag', group: 'Kiosk', enforced: true, kioskOnly: true, help: 'Permitir el botón de aplicaciones recientes en el kiosco. Requiere el botón Inicio activado.' },
+  { key: 'kioskNotifications', label: 'Notificaciones', type: 'flag', group: 'Kiosk', enforced: true, kioskOnly: true, help: 'Permitir el panel de notificaciones en el kiosco. Requiere el botón Inicio activado.' },
+  { key: 'kioskSystemInfo', label: 'Información del sistema', type: 'flag', group: 'Kiosk', enforced: true, kioskOnly: true, help: 'Mostrar la barra de estado (hora, batería, señal) en el kiosco.' },
+  { key: 'kioskKeyguard', label: 'Pantalla de bloqueo', type: 'flag', group: 'Kiosk', enforced: true, kioskOnly: true, help: 'Permitir la pantalla de bloqueo en el kiosco.' },
+  { key: 'kioskLockButtons', label: 'Bloquear botones de hardware', type: 'flag', group: 'Kiosk', enforced: true, kioskOnly: true, help: 'Bloquear el menú de encendido en el kiosco. Los botones de volumen tienen su propia configuración.' },
+  { key: 'kioskLockVolume', label: 'Bloquear botones de volumen (kiosco)', type: 'flag', group: 'Kiosk', enforced: true, kioskOnly: true, help: 'Bloquea los cambios de volumen en el kiosco. Android silencia el dispositivo mientras está bloqueado.', more: 'El timbre está silencioso mientras el volumen está bloqueado; el bloqueo se levanta cuando termina el kiosco.', agent: '0.3.4' },
+  { key: 'runDefaultLauncher', label: 'Permitir lanzador de fábrica', type: 'tri', group: 'Kiosk', help: 'El lanzador Headwind no se hacía pasar por Inicio. Celluclock toma Inicio solo en el kiosco.' },
+  { key: 'kioskScreenOn', label: 'Mantener pantalla encendida', type: 'tri', group: 'Kiosk', help: 'El lanzador Headwind mantenía la pantalla despierta en el kiosco.' },
+  { key: 'showWifi', label: 'Mostrar Wi-Fi en error', type: 'tri', group: 'Kiosk', help: 'El lanzador Headwind mostraba los ajustes de Wi-Fi cuando no podía comunicarse con el servidor.' },
 
   // ── Kiosk appearance ──────────────────────────────────────────────────────
-  { key: 'backgroundColor', label: 'Background color', type: 'color', group: 'Kiosk appearance', enforced: true, kioskOnly: true, help: 'Kiosk launcher background. Always solid: transparency is ignored.' },
-  { key: 'textColor', label: 'Text color', type: 'color', group: 'Kiosk appearance', enforced: true, kioskOnly: true, help: 'Kiosk launcher text. Needs 4.5:1 contrast with the background color.', more: 'With less, the device uses a readable color instead.' },
-  { key: 'iconSize', label: 'Icon size', type: 'enum', group: 'Kiosk appearance', enforced: true, kioskOnly: true, help: 'App icon size in the kiosk launcher.', options: [
-    { value: 'SMALL', label: 'Small' }, { value: 'MEDIUM', label: 'Medium' }, { value: 'LARGE', label: 'Large' },
+  { key: 'backgroundColor', label: 'Color de fondo', type: 'color', group: 'Kiosk appearance', enforced: true, kioskOnly: true, help: 'Fondo del lanzador de kiosco. Siempre sólido: se ignora la transparencia.' },
+  { key: 'textColor', label: 'Color del texto', type: 'color', group: 'Kiosk appearance', enforced: true, kioskOnly: true, help: 'Texto del lanzador de kiosco. Necesita un contraste de 4.5:1 con el color de fondo.', more: 'Con menos, el dispositivo usa un color legible en su lugar.' },
+  { key: 'iconSize', label: 'Tamaño de icono', type: 'enum', group: 'Kiosk appearance', enforced: true, kioskOnly: true, help: 'Tamaño de los iconos de aplicaciones en el lanzador de kiosco.', options: [
+    { value: 'SMALL', label: 'Pequeño' }, { value: 'MEDIUM', label: 'Mediano' }, { value: 'LARGE', label: 'Grande' },
   ] },
 
   // ── Network ───────────────────────────────────────────────────────────────
-  { key: 'wifi', label: 'Wi-Fi settings', type: 'tri', group: 'Network', enforced: true, segments: ALLOW_BLOCK, help: 'Block locks the Wi-Fi settings so users can’t change networks.', more: 'It does not turn Wi-Fi off: that is Wi-Fi radio. Allow lifts the lock.' },
-  { key: 'wifiRadio', label: 'Wi-Fi radio', type: 'tri', group: 'Network', enforced: true, segments: DEFAULT_SEGMENTS, help: 'Turns Wi-Fi on or off. On Android 13+, Off also stops users turning it on.', more: WIFI_RADIO_MORE, agent: '0.3.4' },
-  { key: 'locationServices', label: 'Location services', type: 'tri', group: 'Network', enforced: true, segments: DEFAULT_SEGMENTS, help: 'Turns Android Location services on or off, and locks the setting.', more: LOCATION_SERVICES_MORE, agent: '0.5.0' },
-  { key: 'bluetooth', label: 'Bluetooth', type: 'tri', group: 'Network', enforced: true, segments: ALLOW_BLOCK, help: 'Block turns Bluetooth off and stops users turning it on.', more: 'Allow lifts the block (it does not turn Bluetooth on).' },
-  { key: 'requestUpdates', label: 'Location reporting', type: 'enum', group: 'Network', enforced: true, help: 'Which location the device reports at each check-in.', more: LOCATION_MORE, options: [
-    { value: 'DONOTTRACK', label: 'Do not track' }, { value: 'WIFI', label: 'Last known (passive)' }, { value: 'GPS', label: 'GPS (fresh fix)' },
+  { key: 'wifi', label: 'Configuración de Wi-Fi', type: 'tri', group: 'Network', enforced: true, segments: ALLOW_BLOCK, help: 'Bloquear bloquea la configuración de Wi-Fi para que los usuarios no puedan cambiar de red.', more: 'No desactiva el Wi-Fi: eso es la radio de Wi-Fi. Permitir quita el bloqueo.' },
+  { key: 'wifiRadio', label: 'Radio de Wi-Fi', type: 'tri', group: 'Network', enforced: true, segments: DEFAULT_SEGMENTS, help: 'Activa o desactiva el Wi-Fi. En Android 13 o posterior, Desactivado también impide que los usuarios lo activen.', more: WIFI_RADIO_MORE, agent: '0.3.4' },
+  { key: 'locationServices', label: 'Servicios de ubicación', type: 'tri', group: 'Network', enforced: true, segments: DEFAULT_SEGMENTS, help: 'Activa o desactiva los Servicios de ubicación de Android, y bloquea la configuración.', more: LOCATION_SERVICES_MORE, agent: '0.5.0' },
+  { key: 'bluetooth', label: 'Bluetooth', type: 'tri', group: 'Network', enforced: true, segments: ALLOW_BLOCK, help: 'Bloquear desactiva el Bluetooth e impide que los usuarios lo activen.', more: 'Permitir quita el bloqueo (no activa el Bluetooth).' },
+  { key: 'requestUpdates', label: 'Reporte de ubicación', type: 'enum', group: 'Network', enforced: true, help: 'Qué ubicación informa el dispositivo en cada conexión.', more: LOCATION_MORE, options: [
+    { value: 'DONOTTRACK', label: 'No rastrear' }, { value: 'WIFI', label: 'Última conocida (pasiva)' }, { value: 'GPS', label: 'GPS (fijación nueva)' },
   ] },
-  { key: 'connectivityMode', label: 'Connectivity', type: 'enum', group: 'Network', enforced: true, help: 'How quickly commands reach a locked phone on battery.', more: CONNECTIVITY_MORE, agent: '0.4.0', options: [
-    { value: 'adaptive', label: 'Battery-saver' }, { value: 'alwaysOn', label: 'Always-on' },
+  { key: 'connectivityMode', label: 'Conectividad', type: 'enum', group: 'Network', enforced: true, help: 'Qué tan rápido llegan los comandos a un teléfono bloqueado con batería.', more: CONNECTIVITY_MORE, agent: '0.4.0', options: [
+    { value: 'adaptive', label: 'Ahorro de batería' }, { value: 'alwaysOn', label: 'Siempre activo' },
   ] },
-  { key: 'mobileData', label: 'Mobile data', type: 'tri', group: 'Network', help: 'Headwind launcher switched mobile data (needed system-app rights).' },
-  { key: 'gps', label: 'GPS / location', type: 'tri', group: 'Network', help: 'Headwind launcher switched the location setting.' },
-  { key: 'mobileEnrollment', label: 'Enroll over mobile data', type: 'switch', group: 'Network', help: "Read only by Headwind's server QR. The Celluclock enrollment QR ignores it." },
+  { key: 'mobileData', label: 'Datos móviles', type: 'tri', group: 'Network', help: 'El lanzador Headwind activaba o desactivaba los datos móviles (necesitaba permisos de aplicación del sistema).' },
+  { key: 'gps', label: 'GPS / ubicación', type: 'tri', group: 'Network', help: 'El lanzador Headwind activaba o desactivaba la configuración de ubicación.' },
+  { key: 'mobileEnrollment', label: 'Inscribir con datos móviles', type: 'switch', group: 'Network', help: 'Solo lo lee el QR del servidor de Headwind. El QR de inscripción de Celluclock lo ignora.' },
 
   // ── Restrictions ──────────────────────────────────────────────────────────
-  { key: 'disableSafeBoot', label: 'Safe Mode', type: 'tri', group: 'Restrictions', enforced: true, segments: ALLOW_BLOCK_INVERTED, help: 'Block prevents rebooting into Safe Mode, which would bypass the kiosk.', more: 'Not managed blocks it on a configuration with kiosk on, and on any device in kiosk (agent 0.3.7 or later); otherwise it is allowed, and agent 0.3.7 lifts a block nothing asks for. Older agents keep a block until this is set to Allow. Allow permits it, even in kiosk.' },
-  { key: 'disableFactoryReset', label: 'Factory reset', type: 'tri', group: 'Restrictions', enforced: true, segments: ALLOW_BLOCK_INVERTED, help: 'Block prevents a factory reset from Settings. A factory reset sent from the console lifts the block first.', more: 'Agents before 0.5.1 wipe without lifting it, and some devices then stop in recovery. Before wiping one of those, set this to Allow and sync.' },
-  { key: 'disableScreenshots', label: 'Screenshots', type: 'tri', group: 'Restrictions', enforced: true, segments: ALLOW_BLOCK_INVERTED, help: 'Block prevents screenshots and screen recording.' },
-  { key: 'usbStorage', label: 'USB storage', type: 'tri', group: 'Restrictions', enforced: true, segments: ALLOW_BLOCK, help: 'Block stops USB file transfer and mounting external storage.' },
-  { key: 'camera', label: 'Camera', type: 'tri', group: 'Restrictions', enforced: true, segments: ALLOW_BLOCK, help: 'Block stops every app using the camera hardware.', more: 'It does not hide camera apps, install one, or remove photos. On agent 0.5.0 or later, Not managed restores access after Celluclock blocked it. On older agents, choose Allow to lift a block.' },
-  { key: 'factoryResetProtection', label: 'Factory Reset Protection (FRP)', type: 'tri', group: 'Security & Reset', enforced: true, segments: DEFAULT_SEGMENTS, help: FRP_HELP },
-  { key: 'factoryResetProtectionAccounts', label: 'FRP unlock Google account IDs', type: 'textarea', group: 'Security & Reset', enforced: true, help: FRP_ACCOUNTS_HELP, more: FRP_ACCOUNTS_MORE },
-  { key: 'blockStatusBar', label: 'Lock status bar', type: 'switch', group: 'Restrictions', help: 'Headwind launcher covered the status bar.' },
-  { key: 'lockVolume', label: 'Lock volume (legacy)', type: 'tri', group: 'Restrictions', help: 'Headwind launcher blocked volume changes.' },
-  { key: 'allowedClasses', label: 'Allowed app classes', type: 'text', group: 'Restrictions', help: 'Headwind launcher allowlist of settings screens.' },
-  { key: 'restrictions', label: 'Android restrictions', type: 'textarea', group: 'Restrictions', help: 'Comma-separated Android user restrictions the Headwind launcher applied.' },
+  { key: 'disableSafeBoot', label: 'Modo seguro', type: 'tri', group: 'Restrictions', enforced: true, segments: ALLOW_BLOCK_INVERTED, help: 'Bloquear impide reiniciar en Modo seguro, lo que omitiría el kiosco.', more: 'No administrado lo bloquea en una configuración con kiosco activado, y en cualquier dispositivo en kiosco (agente 0.3.7 o posterior); de lo contrario se permite, y el agente 0.3.7 quita un bloqueo que nada pide. Los agentes anteriores mantienen un bloqueo hasta que se establezca en Permitir. Permitir lo habilita, incluso en kiosco.' },
+  { key: 'disableFactoryReset', label: 'Restablecimiento de fábrica', type: 'tri', group: 'Restrictions', enforced: true, segments: ALLOW_BLOCK_INVERTED, help: 'Bloquear impide un restablecimiento de fábrica desde Configuración. Un restablecimiento de fábrica enviado desde la consola quita el bloqueo primero.', more: 'Los agentes anteriores a 0.5.1 borran sin quitarlo, y algunos dispositivos luego se quedan en recuperación. Antes de borrar uno de esos, establece esto en Permitir y sincroniza.' },
+  { key: 'disableScreenshots', label: 'Capturas de pantalla', type: 'tri', group: 'Restrictions', enforced: true, segments: ALLOW_BLOCK_INVERTED, help: 'Bloquear impide capturas de pantalla y grabación de pantalla.' },
+  { key: 'usbStorage', label: 'Almacenamiento USB', type: 'tri', group: 'Restrictions', enforced: true, segments: ALLOW_BLOCK, help: 'Bloquear detiene la transferencia de archivos USB y el montaje de almacenamiento externo.' },
+  { key: 'camera', label: 'Cámara', type: 'tri', group: 'Restrictions', enforced: true, segments: ALLOW_BLOCK, help: 'Bloquear detiene el uso de la cámara por parte de todas las aplicaciones.', more: 'No oculta aplicaciones de cámara, instala una ni elimina fotos. En el agente 0.5.0 o posterior, No administrado restaura el acceso después de que Celluclock lo bloqueara. En agentes anteriores, elige Permitir para quitar un bloqueo.' },
+  { key: 'factoryResetProtection', label: 'Protección contra restablecimiento de fábrica (FRP)', type: 'tri', group: 'Security & Reset', enforced: true, segments: DEFAULT_SEGMENTS, help: FRP_HELP },
+  { key: 'factoryResetProtectionAccounts', label: 'ID de cuentas de Google para desbloqueo de FRP', type: 'textarea', group: 'Security & Reset', enforced: true, help: FRP_ACCOUNTS_HELP, more: FRP_ACCOUNTS_MORE },
+  { key: 'blockStatusBar', label: 'Bloquear barra de estado', type: 'switch', group: 'Restrictions', help: 'El lanzador Headwind cubría la barra de estado.' },
+  { key: 'lockVolume', label: 'Bloquear volumen (heredado)', type: 'tri', group: 'Restrictions', help: 'El lanzador Headwind bloqueaba los cambios de volumen.' },
+  { key: 'allowedClasses', label: 'Clases de aplicaciones permitidas', type: 'text', group: 'Restrictions', help: 'Lista de permitidos de pantallas de configuración del lanzador Headwind.' },
+  { key: 'restrictions', label: 'Restricciones de Android', type: 'textarea', group: 'Restrictions', help: 'Restricciones de usuario de Android separadas por comas que aplicaba el lanzador Headwind.' },
 
   // ── Enrollment (provisioning Wi-Fi for the console's QR) ───────────────────
-  { key: 'wifiSSID', label: 'Setup Wi-Fi name (SSID)', type: 'text', group: 'Enrollment', enrollQr: true, help: 'Wi-Fi network a new device joins during setup.' },
-  { key: 'wifiPassword', label: 'Setup Wi-Fi password', type: 'password', group: 'Enrollment', enrollQr: true, help: 'Embedded in the enrollment QR in plain text.' },
-  { key: 'wifiSecurityType', label: 'Setup Wi-Fi security', type: 'enum', group: 'Enrollment', enrollQr: true, help: 'Security type of the setup Wi-Fi network.', options: [
-    { value: 'NONE', label: 'Open' }, { value: 'WPA', label: 'WPA/WPA2' }, { value: 'WEP', label: 'WEP' }, { value: 'EAP', label: 'Enterprise (EAP)' },
+  { key: 'wifiSSID', label: 'Nombre de Wi-Fi de configuración (SSID)', type: 'text', group: 'Enrollment', enrollQr: true, help: 'Red Wi-Fi a la que se une un dispositivo nuevo durante la configuración.' },
+  { key: 'wifiPassword', label: 'Contraseña de Wi-Fi de configuración', type: 'password', group: 'Enrollment', enrollQr: true, help: 'Se incluye en el código QR de inscripción en texto sin formato.' },
+  { key: 'wifiSecurityType', label: 'Seguridad de Wi-Fi de configuración', type: 'enum', group: 'Enrollment', enrollQr: true, help: 'Tipo de seguridad de la red Wi-Fi de configuración.', options: [
+    { value: 'NONE', label: 'Abierta' }, { value: 'WPA', label: 'WPA/WPA2' }, { value: 'WEP', label: 'WEP' }, { value: 'EAP', label: 'Empresarial (EAP)' },
   ] },
 
   // ── Security ──────────────────────────────────────────────────────────────
-  { key: 'appPermissions', label: 'App permissions', type: 'enum', group: 'Security', help: 'How the Headwind launcher handled runtime permissions for managed apps.', options: [
-    { value: 'GRANTALL', label: 'Grant all automatically' }, { value: 'ASKLOCATION', label: 'Ask for location only' },
-    { value: 'DENYLOCATION', label: 'Deny location' }, { value: 'ASKALL', label: 'Ask for everything' },
+  { key: 'appPermissions', label: 'Permisos de aplicaciones', type: 'enum', group: 'Security', help: 'Cómo manejaba el lanzador Headwind los permisos en tiempo de ejecución para aplicaciones administradas.', options: [
+    { value: 'GRANTALL', label: 'Conceder todo automáticamente' }, { value: 'ASKLOCATION', label: 'Solo pedir ubicación' },
+    { value: 'DENYLOCATION', label: 'Denegar ubicación' }, { value: 'ASKALL', label: 'Pedir todo' },
   ] },
-  { key: 'passwordMode', label: 'Passcode quality', type: 'text', group: 'Security', help: 'Headwind launcher passcode rule: present, easy, moderate or strong.' },
-  { key: 'encryptDevice', label: 'Require encryption', type: 'switch', group: 'Security', help: 'Headwind launcher asked for encryption. Android 10 and later always encrypt.' },
-  { key: 'permissive', label: 'Permissive mode', type: 'tri', group: 'Security', help: 'Headwind launcher mode that locked nothing down.' },
-  { key: 'lockSafeSettings', label: 'Lock safe settings', type: 'tri', group: 'Security', help: 'Old Headwind launcher setting. To block Safe Mode, use Restrictions → Safe Mode.' },
-  { key: 'disableLocation', label: 'Block location permission', type: 'tri', group: 'Security', help: 'Never read, even by the Headwind launcher.' },
+  { key: 'passwordMode', label: 'Calidad de contraseña', type: 'text', group: 'Security', help: 'Regla de contraseña del lanzador Headwind: present, easy, moderate o strong.' },
+  { key: 'encryptDevice', label: 'Requerir cifrado', type: 'switch', group: 'Security', help: 'El lanzador Headwind pedía cifrado. Android 10 y posteriores siempre cifran.' },
+  { key: 'permissive', label: 'Modo permisivo', type: 'tri', group: 'Security', help: 'Modo del lanzador Headwind que no bloqueaba nada.' },
+  { key: 'lockSafeSettings', label: 'Bloquear configuración segura', type: 'tri', group: 'Security', help: 'Configuración antigua del lanzador Headwind. Para bloquear el Modo seguro, usa Restricciones → Modo seguro.' },
+  { key: 'disableLocation', label: 'Bloquear permiso de ubicación', type: 'tri', group: 'Security', help: 'Nunca leer, ni siquiera por el lanzador Headwind.' },
 
   // ── Display ───────────────────────────────────────────────────────────────
-  { key: 'autoBrightness', label: 'Auto brightness', type: 'tri', group: 'Display', help: 'Headwind launcher brightness mode.' },
-  { key: 'brightness', label: 'Brightness', type: 'int', group: 'Display', min: 0, max: 255, help: 'Manual brightness 0–255 (when auto brightness is off).' },
-  { key: 'manageTimeout', label: 'Manage screen timeout', type: 'tri', group: 'Display', help: 'Headwind launcher set the screen-off timeout.' },
-  { key: 'timeout', label: 'Screen timeout (s)', type: 'int', group: 'Display', min: 0, help: 'Seconds before the screen turns off (when managed).' },
-  { key: 'manageVolume', label: 'Manage volume', type: 'tri', group: 'Display', help: 'Headwind launcher set the system volume.' },
-  { key: 'volume', label: 'Volume (%)', type: 'int', group: 'Display', min: 0, max: 100, help: 'System volume 0–100% (when managed).' },
-  { key: 'orientation', label: 'Screen orientation', type: 'enum', group: 'Display', help: 'Headwind launcher locked its own screen orientation.', options: [
-    { value: 0, label: 'No lock (auto)' }, { value: 1, label: 'Portrait' }, { value: 2, label: 'Landscape' },
+  { key: 'autoBrightness', label: 'Brillo automático', type: 'tri', group: 'Display', help: 'Modo de brillo del lanzador Headwind.' },
+  { key: 'brightness', label: 'Brillo', type: 'int', group: 'Display', min: 0, max: 255, help: 'Brillo manual 0–255 (cuando el brillo automático está desactivado).' },
+  { key: 'manageTimeout', label: 'Administrar tiempo de apagado de pantalla', type: 'tri', group: 'Display', help: 'El lanzador Headwind establecía el tiempo de apagado de la pantalla.' },
+  { key: 'timeout', label: 'Tiempo de apagado de pantalla (s)', type: 'int', group: 'Display', min: 0, help: 'Segundos antes de que la pantalla se apague (cuando se administra).' },
+  { key: 'manageVolume', label: 'Administrar volumen', type: 'tri', group: 'Display', help: 'El lanzador Headwind establecía el volumen del sistema.' },
+  { key: 'volume', label: 'Volumen (%)', type: 'int', group: 'Display', min: 0, max: 100, help: 'Volumen del sistema 0–100 % (cuando se administra).' },
+  { key: 'orientation', label: 'Orientación de pantalla', type: 'enum', group: 'Display', help: 'El lanzador Headwind bloqueaba su propia orientación de pantalla.', options: [
+    { value: 0, label: 'Sin bloqueo (automática)' }, { value: 1, label: 'Vertical' }, { value: 2, label: 'Horizontal' },
   ] },
-  { key: 'useDefaultDesignSettings', label: 'Default launcher design', type: 'switch', group: 'Display', help: 'Headwind launcher ignored its custom colors. Celluclock uses Kiosk appearance.' },
-  { key: 'backgroundImageUrl', label: 'Background image URL', type: 'text', group: 'Display', help: 'Headwind launcher wallpaper. Another URL here replaces the kiosk image.', more: 'With a kiosk background image, this shows its address.' },
-  { key: 'desktopHeader', label: 'Launcher header', type: 'enum', group: 'Display', help: 'Header line above the Headwind launcher.', options: [
-    { value: 'NO_HEADER', label: 'None' }, { value: 'DEVICE_ID', label: 'Device ID' }, { value: 'DESCRIPTION', label: 'Description' },
-    { value: 'CUSTOM1', label: 'Custom 1' }, { value: 'CUSTOM2', label: 'Custom 2' }, { value: 'CUSTOM3', label: 'Custom 3' }, { value: 'TEMPLATE', label: 'Template' },
+  { key: 'useDefaultDesignSettings', label: 'Diseño predeterminado del lanzador', type: 'switch', group: 'Display', help: 'El lanzador Headwind ignoraba sus colores personalizados. Celluclock usa Apariencia del kiosco.' },
+  { key: 'backgroundImageUrl', label: 'URL de imagen de fondo', type: 'text', group: 'Display', help: 'Fondo de pantalla del lanzador Headwind. Otra URL aquí reemplaza la imagen del kiosco.', more: 'Con una imagen de fondo de kiosco, esto muestra su dirección.' },
+  { key: 'desktopHeader', label: 'Encabezado del lanzador', type: 'enum', group: 'Display', help: 'Línea de encabezado encima del lanzador Headwind.', options: [
+    { value: 'NO_HEADER', label: 'Ninguno' }, { value: 'DEVICE_ID', label: 'ID de dispositivo' }, { value: 'DESCRIPTION', label: 'Descripción' },
+    { value: 'CUSTOM1', label: 'Personalizado 1' }, { value: 'CUSTOM2', label: 'Personalizado 2' }, { value: 'CUSTOM3', label: 'Personalizado 3' }, { value: 'TEMPLATE', label: 'Plantilla' },
   ] },
-  { key: 'desktopHeaderTemplate', label: 'Header template', type: 'text', group: 'Display', help: 'Custom header text (when header = Template).' },
-  { key: 'displayStatus', label: 'Show status bar', type: 'switch', group: 'Display', help: 'Headwind launcher status strip (battery, time).' },
+  { key: 'desktopHeaderTemplate', label: 'Plantilla de encabezado', type: 'text', group: 'Display', help: 'Texto de encabezado personalizado (cuando encabezado = Plantilla).' },
+  { key: 'displayStatus', label: 'Mostrar barra de estado', type: 'switch', group: 'Display', help: 'Franja de estado del lanzador Headwind (batería, hora).' },
 
   // ── Updates ───────────────────────────────────────────────────────────────
-  { key: 'systemUpdateType', label: 'System updates', type: 'enum', group: 'Updates', help: 'When the Headwind launcher let Android OS updates install.', options: [
-    { value: 0, label: 'Default' }, { value: 1, label: 'Immediately' }, { value: 2, label: 'Scheduled' }, { value: 3, label: 'Postponed' },
+  { key: 'systemUpdateType', label: 'Actualizaciones del sistema', type: 'enum', group: 'Updates', help: 'Cuándo permitía el lanzador Headwind instalar actualizaciones del sistema operativo Android.', options: [
+    { value: 0, label: 'Predeterminado' }, { value: 1, label: 'Inmediatamente' }, { value: 2, label: 'Programado' }, { value: 3, label: 'Pospuesto' },
   ] },
-  { key: 'systemUpdateFrom', label: 'System update from', type: 'time', group: 'Updates', help: 'Start of the system-update window (HH:MM, when Scheduled).' },
-  { key: 'systemUpdateTo', label: 'System update to', type: 'time', group: 'Updates', help: 'End of the system-update window (HH:MM, when Scheduled).' },
-  { key: 'scheduleAppUpdate', label: 'Schedule app updates', type: 'switch', group: 'Updates', help: 'Headwind launcher installed app updates only within a time window.' },
-  { key: 'appUpdateFrom', label: 'App update from', type: 'time', group: 'Updates', help: 'Start of the app-update window (HH:MM).' },
-  { key: 'appUpdateTo', label: 'App update to', type: 'time', group: 'Updates', help: 'End of the app-update window (HH:MM).' },
-  { key: 'downloadUpdates', label: 'Download updates over', type: 'enum', group: 'Updates', help: 'Which connection Headwind launcher downloads could use.', options: [
-    { value: 'UNLIMITED', label: 'Any connection' }, { value: 'LIMITED', label: 'Limited data OK' }, { value: 'WIFI', label: 'Wi-Fi only' },
+  { key: 'systemUpdateFrom', label: 'Actualización del sistema desde', type: 'time', group: 'Updates', help: 'Inicio de la ventana de actualización del sistema (HH:MM, cuando es Programado).' },
+  { key: 'systemUpdateTo', label: 'Actualización del sistema hasta', type: 'time', group: 'Updates', help: 'Fin de la ventana de actualización del sistema (HH:MM, cuando es Programado).' },
+  { key: 'scheduleAppUpdate', label: 'Programar actualizaciones de aplicaciones', type: 'switch', group: 'Updates', help: 'El lanzador Headwind instalaba actualizaciones de aplicaciones solo dentro de una ventana horaria.' },
+  { key: 'appUpdateFrom', label: 'Actualización de aplicaciones desde', type: 'time', group: 'Updates', help: 'Inicio de la ventana de actualización de aplicaciones (HH:MM).' },
+  { key: 'appUpdateTo', label: 'Actualización de aplicaciones hasta', type: 'time', group: 'Updates', help: 'Fin de la ventana de actualización de aplicaciones (HH:MM).' },
+  { key: 'downloadUpdates', label: 'Descargar actualizaciones por', type: 'enum', group: 'Updates', help: 'Qué conexión podía usar el lanzador Headwind para descargar.', options: [
+    { value: 'UNLIMITED', label: 'Cualquier conexión' }, { value: 'LIMITED', label: 'Datos limitados permitidos' }, { value: 'WIFI', label: 'Solo Wi-Fi' },
   ] },
 
   // ── Advanced ──────────────────────────────────────────────────────────────
-  { key: 'timeZone', label: 'Time zone', type: 'text', group: 'Advanced', help: "Olson time zone (e.g. America/New_York) or 'auto', set by the Headwind launcher." },
-  { key: 'newServerUrl', label: 'Migrate to server URL', type: 'text', group: 'Advanced', help: 'Headwind launcher moved itself to this server.' },
-  { key: 'eventReceivingComponent', label: 'Event receiver', type: 'text', group: 'Advanced', help: 'package/class that received Headwind launcher broadcasts.' },
-  { key: 'qrParameters', label: 'Extra QR parameters', type: 'textarea', group: 'Advanced', help: "Extra fields for Headwind's server QR. The Celluclock enrollment QR ignores them." },
-  { key: 'adminExtras', label: 'QR admin extras', type: 'textarea', group: 'Advanced', help: 'Extra admin-extras entries for Headwind\'s server QR. Celluclock\'s QR ignores them.' },
+  { key: 'timeZone', label: 'Zona horaria', type: 'text', group: 'Advanced', help: "Zona horaria de Olson (p. ej. America/New_York) o 'auto', establecida por el lanzador Headwind." },
+  { key: 'newServerUrl', label: 'Migrar a URL del servidor', type: 'text', group: 'Advanced', help: 'El lanzador Headwind se trasladaba a este servidor.' },
+  { key: 'eventReceivingComponent', label: 'Receptor de eventos', type: 'text', group: 'Advanced', help: 'package/class que recibía las difusiones del lanzador Headwind.' },
+  { key: 'qrParameters', label: 'Parámetros QR adicionales', type: 'textarea', group: 'Advanced', help: 'Campos adicionales para el QR del servidor de Headwind. El QR de inscripción de Celluclock los ignora.' },
+  { key: 'adminExtras', label: 'Extras de administrador del QR', type: 'textarea', group: 'Advanced', help: 'Entradas adicionales de administrador para el QR del servidor de Headwind. El QR de Celluclock las ignora.' },
 ];
 
 /** Always-visible editor fields: metadata, enforced, and the enrollment-QR Wi-Fi. */

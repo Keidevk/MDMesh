@@ -6,7 +6,7 @@ import {
   type CommandHistoryItem,
   type CommandTemplateExt,
 } from '../api/commands';
-import { DEVICE_RESET_LABEL, SOME_DEFERRED_LABEL, staleCause, summarizeStatus, type ConfigStatus } from '../api/configSync';
+import { DEVICE_RESET_LABEL, DEVICE_RESET_REVISION, SOME_DEFERRED_LABEL, staleCause, summarizeStatus, type ConfigStatus } from '../api/configSync';
 import type { DeviceEvent } from '../api/events';
 import { DO_NOT_TRACK_HINT } from '../api/locationTracking';
 import { paths } from '../routes';
@@ -91,7 +91,7 @@ function OutcomeGrid({ list }: { list: Outcome[] }) {
           {o.kind === 'failed' && o.reason ? (
             // A failed key shows why in the value column ("Needs device owner").
             <span className="v2-device-cfg__oval">
-              <span className="v2-visually-hidden">Failed: </span>
+              <span className="v2-visually-hidden">Fallido: </span>
               {capitalise(o.reason)}
             </span>
           ) : (
@@ -136,7 +136,7 @@ export function ConfigPanel({
       : outcome;
   }), [parsed, androidSdkInt, isDeviceOwner]);
   const cfgId = status?.configurationId ?? null;
-  const name = configName ?? 'Its configuration';
+  const name = configName ?? 'Su configuración';
   const strongName = <strong>{name}</strong>;
 
   if (!status || cfgId == null) {
@@ -145,8 +145,8 @@ export function ConfigPanel({
         tone="idle"
         icon={<IconDashSmall size={14} />}
         titleId={titleId}
-        title="No configuration"
-        text="This device has no configuration, so nothing is enforced on it."
+        title="Sin configuración"
+        text="Este dispositivo no tiene configuración, así que no se le aplica ninguna restricción."
       />
     );
   }
@@ -170,23 +170,23 @@ export function ConfigPanel({
   const sameRevision = !!status.appliedRevision && status.appliedRevision === status.currentRevision;
   const revisionLine = (
     <details className="v2-device-cfg__rev">
-      <summary>Revision</summary>
+      <summary>Revisión</summary>
       <p>
         {sameRevision ? (
           <>
-            Revision {rev(status.currentRevision)}
-            {appliedWhen ? <> · applied {appliedWhen}</> : null}
+            Revisión {rev(status.currentRevision)}
+            {appliedWhen ? <> · aplicada {appliedWhen}</> : null}
           </>
         ) : (
           <>
-            Expected revision {rev(status.currentRevision)} ·{' '}
+            Revisión esperada {rev(status.currentRevision)} ·{' '}
             {status.appliedRevision ? (
               <>
-                device reports {rev(status.appliedRevision)}
+                el dispositivo reporta {rev(status.appliedRevision)}
                 {appliedWhen ? <> ({appliedWhen})</> : null}
               </>
             ) : (
-              'device reports none yet'
+              'el dispositivo aún no reporta ninguna'
             )}
           </>
         )}
@@ -195,7 +195,7 @@ export function ConfigPanel({
   );
   const edit = (
     <ButtonLink to={paths.configuration(cfgId)}>
-      Edit {configName ?? 'configuration'}
+      Editar {configName ?? 'configuración'}
     </ButtonLink>
   );
 
@@ -206,13 +206,13 @@ export function ConfigPanel({
         tone="ok"
         icon={<IconCheckSmall size={14} />}
         titleId={titleId}
-        title="Configuration in sync"
-        text={<>{strongName} is applied on this device.</>}
+        title="Configuración sincronizada"
+        text={<>{strongName} está aplicada en este dispositivo.</>}
       >
         {outcomes.length ? (
           <details className="v2-device-cfg__more">
             <summary>
-              Show {outcomes.length} setting{outcomes.length === 1 ? '' : 's'}
+              Mostrar {outcomes.length} {outcomes.length === 1 ? 'ajuste' : 'ajustes'}
             </summary>
             <OutcomeGrid list={outcomes} />
           </details>
@@ -226,64 +226,68 @@ export function ConfigPanel({
   }
 
   let tone: PanelTone = 'warn';
-  let title = 'Configuration out of sync';
+  let title = 'Configuración desincronizada';
   let text: ReactNode = (
     <>
-      The device runs an older revision of {strongName}. It applies the current one at its next check-in.
+      El dispositivo ejecuta una revisión anterior de {strongName}. Aplicará la actual en su próximo reporte.
     </>
   );
+  const cmdStatus = status.lastCommand?.status;
+  const applying = !status.inSync && (cmdStatus === 'pending' || cmdStatus === 'delivered');
+  const notReported = !status.inSync && !status.appliedRevision;
   if (!status.supported) {
-    title = 'Agent too old for configurations';
+    title = 'Agente desactualizado para configuraciones';
     text = (
       <>
-        Update the agent (<Link to={`${paths.settings}#updates`}>Settings → Updates</Link>) to enable configuration
-        enforcement.
+        Actualiza el agente (<Link to={`${paths.settings}#updates`}>Configuración → Actualizaciones</Link>) para habilitar
+        la aplicación de configuraciones.
       </>
     );
-  } else if (verdict.label === 'Apply failed' || failed > 0) {
+  } else if (verdict.tone === 'alert' || failed > 0) {
     tone = 'alert';
-    title = outcomes.length && outcomes.some((o) => o.kind === 'applied') ? 'Configuration didn’t fully apply' : 'Configuration didn’t apply';
+    title = outcomes.length && outcomes.some((o) => o.kind === 'applied') ? 'La configuración no se aplicó por completo' : 'La configuración no se aplicó';
     text = outcomes.length ? (
       <>
         {strongName}: {outcomeSummary(outcomes)}
       </>
     ) : (
       <>
-        {strongName} failed to apply{status.lastCommand?.detail ? `: ${status.lastCommand.detail}` : '.'}
+        No se pudo aplicar {strongName}{status.lastCommand?.detail ? `: ${status.lastCommand.detail}` : '.'}
       </>
     );
-  } else if (verdict.label === 'Applying…') {
+  } else if (applying) {
     tone = 'idle';
-    title = 'Applying configuration';
-    text = <>{strongName} is on its way to the device.</>;
-  } else if (verdict.label === 'Not reported yet') {
+    title = 'Aplicando configuración';
+    text = <>{strongName} está en camino al dispositivo.</>;
+  } else if (notReported) {
     tone = 'idle';
-    title = 'Configuration not reported yet';
-    text = <>The device hasn’t reported which revision of {strongName} it runs.</>;
+    title = 'Configuración aún sin reportar';
+    text = <>El dispositivo aún no ha reportado qué revisión de {strongName} ejecuta.</>;
   } else if (verdict.label === DEVICE_RESET_LABEL) {
-    title = 'Configuration out of date on the device';
+    title = 'Configuración desactualizada en el dispositivo';
     const cause = staleCause(events, status);
     text = cause ? (
       <>
-        {cause} The device asked for {strongName} again; the server re-sends it.
+        {cause} El dispositivo volvió a solicitar {strongName}; el servidor la reenvía.
       </>
     ) : (
       <>
-        The device asked for {strongName} again; the server re-sends it. If the device turned Wi-Fi back on to stay
-        reachable after Wi-Fi radio turned it off, Wi-Fi stays on until {strongName} changes.
+        El dispositivo volvió a solicitar {strongName}; el servidor la reenvía. Si el dispositivo reactivó el Wi-Fi para
+        seguir accesible después de que la radio de Wi-Fi se apagara, el Wi-Fi permanece encendido hasta que {strongName}{' '}
+        cambie.
       </>
     );
   } else if (verdict.label === SOME_DEFERRED_LABEL) {
-    title = 'Some settings were deferred';
+    title = 'Algunos ajustes se difirieron';
     text = (
       <>
-        {strongName}: {outcomeSummary(outcomes)} Deferred settings are tried again at the next configuration change,
-        reboot or agent update.
+        {strongName}: {outcomeSummary(outcomes)} Los ajustes diferidos se reintentan en el próximo cambio de
+        configuración, reinicio o actualización del agente.
       </>
     );
   } else if (status.inSync && unsupported > 0) {
     tone = 'idle';
-    title = 'Some settings aren’t supported';
+    title = 'Algunos ajustes no son compatibles';
     text = (
       <>
         {strongName}: {outcomeSummary(outcomes)}
@@ -291,7 +295,14 @@ export function ConfigPanel({
     );
   }
 
-  const retryable = status.supported && !status.inSync && (verdict.label === 'Apply failed' || verdict.label === 'Out of sync');
+  const retryable =
+    status.supported &&
+    !status.inSync &&
+    (verdict.tone === 'alert' ||
+      (!!status.appliedRevision &&
+        status.appliedRevision !== DEVICE_RESET_REVISION &&
+        cmdStatus !== 'pending' &&
+        cmdStatus !== 'delivered'));
   const icon = tone === 'idle' ? <IconDashSmall size={14} /> : <IconWarning size={17} />;
 
   return (
@@ -304,7 +315,7 @@ export function ConfigPanel({
         <>
           {text}
           {unsupported > 0 && isDeviceOwner === false ? (
-            <> This device’s agent isn’t the device owner, and most of these settings need device-owner mode.</>
+            <> El agente de este dispositivo no es el propietario del dispositivo y la mayoría de estos ajustes requieren el modo de propietario del dispositivo.</>
           ) : null}
         </>
       }
@@ -313,7 +324,7 @@ export function ConfigPanel({
       <div className="v2-device-cfg__actions">
         {retryable && onRetry ? (
           <Button variant="primary" icon={<IconSync />} disabled={busy} onClick={onRetry}>
-            Retry apply
+            Reintentar aplicación
           </Button>
         ) : null}
         {edit}
@@ -491,7 +502,7 @@ export function RemoteActions({
       <>
         {kioskReturn.hint}
         {kioskReturn.hint && lockoutTooOld ? ' ' : null}
-        {lockoutTooOld ? `Clear PIN lockout needs agent ${CLEAR_PIN_LOCKOUT_AGENT} or later on the device.` : null}
+        {lockoutTooOld ? `Borrar el bloqueo de PIN requiere el agente ${CLEAR_PIN_LOCKOUT_AGENT} o posterior en el dispositivo.` : null}
       </>
     ) : undefined;
   const tile = (key: string, label: string, icon: ReactNode): Tile => ({
@@ -505,21 +516,21 @@ export function RemoteActions({
 
   return (
     <Card id={REMOTE_ACTIONS_ID} tabIndex={-1} aria-labelledby={titleId} className="v2-device-actions">
-      <CardHeader title="Remote actions" titleId={titleId} className="v2-device-actions__h" />
+      <CardHeader title="Acciones remotas" titleId={titleId} className="v2-device-actions__h" />
       <ActionRow
-        title="Message"
-        sub="Get someone’s attention"
+        title="Mensaje"
+        sub="Llama la atención de alguien"
         busy={busy}
         tiles={[
-          tile('alert', 'Send alert', <IconAlert />),
-          tile('lockscreen-message', 'Lock-screen message', <IconScreenMessage />),
-          tile('ring', 'Ring', <IconRing />),
-          tile('ring-stop', 'Stop ringing', <IconStopRing />),
+          tile('alert', 'Enviar alerta', <IconAlert />),
+          tile('lockscreen-message', 'Mensaje en pantalla de bloqueo', <IconScreenMessage />),
+          tile('ring', 'Hacer sonar', <IconRing />),
+          tile('ring-stop', 'Dejar de sonar', <IconStopRing />),
         ]}
       />
       <ActionRow
-        title="Kiosk & apps"
-        sub="What runs on screen"
+        title="Kiosco y aplicaciones"
+        sub="Lo que se ejecuta en pantalla"
         busy={busy}
         hint={kioskHint}
         tiles={[
@@ -527,39 +538,39 @@ export function RemoteActions({
             ? [
                 {
                   key: 'kiosk-return',
-                  label: 'Return to configured kiosk',
+                  label: 'Volver al kiosco configurado',
                   icon: <IconEnterKiosk />,
-                  tip: 'Puts the device back into the kiosk its configuration defines.',
+                  tip: 'Vuelve a poner el dispositivo en el kiosco que define su configuración.',
                   variant: 'primary' as const,
                   disabled: kioskReturn.disabled,
                   run: kioskReturn.onReturn,
                 },
               ]
             : []),
-          { key: 'kiosk-enter', label: 'Custom kiosk', icon: <IconEnterKiosk />, tip: TEMPLATE['kiosk-enter'].description, run: onEnterKiosk },
-          tile('kiosk-exit', 'Exit kiosk', <IconExitKiosk />),
-          { ...tile('kiosk-clear-lockout', 'Clear PIN lockout', <IconKey />), disabled: lockoutTooOld },
+          { key: 'kiosk-enter', label: 'Kiosco personalizado', icon: <IconEnterKiosk />, tip: TEMPLATE['kiosk-enter'].description, run: onEnterKiosk },
+          tile('kiosk-exit', 'Salir del kiosco', <IconExitKiosk />),
+          { ...tile('kiosk-clear-lockout', 'Borrar bloqueo de PIN', <IconKey />), disabled: lockoutTooOld },
           {
             key: 'config-apps',
-            label: 'Install configuration apps',
+            label: 'Instalar aplicaciones de la configuración',
             icon: <IconDownload size={16} />,
-            tip: 'Sends every app the configuration marks Install again. Apps added to it install at the next check-in.',
+            tip: 'Reenvía cada aplicación que la configuración marca como Instalar. Las aplicaciones añadidas se instalan en el próximo reporte.',
             run: onInstallConfigApps,
           },
         ]}
       />
       <ActionRow
-        title="Device"
-        sub="Interrupts the user"
+        title="Dispositivo"
+        sub="Interrumpe al usuario"
         busy={busy}
-        tiles={[tile('lock', 'Lock', <IconLock size={16} />), tile('reboot', 'Reboot', <IconPower />)]}
+        tiles={[tile('lock', 'Bloquear', <IconLock size={16} />), tile('reboot', 'Reiniciar', <IconPower />)]}
       />
       <div className="v2-device-actions__row" role="group" aria-labelledby={`${titleId}-pw`}>
-        <ActionHead id={`${titleId}-pw`} title="Power use" sub="How often it reports" />
+        <ActionHead id={`${titleId}-pw`} title="Uso de energía" sub="Con qué frecuencia reporta" />
         {/* Two label / control pairs on one grid: both Segmented controls start at the same x (I14). */}
         <div className="v2-device-actions__power">
           <span className="v2-device-actions__seglabel" id={`${titleId}-conn`}>
-            Connection
+            Conexión
           </span>
           <span className="v2-device-actions__segctl">
             <Segmented<string>
@@ -569,21 +580,21 @@ export function RemoteActions({
               disabled={busy}
               onChange={(v) => send(v === 'alwaysOn' ? 'power-always' : 'power-adaptive')}
               options={[
-                { value: 'alwaysOn', label: 'Always-on' },
-                { value: 'adaptive', label: 'Battery-saver' },
+                { value: 'alwaysOn', label: 'Siempre activo' },
+                { value: 'adaptive', label: 'Ahorro de batería' },
               ]}
             />
-            {powerPending ? <span className="v2-device-actions__pending">Waiting for the device</span> : null}
+            {powerPending ? <span className="v2-device-actions__pending">En espera del dispositivo</span> : null}
           </span>
           {configPowerMode ? (
             <p id={`${titleId}-connhint`} className="v2-device-actions__hint v2-device-actions__seghint">
-              This device’s configuration sets Connectivity: {configPowerMode === 'alwaysOn' ? 'Always-on' : 'Battery-saver'}. A
-              change here lasts until the configuration changes, the device restarts or the agent updates; to keep a mode,
-              set it in the configuration.
+              La configuración de este dispositivo establece Conectividad: {configPowerMode === 'alwaysOn' ? 'Siempre activo' : 'Ahorro de batería'}. Un
+              cambio aquí dura hasta que cambie la configuración, se reinicie el dispositivo o se actualice el agente; para
+              conservar un modo, establécelo en la configuración.
             </p>
           ) : null}
           <span className="v2-device-actions__seglabel" id={`${titleId}-loc`}>
-            Location
+            Ubicación
           </span>
           <span className="v2-device-actions__segctl">
             <Segmented<string>
@@ -593,11 +604,11 @@ export function RemoteActions({
               disabled={busy || doNotTrack === true}
               onChange={(v) => send(v === 'active' ? 'location-active' : 'location-passive')}
               options={[
-                { value: 'active', label: 'Accurate' },
-                { value: 'passive', label: 'Battery-saver' },
+                { value: 'active', label: 'Precisa' },
+                { value: 'passive', label: 'Ahorro de batería' },
               ]}
             />
-            {locationPending && !doNotTrack ? <span className="v2-device-actions__pending">Sent</span> : null}
+            {locationPending && !doNotTrack ? <span className="v2-device-actions__pending">Enviado</span> : null}
           </span>
           {doNotTrack ? (
             <p id={`${titleId}-lochint`} className="v2-device-actions__hint v2-device-actions__seghint">
@@ -605,28 +616,28 @@ export function RemoteActions({
             </p>
           ) : locationUnknown ? (
             <p id={`${titleId}-lochint`} className="v2-device-actions__hint v2-device-actions__seghint">
-              The device doesn’t report its location mode; the last change was sent from this console.
+              El dispositivo no reporta su modo de ubicación; el último cambio se envió desde esta consola.
             </p>
           ) : null}
         </div>
       </div>
       {/* C4: a plain row under a hairline, red-text buttons; each opens a confirmation. */}
       <div className="v2-device-actions__row is-danger" role="group" aria-labelledby={`${titleId}-dz`}>
-        <ActionHead id={`${titleId}-dz`} title="Destructive" sub="Asks you to confirm" />
+        <ActionHead id={`${titleId}-dz`} title="Destructivo" sub="Pide confirmación" />
         <div className="v2-device-actions__tiles">
           <Tooltip content={TEMPLATE['passcode-reset'].description}>
             <Button variant="danger" icon={<IconKey />} disabled={busy} onClick={() => send('passcode-reset')}>
-              Reset passcode
+              Restablecer código de acceso
             </Button>
           </Tooltip>
           <Tooltip content={TEMPLATE.unenroll.description}>
             <Button variant="danger" icon={<IconExitKiosk />} disabled={busy} onClick={() => send('unenroll')}>
-              Unenroll device
+              Desinscribir dispositivo
             </Button>
           </Tooltip>
           <Tooltip content={TEMPLATE.wipe.description}>
             <Button variant="danger" icon={<IconFactoryReset />} disabled={busy} onClick={() => send('wipe')}>
-              Factory reset
+              Restablecer de fábrica
             </Button>
           </Tooltip>
         </div>
@@ -643,7 +654,7 @@ export function RemoteActions({
 export function DialogTarget({ device }: { device: Pick<DeviceView, 'number' | 'description' | 'imei'> }) {
   return (
     <p className="v2-device-target">
-      Device <strong>{deviceDisplayId(device)}</strong>
+      Dispositivo <strong>{deviceDisplayId(device)}</strong>
       {device.description ? ` · ${device.description}` : null}
     </p>
   );
@@ -675,7 +686,7 @@ export function ActionDialog({
   const formId = useId();
   const t = template;
   const typeToConfirm = t.confirm === 'type-to-confirm';
-  const confirmWord = t.confirmWord ?? 'WIPE';
+  const confirmWord = t.confirmWord ?? 'BORRAR';
   const canSend = typeToConfirm
     ? confirmText === confirmWord
     : !t.params?.some((p) => p.required && !values[p.key]);
@@ -697,7 +708,7 @@ export function ActionDialog({
       footer={
         <>
           <Button size="lg" disabled={busy} onClick={onCancel}>
-            Cancel
+            Cancelar
           </Button>
           <Button
             size="lg"
@@ -707,7 +718,7 @@ export function ActionDialog({
             form={hasInputs ? formId : undefined}
             type={hasInputs ? 'submit' : 'button'}
           >
-            {t.danger ? t.label : 'Send'}
+            {t.danger ? t.label : 'Enviar'}
           </Button>
         </>
       }
@@ -738,7 +749,7 @@ export function ActionDialog({
             <Field
               label={
                 <>
-                  Type <strong>{confirmWord}</strong> to confirm
+                  Escribe <strong>{confirmWord}</strong> para confirmar
                 </>
               }
             >
@@ -748,7 +759,7 @@ export function ActionDialog({
         </form>
       ) : t.danger ? (
         <Callout tone="warn" icon={<IconWarning size={16} />}>
-          This interrupts whoever is using the device.
+          Esto interrumpe a quien esté usando el dispositivo.
         </Callout>
       ) : null}
     </Modal>
@@ -769,7 +780,7 @@ function CommandDetail({ text }: { text: string }) {
     <>
       {open ? text : `${text.slice(0, DETAIL_LIMIT)}…`}{' '}
       <LinkButton tone="quiet" aria-expanded={open} onClick={() => setOpen((v) => !v)}>
-        {open ? 'show less' : 'show more'}
+        {open ? 'mostrar menos' : 'mostrar más'}
       </LinkButton>
     </>
   );
@@ -790,7 +801,7 @@ export function CommandsCard({
     const columns: Column<CommandHistoryItem>[] = [
     {
       key: 'command',
-      header: 'Command',
+      header: 'Comando',
       className: 'v2-device-cmds__cmd',
       cell: (c) => {
         const detail = commandDetail(c);
@@ -813,7 +824,7 @@ export function CommandsCard({
     },
     {
       key: 'status',
-      header: 'Status',
+      header: 'Estado',
       shrink: true,
       cell: (c) => {
         const st = commandStatus(c.status);
@@ -822,7 +833,7 @@ export function CommandsCard({
     },
     {
       key: 'when',
-      header: 'When',
+      header: 'Cuándo',
       shrink: true,
       align: 'right',
       className: 'v2-device-cmds__when',
@@ -847,19 +858,19 @@ export function CommandsCard({
         actions={
           items.length ? (
             <span className="v2-device-meta">
-              {items.length} command{items.length === 1 ? '' : 's'}
+              {items.length} {items.length === 1 ? 'comando' : 'comandos'}
             </span>
           ) : null
         }
       />
       {!loaded && !items.length ? (
-        <SkeletonRows compact count={4} label={`Loading ${title.toLowerCase()}`} />
+        <SkeletonRows compact count={4} label={`Cargando ${title.toLowerCase()}`} />
       ) : items.length ? (
         <Table<CommandHistoryItem> aria-label={title} rowPad={10} rows={items} rowKey={(c) => String(c.id)} columns={columns} />
       ) : (
         <div className="v2-device-cmds__empty">
-          <EmptyState bare icon={<IconHistory />} title="No commands yet">
-            Actions you send to this device show up here with their result.
+          <EmptyState bare icon={<IconHistory />} title="Aún no hay comandos">
+            Las acciones que envíes a este dispositivo aparecen aquí con su resultado.
           </EmptyState>
         </div>
       )}

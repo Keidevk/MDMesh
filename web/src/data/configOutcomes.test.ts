@@ -3,16 +3,16 @@ import { classifyOutcome, outcomeKeyLabel, unsupportedOutcomeReason } from './co
 
 describe('outcomeKeyLabel', () => {
   it('names core’s keys after their configuration fields', () => {
-    expect(outcomeKeyLabel('policies.usbStorage')).toBe('USB storage');
-    expect(outcomeKeyLabel('kiosk')).toBe('Kiosk mode');
-    expect(outcomeKeyLabel('location')).toBe('Location reporting');
-    expect(outcomeKeyLabel('connectivity')).toBe('Connectivity');
+    expect(outcomeKeyLabel('policies.usbStorage')).toBe('Almacenamiento USB');
+    expect(outcomeKeyLabel('kiosk')).toBe('Modo kiosco');
+    expect(outcomeKeyLabel('location')).toBe('Reporte de ubicación');
+    expect(outcomeKeyLabel('connectivity')).toBe('Conectividad');
   });
 
   it('names a server plugin’s key (policies.x.<plugin>.<key>) by its plugin and its key in words', () => {
     expect(outcomeKeyLabel('policies.x.netaccess.vpn')).toBe('netaccess: vpn');
     expect(outcomeKeyLabel('policies.x.net-access.blockTethering')).toBe('net-access: block tethering');
-    expect(classifyOutcome('policies.x.netaccess.vpn', 'unsupported')).toMatchObject({ label: 'netaccess: vpn', text: 'Not supported' });
+    expect(classifyOutcome('policies.x.netaccess.vpn', 'unsupported')).toMatchObject({ label: 'netaccess: vpn', text: 'No compatible' });
   });
 
   it('keeps acronyms in a server plugin’s key as they are', () => {
@@ -40,15 +40,15 @@ describe('outcomeKeyLabel', () => {
 
   it('labels a managed app permission and reports an app that does not request it', () => {
     expect(classifyOutcome('appPermissions.org.example.maps.android.permission.CAMERA', 'not-requested'))
-      .toMatchObject({ label: 'org.example.maps: camera', text: 'Not requested by this app', kind: 'unsupported' });
+      .toMatchObject({ label: 'org.example.maps: camera', text: 'No solicitado por esta aplicación', kind: 'unsupported' });
   });
 
   it('distinguishes an old Android release from an agent that lacks Location-services support', () => {
     expect(unsupportedOutcomeReason('policies.locationServices', { androidSdkInt: 28, isDeviceOwner: true }))
-      .toBe('Requires Android 11 or later (this device is API 28).');
+      .toBe('Requiere Android 11 o posterior (este dispositivo es API 28).');
     expect(unsupportedOutcomeReason('policies.locationServices', { androidSdkInt: 34, isDeviceOwner: true }))
-      .toBe('Requires an agent that supports Location services.');
+      .toBe('Requiere un agente compatible con Servicios de ubicación.');
     expect(unsupportedOutcomeReason('policies.locationServices', { androidSdkInt: 34, isDeviceOwner: false }))
-      .toBe('Requires Device Owner mode.');
+      .toBe('Requiere el modo Propietario del dispositivo.');
   });
 });

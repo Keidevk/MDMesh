@@ -13,8 +13,8 @@ export const KIOSK_IMAGE_AGENT = '0.5.0';
 
 /** Why a picked file can't be a background image, or null. An unknown type is left to the server's check. */
 export function kioskImageProblem(file: { type: string; size: number }): string | null {
-  if (file.type && !KIOSK_IMAGE_TYPES.includes(file.type)) return 'Choose a PNG, JPEG or WebP image.';
-  if (file.size > KIOSK_IMAGE_MAX_BYTES) return 'The image is larger than 10 MB. Choose a smaller one.';
+  if (file.type && !KIOSK_IMAGE_TYPES.includes(file.type)) return 'Elige una imagen PNG, JPEG o WebP.';
+  if (file.size > KIOSK_IMAGE_MAX_BYTES) return 'La imagen supera los 10 MB. Elige una más pequeña.';
   return null;
 }
 
@@ -57,9 +57,9 @@ export async function kioskImageContentId(file: Blob): Promise<string> {
 /** Readable text for a failed image upload; the server answers some refusals with a message key. */
 export function kioskImageErrorText(e: unknown): string {
   const msg = e instanceof Error ? e.message : '';
-  if (msg === 'error.duplicate.file') return 'A different file with this name is already in Files. Rename the image and try again.';
-  if (msg === 'error.permission.denied') return 'You need the permission to manage files to upload an image.';
-  if (!msg || /^error\./.test(msg)) return 'The server could not save the image.';
+  if (msg === 'error.duplicate.file') return 'Ya existe otro archivo con este nombre en Archivos. Cambia el nombre de la imagen e inténtalo de nuevo.';
+  if (msg === 'error.permission.denied') return 'Necesitas el permiso para administrar archivos para subir una imagen.';
+  if (!msg || /^error\./.test(msg)) return 'El servidor no pudo guardar la imagen.';
   return msg;
 }
 
@@ -172,7 +172,7 @@ export type KioskImagePlan =
  */
 export function kioskImagePlan(h: KioskImageHeader, bytes: number): KioskImagePlan {
   if (h.width * h.height > KIOSK_IMAGE_DECODE_LIMIT) {
-    return { refuse: `The image is over ${KIOSK_IMAGE_DECODE_LIMIT / 1_000_000} megapixels. Export a smaller version and choose it again.` };
+    return { refuse: `La imagen supera los ${KIOSK_IMAGE_DECODE_LIMIT / 1_000_000} megapíxeles. Exporta una versión más pequeña y elígela de nuevo.` };
   }
   const turned = h.orientation >= 5;
   const w = turned ? h.height : h.width;

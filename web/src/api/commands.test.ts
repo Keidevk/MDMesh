@@ -19,28 +19,28 @@ describe('isBulkForbidden', () => {
 describe('commandErrorText', () => {
   it('says why a wiped device takes no command', () => {
     expect(commandErrorText(new ApiError('error.agent.command.wiped', 'ERROR', 200))).toBe(
-      'The device was wiped, so it takes no more commands.',
+      'El dispositivo fue borrado, así que no acepta más comandos.',
     );
   });
 
   it('says why an unenrolled device takes no command', () => {
     expect(commandErrorText(new ApiError('error.agent.command.unenrolled', 'ERROR', 200))).toBe(
-      'The device is unenrolled, so it takes no more commands.',
+      'El dispositivo está desvinculado, así que no acepta más comandos.',
     );
   });
 
   it('says what each refusal means in plain words', () => {
     const text = (key: string) => commandErrorText(new ApiError(key, 'ERROR', 200));
     expect(text('error.agent.command.noConfiguration')).toBe(
-      'The device has no configuration, so there is no configured kiosk to return to.',
+      'El dispositivo no tiene configuración, así que no hay un kiosco configurado al cual volver.',
     );
     expect(text('error.agent.command.serverOwned')).toBe(
-      'The server sends the configuration itself. Use Retry apply on the device page.',
+      'El servidor envía la configuración por sí mismo. Usa «Reintentar aplicar» en la página del dispositivo.',
     );
     expect(text('error.agent.command.bulkForbidden')).toBe(
-      'Wipe, unenroll, passcode reset and app uninstall are sent from the device’s page only.',
+      'Borrar, desvincular, restablecer el código de acceso y desinstalar aplicaciones solo se envían desde la página del dispositivo.',
     );
-    expect(text('error.agent.device.unknown')).toBe('The server has no device with this number. It may have been deleted.');
+    expect(text('error.agent.device.unknown')).toBe('El servidor no tiene ningún dispositivo con este número. Puede que se haya eliminado.');
   });
 
   it('passes other messages through', () => {

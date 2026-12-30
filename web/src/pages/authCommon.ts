@@ -8,7 +8,7 @@ export function isUnreachable(err: unknown): boolean {
   return err instanceof ApiError && err.httpStatus === 0;
 }
 
-export const UNREACHABLE = 'Cannot reach the server. Check that it is running.';
+export const UNREACHABLE = 'No se puede conectar con el servidor. Verifica que esté funcionando.';
 
 // The sign-in limit's answer, shared with Settings' password change (api/auth.ts).
 export { isTooManyAttempts, TOO_MANY_MESSAGE as TOO_MANY } from '../api/auth';

@@ -35,23 +35,23 @@ interface StatusMeta {
 
 /** Tone, shape and default wording per status. Labels follow the boards; pass `label` to override. */
 export const STATUS_META: Record<StatusKind, StatusMeta> = {
-  online: { tone: 'ok', shape: 'circle', label: 'Online' },
-  attention: { tone: 'warn', shape: 'diamond', label: 'Needs attention' },
-  offline: { tone: 'idle', shape: 'ring', label: 'Offline' },
+  online: { tone: 'ok', shape: 'circle', label: 'En línea' },
+  attention: { tone: 'warn', shape: 'diamond', label: 'Requiere atención' },
+  offline: { tone: 'idle', shape: 'ring', label: 'Sin conexión' },
   // Grey as offline (it no longer reports), but a filled square: an end state, not a phone that may come back.
-  wiped: { tone: 'idle', shape: 'square', label: 'Wiped' },
-  inSync: { tone: 'ok', shape: 'circle', label: 'In sync' },
-  applying: { tone: 'warn', shape: 'diamond', label: 'Applying…' },
-  applyFailed: { tone: 'alert', shape: 'square', label: 'Apply failed' },
-  agentTooOld: { tone: 'warn', shape: 'diamond', label: 'Agent too old' },
-  notReported: { tone: 'idle', shape: 'ring', label: 'Not reported' },
-  noConfiguration: { tone: 'idle', shape: 'ring', label: 'No configuration' },
-  applied: { tone: 'ok', shape: 'circle', label: 'Applied' },
-  failed: { tone: 'alert', shape: 'square', label: 'Failed' },
-  notSupported: { tone: 'idle', shape: 'ring', label: 'Not supported' },
-  done: { tone: 'ok', shape: 'circle', label: 'Done' },
-  pending: { tone: 'idle', shape: 'ring', label: 'Waiting' },
-  expired: { tone: 'warn', shape: 'diamond', label: 'Expired' },
+  wiped: { tone: 'idle', shape: 'square', label: 'Borrado' },
+  inSync: { tone: 'ok', shape: 'circle', label: 'Sincronizado' },
+  applying: { tone: 'warn', shape: 'diamond', label: 'Aplicando…' },
+  applyFailed: { tone: 'alert', shape: 'square', label: 'Error al aplicar' },
+  agentTooOld: { tone: 'warn', shape: 'diamond', label: 'Agente desactualizado' },
+  notReported: { tone: 'idle', shape: 'ring', label: 'Sin reportar' },
+  noConfiguration: { tone: 'idle', shape: 'ring', label: 'Sin configuración' },
+  applied: { tone: 'ok', shape: 'circle', label: 'Aplicado' },
+  failed: { tone: 'alert', shape: 'square', label: 'Falló' },
+  notSupported: { tone: 'idle', shape: 'ring', label: 'No compatible' },
+  done: { tone: 'ok', shape: 'circle', label: 'Listo' },
+  pending: { tone: 'idle', shape: 'ring', label: 'En espera' },
+  expired: { tone: 'warn', shape: 'diamond', label: 'Vencido' },
 };
 
 /** Default shape for a tone (ok circle, warn diamond, alert square, idle ring). */

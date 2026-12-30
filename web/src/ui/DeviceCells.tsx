@@ -32,7 +32,7 @@ export function DeviceIdentity({ name, number, kind, model, dupCount, to, varian
   const dup =
     dupCount && dupCount > 1 ? (
       <Badge tone="warn" size="xs">
-        {dupCount}× hardware ID
+        {dupCount}× ID de hardware
       </Badge>
     ) : null;
   const body =
@@ -124,7 +124,7 @@ export function ConfigSync({ name, to, sync, syncLabel, layout = 'stack', classN
   if (layout === 'row') {
     return (
       <div className={cx('v2-cfgsync', 'v2-cfgsync--row', className)}>
-        <span className="v2-cfgsync__key">Configuration</span>
+        <span className="v2-cfgsync__key">Configuración</span>
         <span className="v2-cfgsync__name">{label}</span>
         <StatusText status={sync}>{syncLabel}</StatusText>
       </div>
@@ -166,7 +166,7 @@ export function BatteryBar({ percent, charging, layout = 'table', className }: B
   const text = (
     <span className={cx('v2-battery__pct', low && 'is-low')}>
       {known ? `${pct}%` : '—'}
-      {charging ? <span className="v2-visually-hidden"> (charging)</span> : null}
+      {charging ? <span className="v2-visually-hidden"> (cargando)</span> : null}
     </span>
   );
   const bar = <ProgressBar size={layout === 'card' ? 'micro' : 'mini'} value={pct} tone={batteryTone(known ? pct : 100)} />;

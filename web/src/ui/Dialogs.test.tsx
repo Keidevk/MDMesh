@@ -59,7 +59,7 @@ describe('dialogs opened from a menu, kept mounted for their exit', () => {
     const trigger = screen.getByRole('button', { name: 'More for Default' });
     pick(trigger, 'Rename');
     fireEvent.change(await screen.findByRole('textbox', { name: 'New name' }), { target: { value: 'Lobby' } });
-    fireEvent.click(screen.getByRole('button', { name: 'Close' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Cerrar' }));
     await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull());
     pick(trigger, 'Rename');
     expect(((await screen.findByRole('textbox', { name: 'New name' })) as HTMLInputElement).value).toBe('');

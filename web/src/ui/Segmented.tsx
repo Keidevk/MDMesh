@@ -145,9 +145,9 @@ export interface PolicySegment {
 
 /** Not managed / Allow / Block, true = allowed (configFields ALLOW_BLOCK). */
 export const ALLOW_BLOCK_SEGMENTS: ReadonlyArray<PolicySegment> = [
-  { value: null, label: 'Not managed' },
-  { value: true, label: 'Allow' },
-  { value: false, label: 'Block' },
+  { value: null, label: 'No administrado' },
+  { value: true, label: 'Permitir' },
+  { value: false, label: 'Bloquear' },
 ];
 
 export interface TriStateProps {
@@ -187,7 +187,7 @@ export interface TwoStateProps {
 }
 
 /** Two-option variant for flag fields (Allow / Block, Show / Hide, …). */
-export function TwoState({ value, onChange, labels = ['Allow', 'Block'], falseFirst, ...rest }: TwoStateProps) {
+export function TwoState({ value, onChange, labels = ['Permitir', 'Bloquear'], falseFirst, ...rest }: TwoStateProps) {
   const on: SegmentOption<boolean> = { value: true, label: labels[0] };
   const off: SegmentOption<boolean> = { value: false, label: labels[1] };
   const shown = value === undefined ? undefined : value === true;

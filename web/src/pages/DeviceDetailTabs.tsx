@@ -76,7 +76,7 @@ interface RowSpec {
   mono?: boolean;
 }
 
-const yesNo = (v: unknown, yes = 'Yes', no = 'No') => (v === true ? yes : v === false ? no : undefined);
+const yesNo = (v: unknown, yes = 'Sí', no = 'No') => (v === true ? yes : v === false ? no : undefined);
 const list = (v: unknown) =>
   Array.isArray(v) ? (v.length ? v.map((x) => teleStr(x) ?? '?').join(', ') : undefined) : teleStr(v);
 const str = (v: unknown) => (Array.isArray(v) ? undefined : teleStr(v));
@@ -86,26 +86,26 @@ function duration(ms: number): string {
   const d = Math.floor(min / 1440);
   const h = Math.floor((min % 1440) / 60);
   const m = min % 60;
-  if (d) return `${d}d ${h}h`;
-  if (h) return `${h}h ${m}m`;
-  return `${m}m`;
+  if (d) return `${d} d ${h} h`;
+  if (h) return `${h} h ${m} min`;
+  return `${m} min`;
 }
 
-const CHARGING: Record<string, string> = { none: 'Not charging', ac: 'Charging (AC)', usb: 'Charging (USB)', wireless: 'Charging (wireless)' };
+const CHARGING: Record<string, string> = { none: 'Sin cargar', ac: 'Cargando (AC)', usb: 'Cargando (USB)', wireless: 'Cargando (inalámbrico)' };
 
 const GROUPS: Array<{ title: string; rows: RowSpec[] }> = [
   {
     title: 'Hardware',
     rows: [
-      { label: 'Manufacturer', keys: [['hardware', 'manufacturer']], render: (s) => str(s.hardware.manufacturer) && capitalise(String(s.hardware.manufacturer)) },
-      { label: 'Brand', keys: [['hardware', 'brand']], render: (s) => str(s.hardware.brand) },
-      { label: 'Model', keys: [['hardware', 'model']], render: (s) => str(s.hardware.model) },
-      { label: 'Device code', keys: [['hardware', 'device']], render: (s) => str(s.hardware.device), mono: true },
+      { label: 'Fabricante', keys: [['hardware', 'manufacturer']], render: (s) => str(s.hardware.manufacturer) && capitalise(String(s.hardware.manufacturer)) },
+      { label: 'Marca', keys: [['hardware', 'brand']], render: (s) => str(s.hardware.brand) },
+      { label: 'Modelo', keys: [['hardware', 'model']], render: (s) => str(s.hardware.model) },
+      { label: 'Código del dispositivo', keys: [['hardware', 'device']], render: (s) => str(s.hardware.device), mono: true },
       { label: 'Android', keys: [['hardware', 'osRelease']], render: (s) => str(s.hardware.osRelease) },
-      { label: 'API level', keys: [['hardware', 'sdkInt']], render: (s) => str(s.hardware.sdkInt), mono: true },
-      { label: 'Security patch', keys: [['hardware', 'securityPatch']], render: (s) => str(s.hardware.securityPatch), mono: true },
+      { label: 'Nivel de API', keys: [['hardware', 'sdkInt']], render: (s) => str(s.hardware.sdkInt), mono: true },
+      { label: 'Parche de seguridad', keys: [['hardware', 'securityPatch']], render: (s) => str(s.hardware.securityPatch), mono: true },
       {
-        label: 'Screen',
+        label: 'Pantalla',
         keys: [['hardware', 'screenWidthPx'], ['hardware', 'screenHeightPx'], ['hardware', 'densityDpi']],
         render: (s) => {
           const w = teleNum(s.hardware.screenWidthPx);
@@ -116,70 +116,70 @@ const GROUPS: Array<{ title: string; rows: RowSpec[] }> = [
         },
       },
       { label: 'ABIs', keys: [['hardware', 'abis']], render: (s) => list(s.hardware.abis), mono: true },
-      { label: 'Build', keys: [['hardware', 'buildFingerprint']], render: (s) => str(s.hardware.buildFingerprint), mono: true },
+      { label: 'Compilación', keys: [['hardware', 'buildFingerprint']], render: (s) => str(s.hardware.buildFingerprint), mono: true },
     ],
   },
   {
-    title: 'Storage and memory',
+    title: 'Almacenamiento y memoria',
     rows: [
       {
-        label: 'Storage used',
+        label: 'Almacenamiento usado',
         keys: [['hardware', 'totalStorageBytes']],
         render: (s) => {
           const total = teleNum(s.hardware.totalStorageBytes);
           return total ? fmtStorage(total, teleNum(s.dynamic.freeStorageBytes)) : undefined;
         },
       },
-      { label: 'Storage free', keys: [['dynamic', 'freeStorageBytes']], render: (s) => (teleNum(s.dynamic.freeStorageBytes) != null ? fmtBytes(teleNum(s.dynamic.freeStorageBytes)) : undefined) },
-      { label: 'Memory', keys: [['hardware', 'totalRamBytes']], render: (s) => (teleNum(s.hardware.totalRamBytes) != null ? fmtBytes(teleNum(s.hardware.totalRamBytes)) : undefined) },
-      { label: 'Memory free', keys: [['dynamic', 'freeRamBytes']], render: (s) => (teleNum(s.dynamic.freeRamBytes) != null ? fmtBytes(teleNum(s.dynamic.freeRamBytes)) : undefined) },
+      { label: 'Almacenamiento libre', keys: [['dynamic', 'freeStorageBytes']], render: (s) => (teleNum(s.dynamic.freeStorageBytes) != null ? fmtBytes(teleNum(s.dynamic.freeStorageBytes)) : undefined) },
+      { label: 'Memoria', keys: [['hardware', 'totalRamBytes']], render: (s) => (teleNum(s.hardware.totalRamBytes) != null ? fmtBytes(teleNum(s.hardware.totalRamBytes)) : undefined) },
+      { label: 'Memoria libre', keys: [['dynamic', 'freeRamBytes']], render: (s) => (teleNum(s.dynamic.freeRamBytes) != null ? fmtBytes(teleNum(s.dynamic.freeRamBytes)) : undefined) },
     ],
   },
   {
-    title: 'Battery',
+    title: 'Batería',
     rows: [
-      { label: 'Level', keys: [['dynamic', 'batteryPct']], render: (s) => (teleNum(s.dynamic.batteryPct) != null && (s.dynamic.batteryPct as number) >= 0 ? `${s.dynamic.batteryPct}%` : undefined) },
-      { label: 'Power', keys: [['dynamic', 'chargingSource']], render: (s) => (str(s.dynamic.chargingSource) ? CHARGING[String(s.dynamic.chargingSource)] ?? String(s.dynamic.chargingSource) : undefined) },
+      { label: 'Nivel', keys: [['dynamic', 'batteryPct']], render: (s) => (teleNum(s.dynamic.batteryPct) != null && (s.dynamic.batteryPct as number) >= 0 ? `${s.dynamic.batteryPct}%` : undefined) },
+      { label: 'Alimentación', keys: [['dynamic', 'chargingSource']], render: (s) => (str(s.dynamic.chargingSource) ? CHARGING[String(s.dynamic.chargingSource)] ?? String(s.dynamic.chargingSource) : undefined) },
       {
-        label: 'Health',
+        label: 'Salud',
         keys: [['dynamic', 'batteryHealth']],
         render: (s) => (str(s.dynamic.batteryHealth) ? capitalise(String(s.dynamic.batteryHealth).replace(/([a-z])([A-Z])/g, '$1 $2').toLowerCase()) : undefined),
       },
-      { label: 'Temperature', keys: [['dynamic', 'batteryTempC']], render: (s) => (teleNum(s.dynamic.batteryTempC) != null ? `${(s.dynamic.batteryTempC as number).toFixed(1)} °C` : undefined) },
-      { label: 'Voltage', keys: [['dynamic', 'batteryVoltageMv']], render: (s) => (teleNum(s.dynamic.batteryVoltageMv) ? `${((s.dynamic.batteryVoltageMv as number) / 1000).toFixed(2)} V` : undefined) },
+      { label: 'Temperatura', keys: [['dynamic', 'batteryTempC']], render: (s) => (teleNum(s.dynamic.batteryTempC) != null ? `${(s.dynamic.batteryTempC as number).toFixed(1)} °C` : undefined) },
+      { label: 'Voltaje', keys: [['dynamic', 'batteryVoltageMv']], render: (s) => (teleNum(s.dynamic.batteryVoltageMv) ? `${((s.dynamic.batteryVoltageMv as number) / 1000).toFixed(2)} V` : undefined) },
     ],
   },
   {
-    title: 'Network',
+    title: 'Red',
     rows: [
-      { label: 'Connection', keys: [['dynamic', 'networkType']], render: (s) => networkLabel(str(s.dynamic.networkType)) },
-      { label: 'Wi-Fi network', keys: [['dynamic', 'wifiSsid']], render: (s) => str(s.dynamic.wifiSsid) },
-      { label: 'Access point', keys: [['dynamic', 'wifiBssid']], render: (s) => str(s.dynamic.wifiBssid), mono: true },
-      { label: 'Wi-Fi signal', keys: [['dynamic', 'wifiRssi']], render: (s) => (teleNum(s.dynamic.wifiRssi) != null ? `${s.dynamic.wifiRssi} dBm` : undefined) },
-      { label: 'Link speed', keys: [['dynamic', 'wifiLinkSpeedMbps']], render: (s) => (teleNum(s.dynamic.wifiLinkSpeedMbps) != null ? `${s.dynamic.wifiLinkSpeedMbps} Mbps` : undefined) },
-      { label: 'Local IP', keys: [['dynamic', 'ipAddress']], render: (s) => str(s.dynamic.ipAddress), mono: true },
-      { label: 'Public IP', keys: [['top', 'publicIp']], render: (s) => str(s.top.publicIp), mono: true },
-      { label: 'Mobile operator', keys: [['dynamic', 'cellularOperator']], render: (s) => str(s.dynamic.cellularOperator) },
-      { label: 'Mobile signal', keys: [['dynamic', 'cellularSignalLevel']], render: (s) => (teleNum(s.dynamic.cellularSignalLevel) != null ? `${s.dynamic.cellularSignalLevel} of 4` : undefined) },
-      { label: 'Roaming', keys: [['dynamic', 'roaming']], render: (s) => yesNo(s.dynamic.roaming) },
+      { label: 'Conexión', keys: [['dynamic', 'networkType']], render: (s) => networkLabel(str(s.dynamic.networkType)) },
+      { label: 'Red Wi-Fi', keys: [['dynamic', 'wifiSsid']], render: (s) => str(s.dynamic.wifiSsid) },
+      { label: 'Punto de acceso', keys: [['dynamic', 'wifiBssid']], render: (s) => str(s.dynamic.wifiBssid), mono: true },
+      { label: 'Señal Wi-Fi', keys: [['dynamic', 'wifiRssi']], render: (s) => (teleNum(s.dynamic.wifiRssi) != null ? `${s.dynamic.wifiRssi} dBm` : undefined) },
+      { label: 'Velocidad de enlace', keys: [['dynamic', 'wifiLinkSpeedMbps']], render: (s) => (teleNum(s.dynamic.wifiLinkSpeedMbps) != null ? `${s.dynamic.wifiLinkSpeedMbps} Mbps` : undefined) },
+      { label: 'IP local', keys: [['dynamic', 'ipAddress']], render: (s) => str(s.dynamic.ipAddress), mono: true },
+      { label: 'IP pública', keys: [['top', 'publicIp']], render: (s) => str(s.top.publicIp), mono: true },
+      { label: 'Operador móvil', keys: [['dynamic', 'cellularOperator']], render: (s) => str(s.dynamic.cellularOperator) },
+      { label: 'Señal móvil', keys: [['dynamic', 'cellularSignalLevel']], render: (s) => (teleNum(s.dynamic.cellularSignalLevel) != null ? `${s.dynamic.cellularSignalLevel} de 4` : undefined) },
+      { label: 'Itinerancia', keys: [['dynamic', 'roaming']], render: (s) => yesNo(s.dynamic.roaming) },
     ],
   },
   {
-    title: 'State',
+    title: 'Estado',
     rows: [
-      { label: 'Screen', keys: [['dynamic', 'screenOn']], render: (s) => yesNo(s.dynamic.screenOn, 'On', 'Off') },
-      { label: 'Lock', keys: [['dynamic', 'locked']], render: (s) => yesNo(s.dynamic.locked, 'Locked', 'Unlocked') },
-      { label: 'Kiosk', keys: [['dynamic', 'kioskActive']], render: (s) => yesNo(s.dynamic.kioskActive, 'Running', 'Off') },
-      { label: 'Foreground app', keys: [['dynamic', 'foregroundApp']], render: (s) => str(s.dynamic.foregroundApp), mono: true },
-      { label: 'Uptime', keys: [['dynamic', 'uptimeMs']], render: (s) => (teleNum(s.dynamic.uptimeMs) != null ? duration(s.dynamic.uptimeMs as number) : undefined) },
-      { label: 'Last boot', keys: [['dynamic', 'lastBootAt']], render: (s) => (teleNum(s.dynamic.lastBootAt) ? fmtDateTime(s.dynamic.lastBootAt as number) : undefined) },
+      { label: 'Pantalla', keys: [['dynamic', 'screenOn']], render: (s) => yesNo(s.dynamic.screenOn, 'Encendida', 'Apagada') },
+      { label: 'Bloqueo', keys: [['dynamic', 'locked']], render: (s) => yesNo(s.dynamic.locked, 'Bloqueada', 'Desbloqueada') },
+      { label: 'Kiosco', keys: [['dynamic', 'kioskActive']], render: (s) => yesNo(s.dynamic.kioskActive, 'En ejecución', 'Desactivado') },
+      { label: 'Aplicación en primer plano', keys: [['dynamic', 'foregroundApp']], render: (s) => str(s.dynamic.foregroundApp), mono: true },
+      { label: 'Tiempo encendido', keys: [['dynamic', 'uptimeMs']], render: (s) => (teleNum(s.dynamic.uptimeMs) != null ? duration(s.dynamic.uptimeMs as number) : undefined) },
+      { label: 'Último arranque', keys: [['dynamic', 'lastBootAt']], render: (s) => (teleNum(s.dynamic.lastBootAt) ? fmtDateTime(s.dynamic.lastBootAt as number) : undefined) },
     ],
   },
   {
-    title: 'Location',
+    title: 'Ubicación',
     rows: [
       {
-        label: 'Last fix',
+        label: 'Última ubicación',
         keys: [['dynamic', 'location']],
         render: (s) => {
           const l = cleanLocation(s.dynamic.location);
@@ -194,29 +194,29 @@ const GROUPS: Array<{ title: string; rows: RowSpec[] }> = [
     ],
   },
   {
-    title: 'Security',
+    title: 'Seguridad',
     rows: [
-      { label: 'Device owner', keys: [['security', 'isDeviceOwner']], render: (s) => yesNo(s.security.isDeviceOwner) },
-      { label: 'Storage encrypted', keys: [['security', 'storageEncrypted']], render: (s) => yesNo(s.security.storageEncrypted) },
-      { label: 'Screen lock set', keys: [['security', 'deviceSecure']], render: (s) => yesNo(s.security.deviceSecure) },
-      { label: 'USB debugging', keys: [['security', 'adbEnabled']], render: (s) => yesNo(s.security.adbEnabled, 'On', 'Off') },
-      { label: 'Developer options', keys: [['security', 'devOptionsEnabled']], render: (s) => yesNo(s.security.devOptionsEnabled, 'On', 'Off') },
-      { label: 'Unknown sources', keys: [['security', 'unknownSourcesAllowed']], render: (s) => yesNo(s.security.unknownSourcesAllowed, 'Allowed', 'Blocked') },
+      { label: 'Propietario del dispositivo', keys: [['security', 'isDeviceOwner']], render: (s) => yesNo(s.security.isDeviceOwner) },
+      { label: 'Almacenamiento cifrado', keys: [['security', 'storageEncrypted']], render: (s) => yesNo(s.security.storageEncrypted) },
+      { label: 'Bloqueo de pantalla configurado', keys: [['security', 'deviceSecure']], render: (s) => yesNo(s.security.deviceSecure) },
+      { label: 'Depuración USB', keys: [['security', 'adbEnabled']], render: (s) => yesNo(s.security.adbEnabled, 'Activado', 'Desactivado') },
+      { label: 'Opciones de desarrollador', keys: [['security', 'devOptionsEnabled']], render: (s) => yesNo(s.security.devOptionsEnabled, 'Activado', 'Desactivado') },
+      { label: 'Orígenes desconocidos', keys: [['security', 'unknownSourcesAllowed']], render: (s) => yesNo(s.security.unknownSourcesAllowed, 'Permitido', 'Bloqueado') },
       {
-        label: 'Patch age',
+        label: 'Antigüedad del parche',
         keys: [['security', 'patchAgeDays']],
-        render: (s) => (teleNum(s.security.patchAgeDays) != null ? `${s.security.patchAgeDays} day${s.security.patchAgeDays === 1 ? '' : 's'}` : undefined),
+        render: (s) => (teleNum(s.security.patchAgeDays) != null ? `${s.security.patchAgeDays} ${s.security.patchAgeDays === 1 ? 'día' : 'días'}` : undefined),
       },
     ],
   },
   {
-    title: 'Identity',
+    title: 'Identidad',
     rows: [
-      { label: 'Serial', keys: [['identity', 'serial']], render: (s) => str(s.identity.serial), mono: true },
+      { label: 'Número de serie', keys: [['identity', 'serial']], render: (s) => str(s.identity.serial), mono: true },
       { label: 'IMEI', keys: [['identity', 'imei']], render: (s) => list(s.identity.imei), mono: true },
       { label: 'IMSI', keys: [['identity', 'imsi']], render: (s) => list(s.identity.imsi), mono: true },
       { label: 'ICCID', keys: [['identity', 'iccid']], render: (s) => list(s.identity.iccid), mono: true },
-      { label: 'Phone number', keys: [['identity', 'phoneNumber']], render: (s) => list(s.identity.phoneNumber), mono: true },
+      { label: 'Número de teléfono', keys: [['identity', 'phoneNumber']], render: (s) => list(s.identity.phoneNumber), mono: true },
     ],
   },
 ];
@@ -262,7 +262,7 @@ function telemetryGroups(t: TelemetrySnapshot): Array<{ title: string; items: Ke
     if (['hardware', 'dynamic', 'security', 'identity'].includes(k) || used.has(`top.${k}`)) continue;
     other.push({ key: `top.${k}`, label: k, value: raw(v), mono: true });
   }
-  if (other.length) out.push({ title: 'Other', items: other });
+  if (other.length) out.push({ title: 'Otros', items: other });
   return out;
 }
 
@@ -299,7 +299,7 @@ export function TelemetryTab({ telemetry, loaded, reportedAt }: { telemetry: Tel
           {[6, 6, 6, 6].map((span, i) => (
             <GridCell key={i} span={span as 6}>
               <Card>
-                <SkeletonFacts count={i === 0 ? 8 : 4} label={i === 0 ? 'Loading telemetry…' : undefined} />
+                <SkeletonFacts count={i === 0 ? 8 : 4} label={i === 0 ? 'Cargando telemetría…' : undefined} />
               </Card>
             </GridCell>
           ))}
@@ -308,8 +308,8 @@ export function TelemetryTab({ telemetry, loaded, reportedAt }: { telemetry: Tel
     }
     return (
       <Card>
-        <EmptyState icon={<IconPulse />} title="No telemetry yet">
-          The agent reports its hardware, network and battery details at check-in.
+        <EmptyState icon={<IconPulse />} title="Aún no hay telemetría">
+          El agente reporta los detalles de hardware, red y batería al conectarse.
         </EmptyState>
       </Card>
     );
@@ -319,7 +319,7 @@ export function TelemetryTab({ telemetry, loaded, reportedAt }: { telemetry: Tel
     <div className="v2-device-tele">
       {reportedAt ? (
         <p className="v2-device-meta v2-device-tele__when">
-          Reported <RelativeTime value={reportedAt} style="long" seconds />
+          Reportado <RelativeTime value={reportedAt} style="long" seconds />
         </p>
       ) : null}
       <Grid stretch className="v2-device-tele__grid">
@@ -392,14 +392,14 @@ export function ActivityTab({
       <Card padding="list" clip aria-labelledby={titleId}>
         <CardHeader
           inset
-          title="Events"
+          title="Eventos"
           titleId={titleId}
-          actions={events.length ? <span className="v2-device-meta">{events.length} event{events.length === 1 ? '' : 's'}</span> : null}
+          actions={events.length ? <span className="v2-device-meta">{events.length} {events.length === 1 ? 'evento' : 'eventos'}</span> : null}
         />
         {!eventsLoaded && !events.length ? (
-          <SkeletonRows compact count={4} label="Loading events" />
+          <SkeletonRows compact count={4} label="Cargando eventos" />
         ) : events.length ? (
-          <ActivityList aria-label="Device events">
+          <ActivityList aria-label="Eventos del dispositivo">
             {events.map((e) => {
               const detail = eventDetail(e, { commands });
               return (
@@ -416,13 +416,13 @@ export function ActivityTab({
           </ActivityList>
         ) : (
           <div className="v2-device-cmds__empty">
-            <EmptyState bare icon={<IconHistory />} title="No events yet">
-              Boots, app installs, network changes and low battery show up here.
+            <EmptyState bare icon={<IconHistory />} title="Aún no hay eventos">
+              Los arranques, instalaciones de aplicaciones, cambios de red y batería baja aparecen aquí.
             </EmptyState>
           </div>
         )}
       </Card>
-      <CommandsCard title="Commands" items={commands} now={now} loaded={commandsLoaded} />
+      <CommandsCard title="Comandos" items={commands} now={now} loaded={commandsLoaded} />
     </>
   );
 }
@@ -456,75 +456,75 @@ export function LocationTab({
   return (
     <Card aria-labelledby={titleId} gap={16} className="v2-device-loc">
       <CardHeader
-        title="Location history"
+        title="Historial de ubicaciones"
         titleId={titleId}
         actions={
           <>
-            <Segmented size="sm" aria-label="Time range" options={LOCATION_RANGES} value={range} onChange={onRangeChange} />
+            <Segmented size="sm" aria-label="Rango de tiempo" options={LOCATION_RANGES} value={range} onChange={onRangeChange} />
             {fixes ? (
               <span className="v2-device-meta">
                 {fixesCount(fixes.length, range)}
                 {fixes[0] ? (
                   <>
-                    {' · latest '}
+                    {' · más reciente '}
                     <RelativeTime value={fixes[0].capturedAt} />
                   </>
                 ) : null}
               </span>
             ) : null}
             <Button size="sm" icon={<IconSync />} disabled={refreshing} onClick={onRefresh}>
-              Refresh
+              Actualizar
             </Button>
           </>
         }
       />
-      {error ? <ErrorState thing="the location history" detail={error} onRetry={onRefresh} retrying={refreshing} /> : null}
+      {error ? <ErrorState thing="el historial de ubicaciones" detail={error} onRetry={onRefresh} retrying={refreshing} /> : null}
       {doNotTrack ? (
         <Callout tone="info" icon={<IconInfo />}>
           {DO_NOT_TRACK_HINT}
-          {fixes && fixes.length > 0 ? ' The fixes below were reported before tracking was turned off.' : ''}
+          {fixes && fixes.length > 0 ? ' Las ubicaciones siguientes se reportaron antes de desactivar el seguimiento.' : ''}
         </Callout>
       ) : null}
       {!fixes && !error ? (
         <div role="status">
-          <span className="v2-visually-hidden">Loading the location history</span>
+          <span className="v2-visually-hidden">Cargando el historial de ubicaciones</span>
           <Skeleton className="v2-device-loc__skel" />
         </div>
       ) : null}
       {fixes && fixes.length === 0 && inRange ? (
-        <EmptyState bare icon={<IconPin />} title={`No location in ${inRange}`}>
-          Pick a longer range, or All.
+        <EmptyState bare icon={<IconPin />} title={`No hay ubicaciones en ${inRange}`}>
+          Elige un rango más largo o Todo.
         </EmptyState>
       ) : null}
       {fixes && fixes.length === 0 && !inRange && !doNotTrack ? (
-        <EmptyState bare icon={<IconPin />} title="No location reported yet">
-          Wake the device, or switch it to Accurate location mode.
+        <EmptyState bare icon={<IconPin />} title="Aún no se ha reportado ninguna ubicación">
+          Despierta el dispositivo o cámbialo al modo de ubicación Precisa.
         </EmptyState>
       ) : null}
       {fixes && fixes.length > 0 ? (
         <LocationMap
           fixes={fixes}
           fitKey={range}
-          label={`Map of the device’s ${inRange ? `locations in ${inRange}` : 'recent locations'}`}
+          label={`Mapa de las ubicaciones del dispositivo${inRange ? ` en ${inRange}` : ' recientes'}`}
         />
       ) : null}
       {fixes && fixes.length > 0 ? (
         // The map's points open their details on a pointer only; the same fixes as text, for keyboards and screen
         // readers (2.1.1, 1.1.1).
         <details className="v2-device-loclist" onToggle={(e) => setListOpen(e.currentTarget.open)}>
-          <summary>Locations as a list ({fixes.length})</summary>
+          <summary>Ubicaciones en una lista ({fixes.length})</summary>
           {listOpen ? (
             <Table<LocationFix>
-              aria-label="Reported locations"
+              aria-label="Ubicaciones reportadas"
               edge={0}
               rowPad={10}
               rows={fixes}
               rowKey={(f) => f.id ?? f.capturedAt}
               columns={[
-                { key: 'when', header: 'When', cell: (f) => fmtDateTime(f.capturedAt) },
-                { key: 'where', header: 'Position', cell: (f) => <span className="v2-mono">{`${f.lat.toFixed(5)}, ${f.lon.toFixed(5)}`}</span> },
-                { key: 'acc', header: 'Accuracy', cell: (f) => (f.accuracy != null ? `±${Math.round(f.accuracy)} m` : DASH) },
-                { key: 'src', header: 'Source', cell: (f) => f.provider || DASH },
+                { key: 'when', header: 'Cuándo', cell: (f) => fmtDateTime(f.capturedAt) },
+                { key: 'where', header: 'Posición', cell: (f) => <span className="v2-mono">{`${f.lat.toFixed(5)}, ${f.lon.toFixed(5)}`}</span> },
+                { key: 'acc', header: 'Precisión', cell: (f) => (f.accuracy != null ? `±${Math.round(f.accuracy)} m` : DASH) },
+                { key: 'src', header: 'Origen', cell: (f) => providerLabel(f.provider) || DASH },
               ]}
             />
           ) : null}

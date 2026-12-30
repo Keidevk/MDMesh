@@ -49,6 +49,10 @@ export function BulkSelectionBar({
   // What a screen reader hears, politely, as the selection changes: a live region outside the bar, which is hidden
   // while closed (a region that appears with its text is not read). Silent until the first change.
   const live = open ? count : 0;
+  const selectedLabel = (n: number) => {
+    const word = noun ? (n === 1 ? noun.replace(/s$/, '') : noun) : '';
+    return `${n}${word ? ` ${word}` : ''} ${n === 1 ? 'seleccionado' : 'seleccionados'}`;
+  };
   const [said, setSaid] = useState('');
   const first = useRef(true);
   useEffect(() => {
@@ -56,7 +60,7 @@ export function BulkSelectionBar({
       first.current = false;
       if (live === 0) return;
     }
-    setSaid(live > 0 ? `${live} ${noun ? `${noun} ` : ''}selected` : 'Selection cleared');
+    setSaid(live > 0 ? selectedLabel(live) : 'Selección borrada');
   }, [live, noun]);
   return (
     <>
@@ -64,24 +68,24 @@ export function BulkSelectionBar({
         {said}
       </span>
       <section
-        aria-label="Selection"
+        aria-label="Selección"
         className={cx('v2-bulkbar', className)}
         data-state={open ? 'open' : 'closed'}
         inert={!open || undefined}
         aria-hidden={!open || undefined}
       >
         <span className="v2-bulkbar__count">
-          {shown} {noun ? `${noun} ` : ''}selected
+          {selectedLabel(shown)}
           {onSelectAll && total !== undefined && shown < total ? (
             <Button variant="ghost" size="sm" className="v2-bulkbar__all" onClick={onSelectAll}>
-              Select all {total}
+              Seleccionar todos ({total})
             </Button>
           ) : null}
         </span>
         {hint ? <span className="v2-bulkbar__hint">{hint}</span> : null}
         {children}
         <Button variant="ghost" size="sm" onClick={onClear}>
-          Clear
+          Limpiar
         </Button>
       </section>
     </>

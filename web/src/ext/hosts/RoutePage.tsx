@@ -14,8 +14,8 @@ import { useAccess } from '../useContributions';
 export function NoAccess() {
   return (
     <Card>
-      <EmptyState icon={<IconLock size={18} />} title="You don’t have access to this page">
-        Your role doesn’t include it. Ask an administrator if you need it.
+      <EmptyState icon={<IconLock size={18} />} title="No tienes acceso a esta página">
+        Tu rol no incluye esta página. Pídesela a un administrador si la necesitas.
       </EmptyState>
     </Card>
   );

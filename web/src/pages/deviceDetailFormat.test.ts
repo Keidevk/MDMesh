@@ -6,10 +6,10 @@ import { LOCATION_RANGES, eventTone, fixesCount, locationSince, rangePhrase, sho
 
 describe('the agent’s storage events (#220)', () => {
   it('are named and shown as warnings', () => {
-    expect(EVENT_LABELS.storageRecovered).toBe('Storage recovered');
-    expect(EVENT_LABELS.configReapplyFailed).toBe('Config re-apply failed');
-    expect(EVENT_VERBS.storageRecovered).toBe('recovered damaged storage');
-    expect(EVENT_VERBS.configReapplyFailed).toBe('failed to re-apply its configuration');
+    expect(EVENT_LABELS.storageRecovered).toBe('Almacenamiento recuperado');
+    expect(EVENT_LABELS.configReapplyFailed).toBe('Error al volver a aplicar la configuración');
+    expect(EVENT_VERBS.storageRecovered).toBe('recuperó el almacenamiento dañado');
+    expect(EVENT_VERBS.configReapplyFailed).toBe('no pudo volver a aplicar su configuración');
     expect(eventTone('storageRecovered')).toBe('warn');
     expect(eventTone('configReapplyFailed')).toBe('warn');
     expect(eventTone('kioskCrashLoop')).toBe('warn');
@@ -29,26 +29,26 @@ describe('the location history range', () => {
 
   it('names each range in a sentence, and none for All', () => {
     expect(LOCATION_RANGES.map((r) => rangePhrase(r.value))).toEqual([
-      'the last hour',
-      'the last 24 hours',
-      'the last 7 days',
+      'la última hora',
+      'las últimas 24 horas',
+      'los últimos 7 días',
       undefined,
     ]);
   });
 
   it('counts the fixes, and says when the server’s cap cut them', () => {
-    expect(fixesCount(0, 1)).toBe('0 fixes');
-    expect(fixesCount(1, 0)).toBe('1 fix');
-    expect(fixesCount(LOCATION_HISTORY_LIMIT - 1, 24)).toBe('499 fixes');
-    expect(fixesCount(LOCATION_HISTORY_LIMIT, 24)).toBe('newest 500 in this range');
-    expect(fixesCount(LOCATION_HISTORY_LIMIT, 0)).toBe('newest 500 fixes');
+    expect(fixesCount(0, 1)).toBe('0 ubicaciones');
+    expect(fixesCount(1, 0)).toBe('1 ubicación');
+    expect(fixesCount(LOCATION_HISTORY_LIMIT - 1, 24)).toBe('499 ubicaciones');
+    expect(fixesCount(LOCATION_HISTORY_LIMIT, 24)).toBe('las 500 más recientes en este rango');
+    expect(fixesCount(LOCATION_HISTORY_LIMIT, 0)).toBe('las 500 más recientes');
   });
 });
 
 describe('a configuration revision for display', () => {
   it('shows 7 characters, the agent’s out-of-date marker in words, and a dash for none', () => {
     expect(shortRevision('8b04d7aa91c3e5f0')).toBe('8b04d7a');
-    expect(shortRevision(DEVICE_RESET_REVISION)).toBe('Out of date');
+    expect(shortRevision(DEVICE_RESET_REVISION)).toBe('Desactualizada');
     expect(shortRevision(null)).toBe('—');
     expect(shortRevision('')).toBe('—');
   });
@@ -57,7 +57,7 @@ describe('a configuration revision for display', () => {
 describe('an eventsDropped event', () => {
   it('reads as a warning with its own wording', () => {
     expect(eventTone('eventsDropped')).toBe('warn');
-    expect(EVENT_LABELS.eventsDropped).toBe('Events dropped');
-    expect(EVENT_VERBS.eventsDropped).toBe('dropped events it could not send');
+    expect(EVENT_LABELS.eventsDropped).toBe('Eventos descartados');
+    expect(EVENT_VERBS.eventsDropped).toBe('descartó eventos que no pudo enviar');
   });
 });

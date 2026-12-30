@@ -70,7 +70,7 @@ describe('launcherLayout (agent KioskRenderer)', () => {
     expect(l.headerPlate).toEqual({
       x: l.header.x - PLATE_PAD_X,
       y: l.header.y - PLATE_PAD_Y,
-      w: measure('Celluclock Kiosk', 20, 500) + 2 * PLATE_PAD_X,
+      w: measure('Celluclock Kiosco', 20, 500) + 2 * PLATE_PAD_X,
       h: l.header.h + 2 * PLATE_PAD_Y,
     });
   });
@@ -120,7 +120,8 @@ describe('launcherLayout (agent KioskRenderer)', () => {
     const e = l.exit!;
     expect(e.button.x + e.button.w / 2).toBeCloseTo(180, 6);
     expect(e.button.y + e.button.h).toBe(780 - 28);
-    expect(e.button.w).toBe(120);
+    // "Salir del kiosco" at 14 sp is 16 * 7 = 112 dp plus 2 * 16 dp padding, over the 120 dp minimum.
+    expect(e.button.w).toBe(144);
     expect(l.elements.find((x) => x.kind === 'control')!.box).toEqual(e.button);
   });
 

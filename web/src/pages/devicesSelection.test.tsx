@@ -46,7 +46,7 @@ function open(path = '/devices') {
 }
 
 const main = () => within(screen.getByRole('main'));
-const box = (n: number) => main().getByRole('checkbox', { name: `Select D-${n}` }) as HTMLInputElement;
+const box = (n: number) => main().getByRole('checkbox', { name: `Seleccionar D-${n}` }) as HTMLInputElement;
 const checked = () => [1, 2, 3, 4, 5].filter((n) => box(n).checked);
 /** A click on the device's row or card itself, away from its links and buttons. */
 const clickDevice = (name: string, init: { shiftKey?: boolean } = {}) =>
@@ -72,7 +72,7 @@ describe.each([
     clickDevice('Charlie');
     expect(checked()).toEqual([1]);
     expect(here).toBe('/devices');
-    await waitFor(() => expect(screen.getByRole('status').textContent).toBe('1 selected'));
+    await waitFor(() => expect(screen.getByRole('status').textContent).toBe('1 seleccionado'));
   });
 
   it('Shift+click selects the range forward from the last device toggled', async () => {
@@ -81,7 +81,7 @@ describe.each([
     fireEvent.click(box(2));
     clickDevice('Delta', { shiftKey: true });
     expect(checked()).toEqual([2, 3, 4]);
-    await waitFor(() => expect(screen.getByRole('status').textContent).toBe('3 selected'));
+    await waitFor(() => expect(screen.getByRole('status').textContent).toBe('3 seleccionados'));
   });
 
   it('Shift+click selects the range backward, and on a checkbox too', async () => {
@@ -116,7 +116,7 @@ describe.each([
     open(path);
     await main().findByText('Charlie', {}, LOAD);
     fireEvent.click(box(2));
-    fireEvent.click(await screen.findByRole('button', { name: 'Clear' }));
+    fireEvent.click(await screen.findByRole('button', { name: 'Limpiar' }));
     await waitFor(() => expect(checked()).toEqual([]));
     fireEvent.click(box(4), { shiftKey: true });
     expect(checked()).toEqual([4]);

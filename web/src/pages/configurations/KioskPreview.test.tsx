@@ -100,44 +100,44 @@ describe('KioskBackgroundPreview', () => {
   it('shows a large phone in portrait with plates carrying the text and a dim capped at 30%', async () => {
     sampling.paint = WHITE;
     preview();
-    await waitFor(() => expect(liveText()).toMatch(/Text \d\.\d:1 Pass \(on plate\)/));
-    expect(liveText()).toMatch(/Image dimmed 30%/);
-    expect(large().getAttribute('aria-label')).toMatch(/^Phone, portrait: the image filling the screen, cropped around its focal point, image dimmed 30%/);
+    await waitFor(() => expect(liveText()).toMatch(/Texto \d\.\d:1 Cumple \(sobre placa\)/));
+    expect(liveText()).toMatch(/Imagen atenuada 30%/);
+    expect(large().getAttribute('aria-label')).toMatch(/^Teléfono, vertical: la imagen llenando la pantalla, recortada alrededor de su punto focal, imagen atenuada 30%/);
     expect(Number(large().querySelector<HTMLElement>('.v2-kbg__dim')!.dataset.dim)).toBe(15);
     expect(large().querySelector('[data-plate="header"]')).not.toBeNull();
     expect(large().querySelector('[data-plate="exit"]')).toBeNull();
     expect(large().querySelector('[data-plate="label-0"]')).not.toBeNull();
-    expect(within(large()).getByText('Celluclock Kiosk')).toBeTruthy();
-    expect(within(large()).getByText('Exit kiosk')).toBeTruthy();
+    expect(within(large()).getByText('Celluclock Kiosco')).toBeTruthy();
+    expect(within(large()).getByText('Salir del kiosco')).toBeTruthy();
     expect(await violations()).toEqual([]);
   });
 
   it('leaves a calm image alone: no dim, no plates', async () => {
     sampling.paint = DARK;
     preview();
-    await waitFor(() => expect(liveText()).toMatch(/Text \d+\.\d:1 Pass/));
-    expect(liveText()).not.toMatch(/on plate/);
-    expect(liveText()).toMatch(/Image not dimmed/);
+    await waitFor(() => expect(liveText()).toMatch(/Texto \d+\.\d:1 Cumple/));
+    expect(liveText()).not.toMatch(/sobre placa/);
+    expect(liveText()).toMatch(/Imagen sin atenuar/);
     expect(large().querySelector('.v2-kbg__plate')).toBeNull();
   });
 
   it('dims nothing without an Exit button', async () => {
     sampling.paint = WHITE;
     preview({ exitVisible: false });
-    await waitFor(() => expect(liveText()).toMatch(/Image not dimmed/));
-    expect(liveText()).toMatch(/on plate/);
+    await waitFor(() => expect(liveText()).toMatch(/Imagen sin atenuar/));
+    expect(liveText()).toMatch(/sobre placa/);
   });
 
   it('scrolls the large view to the end of a long grid, clear of the Exit button, and back', async () => {
     sampling.paint = WHITE;
     const apps = Array.from({ length: 24 }, (_, i) => (i % 3 === 0 ? 'Maintenance Requests' : i % 3 === 1 ? 'Point-of-Sale' : 'Timesheets'));
     preview({ apps });
-    await waitFor(() => expect(liveText()).toMatch(/Text \d\.\d:1/));
-    const scroll = screen.getByRole('radiogroup', { name: 'Grid scroll' });
+    await waitFor(() => expect(liveText()).toMatch(/Texto \d\.\d:1/));
+    const scroll = screen.getByRole('radiogroup', { name: 'Desplazamiento de la cuadrícula' });
     const firstTop = large().querySelector<HTMLElement>('.v2-kbg__header')!.style.top;
-    fireEvent.click(within(scroll).getByRole('radio', { name: 'End of list' }));
-    await waitFor(() => expect(liveText()).toMatch(/^Phone, portrait, end of list/));
-    expect(large().getAttribute('aria-label')).toMatch(/^Phone, portrait, scrolled to the end of the list:/);
+    fireEvent.click(within(scroll).getByRole('radio', { name: 'Fin de la lista' }));
+    await waitFor(() => expect(liveText()).toMatch(/^Teléfono, vertical, fin de la lista/));
+    expect(large().getAttribute('aria-label')).toMatch(/^Teléfono, vertical, desplazada al final de la lista:/);
     expect(large().querySelector<HTMLElement>('.v2-kbg__header')!.style.top).not.toBe(firstTop);
     // The last label ends above the Exit button's touch target, with 8 dp of air (px here: the same scale).
     const exit = large().querySelector<HTMLElement>('.v2-kbg__exit')!;
@@ -149,15 +149,15 @@ describe('KioskBackgroundPreview', () => {
     const lines = new Set([...large().querySelectorAll('.v2-kbg__label-line')].map((l) => l.textContent));
     expect([...lines].sort()).toEqual(['Mainten…', 'Point-', 'Requests', 'Timeshe…', 'of-Sale']);
     expect(await violations()).toEqual([]);
-    fireEvent.click(within(scroll).getByRole('radio', { name: 'Top' }));
-    await waitFor(() => expect(liveText()).toMatch(/^Phone, portrait(?!, end)/));
+    fireEvent.click(within(scroll).getByRole('radio', { name: 'Inicio' }));
+    await waitFor(() => expect(liveText()).toMatch(/^Teléfono, vertical(?!, fin)/));
     expect(large().querySelector<HTMLElement>('.v2-kbg__header')!.style.top).toBe(firstTop);
   });
 
   it('sets each label’s one direction on its element', async () => {
     const he = String.fromCodePoint(0x5e0, 0x5d9, 0x5d4, 0x5d5, 0x5dc);
     preview({ apps: [`${he} POS`, 'Notes'] });
-    await waitFor(() => expect(liveText()).toMatch(/Text|Contrast|Measuring/));
+    await waitFor(() => expect(liveText()).toMatch(/Texto|Contraste|Midiendo/));
     const labels = [...large().querySelectorAll<HTMLElement>('.v2-kbg__label')];
     expect(labels.map((l) => l.getAttribute('dir'))).toEqual(['rtl', 'ltr']);
   });
@@ -165,7 +165,7 @@ describe('KioskBackgroundPreview', () => {
   it('draws a placeholder icon from the first whole grapheme of the name', async () => {
     const flag = String.fromCodePoint(0x1f1fa, 0x1f1f8);
     preview({ apps: [`${flag} Travel`, 'notes'] });
-    await waitFor(() => expect(liveText()).toMatch(/Text|Contrast|Measuring/));
+    await waitFor(() => expect(liveText()).toMatch(/Texto|Contraste|Midiendo/));
     const icons = [...large().querySelectorAll<HTMLElement>('.v2-kbg__icon')].map((i) => i.textContent);
     expect(icons).toEqual([flag, 'N']);
   });
@@ -173,7 +173,7 @@ describe('KioskBackgroundPreview', () => {
   it('skips invisible clusters for the placeholder letter, and leaves the tile blank when nothing is visible', async () => {
     const he = String.fromCodePoint(0x5de, 0x5dc, 0x5d0, 0x5d9);
     preview({ apps: [String.fromCodePoint(0x2067) + he + String.fromCodePoint(0x2069), String.fromCodePoint(0x200f, 0x20), String.fromCodePoint(0xdf) + 'auna'] });
-    await waitFor(() => expect(liveText()).toMatch(/Text|Contrast|Measuring/));
+    await waitFor(() => expect(liveText()).toMatch(/Texto|Contraste|Midiendo/));
     const icons = [...large().querySelectorAll<HTMLElement>('.v2-kbg__icon')].map((i) => i.textContent);
     expect(icons).toEqual([String.fromCodePoint(0x5de), '', 'SS']);
   });
@@ -181,14 +181,14 @@ describe('KioskBackgroundPreview', () => {
   it('draws the placeholder icon from the first cluster by the label cut rule: a whole Indic conjunct', async () => {
     const kshatriya = String.fromCodePoint(0x915, 0x94d, 0x937, 0x924, 0x94d, 0x930, 0x93f, 0x92f);
     preview({ apps: [kshatriya] });
-    await waitFor(() => expect(liveText()).toMatch(/Text|Contrast|Measuring/));
+    await waitFor(() => expect(liveText()).toMatch(/Texto|Contraste|Midiendo/));
     expect(large().querySelector<HTMLElement>('.v2-kbg__icon')!.textContent).toBe(String.fromCodePoint(0x915, 0x94d, 0x937));
   });
 
   it('offers no scroll when the grid fits', async () => {
     preview();
-    await waitFor(() => expect(liveText()).toMatch(/Text|Contrast|Measuring/));
-    expect(screen.queryByRole('radiogroup', { name: 'Grid scroll' })).toBeNull();
+    await waitFor(() => expect(liveText()).toMatch(/Texto|Contraste|Midiendo/));
+    expect(screen.queryByRole('radiogroup', { name: 'Desplazamiento de la cuadrícula' })).toBeNull();
   });
 
   it('goes back to Top when it switches to a view that doesn’t scroll, and keeps the toolbar in place', async () => {
@@ -196,20 +196,20 @@ describe('KioskBackgroundPreview', () => {
     // Long enough to scroll on a phone, short enough to fit on a tablet.
     const apps = Array.from({ length: 24 }, (_, i) => `App ${i}`);
     preview({ apps });
-    await waitFor(() => expect(liveText()).toMatch(/Text \d\.\d:1/));
+    await waitFor(() => expect(liveText()).toMatch(/Texto \d\.\d:1/));
     const slot = () => document.querySelector<HTMLElement>('.v2-kbg__scroll-slot')!;
-    fireEvent.click(within(screen.getByRole('radiogroup', { name: 'Grid scroll' })).getByRole('radio', { name: 'End of list' }));
-    await waitFor(() => expect(liveText()).toMatch(/end of list/));
-    fireEvent.click(screen.getByRole('radio', { name: 'Tablet' }));
-    await waitFor(() => expect(liveText()).toMatch(/^Tablet 4:3, portrait/));
+    fireEvent.click(within(screen.getByRole('radiogroup', { name: 'Desplazamiento de la cuadrícula' })).getByRole('radio', { name: 'Fin de la lista' }));
+    await waitFor(() => expect(liveText()).toMatch(/fin de la lista/));
+    fireEvent.click(screen.getByRole('radio', { name: 'Tableta' }));
+    await waitFor(() => expect(liveText()).toMatch(/^Tableta 4:3, vertical/));
     // Hidden but in place: not focusable, not announced.
     expect(slot()).not.toBeNull();
     expect(slot().hasAttribute('inert')).toBe(true);
-    expect(screen.queryByRole('radiogroup', { name: 'Grid scroll' })).toBeNull();
-    fireEvent.click(screen.getByRole('radio', { name: 'Phone' }));
-    await waitFor(() => expect(liveText()).toMatch(/^Phone, portrait/));
-    expect(liveText()).not.toMatch(/end of list/);
-    expect(within(screen.getByRole('radiogroup', { name: 'Grid scroll' })).getByRole('radio', { name: 'Top' }).getAttribute('aria-checked')).toBe('true');
+    expect(screen.queryByRole('radiogroup', { name: 'Desplazamiento de la cuadrícula' })).toBeNull();
+    fireEvent.click(screen.getByRole('radio', { name: 'Teléfono' }));
+    await waitFor(() => expect(liveText()).toMatch(/^Teléfono, vertical/));
+    expect(liveText()).not.toMatch(/fin de la lista/);
+    expect(within(screen.getByRole('radiogroup', { name: 'Desplazamiento de la cuadrícula' })).getByRole('radio', { name: 'Inicio' }).getAttribute('aria-checked')).toBe('true');
   });
 
   it('loads the device font only once the preview is open and on screen', async () => {
@@ -255,11 +255,11 @@ describe('KioskBackgroundPreview', () => {
     const restore = reducedMotion(false);
     sampling.paint = BRIGHT_BAND;
     preview({ apps: ['Scanner', 'Notes', 'Maps', 'Browser'] });
-    await waitFor(() => expect(liveText()).toMatch(/Phone, portrait.*Image not dimmed/));
-    expect(liveText()).not.toMatch(/on plate/);
+    await waitFor(() => expect(liveText()).toMatch(/Teléfono, vertical.*Imagen sin atenuar/));
+    expect(liveText()).not.toMatch(/sobre placa/);
     // The image is read once; every window is cropped from it.
     expect(sampling.reads).toBe(1);
-    const rotate = screen.getByRole('button', { name: 'Rotate to landscape' });
+    const rotate = screen.getByRole('button', { name: 'Girar a horizontal' });
     rotate.focus();
     fireEvent.click(rotate);
     // One continuous turn: the old view turns onto the box of the new one, then the new one replaces it in place.
@@ -271,16 +271,16 @@ describe('KioskBackgroundPreview', () => {
     expect(rotate.hasAttribute('disabled')).toBe(false);
     expect(document.activeElement).toBe(rotate);
     fireEvent.click(rotate);
-    await waitFor(() => expect(liveText()).toMatch(/^Phone, landscape/), { timeout: ROTATE_MS * 10 });
+    await waitFor(() => expect(liveText()).toMatch(/^Teléfono, horizontal/), { timeout: ROTATE_MS * 10 });
     const after = document.querySelector<HTMLElement>('.v2-kbg__large-turn')!;
     expect(after.classList.contains('is-turning')).toBe(false);
     expect(after.style.getPropertyValue('--kbg-turn-fit')).toBe('');
-    expect(document.activeElement).toBe(screen.getByRole('button', { name: 'Rotate to portrait' }));
-    expect(screen.getByRole('button', { name: 'Rotate to portrait' }).getAttribute('aria-disabled')).toBe('false');
+    expect(document.activeElement).toBe(screen.getByRole('button', { name: 'Girar a vertical' }));
+    expect(screen.getByRole('button', { name: 'Girar a vertical' }).getAttribute('aria-disabled')).toBe('false');
     // In landscape the band runs under the labels: they get plates.
-    expect(liveText()).toMatch(/on plate/);
+    expect(liveText()).toMatch(/sobre placa/);
     expect(large().querySelector('[data-plate^="label-"]')).not.toBeNull();
-    expect(screen.getByRole('button', { name: 'Rotate to portrait' })).toBeTruthy();
+    expect(screen.getByRole('button', { name: 'Girar a vertical' })).toBeTruthy();
     restore();
   });
 
@@ -288,10 +288,10 @@ describe('KioskBackgroundPreview', () => {
     const restore = reducedMotion(true);
     sampling.paint = DARK;
     preview();
-    await waitFor(() => expect(liveText()).toMatch(/Pass/));
-    fireEvent.click(screen.getByRole('button', { name: 'Rotate to landscape' }));
+    await waitFor(() => expect(liveText()).toMatch(/Cumple/));
+    fireEvent.click(screen.getByRole('button', { name: 'Girar a horizontal' }));
     expect(document.querySelector('.v2-kbg__large-turn.is-turning')).toBeNull();
-    expect(liveText()).toMatch(/^Phone, landscape/);
+    expect(liveText()).toMatch(/^Teléfono, horizontal/);
     restore();
   });
 
@@ -299,32 +299,32 @@ describe('KioskBackgroundPreview', () => {
     const restore = reducedMotion(true);
     sampling.paint = DARK;
     preview();
-    await waitFor(() => expect(liveText()).toMatch(/Pass/));
-    const device = screen.getByRole('radiogroup', { name: 'Device' });
-    fireEvent.click(within(device).getByRole('radio', { name: 'Tablet' }));
-    expect(liveText()).toMatch(/^Tablet 4:3, portrait/);
-    fireEvent.click(screen.getByRole('button', { name: 'Rotate to landscape' }));
-    expect(liveText()).toMatch(/^Tablet 4:3, landscape/);
-    fireEvent.click(within(device).getByRole('radio', { name: 'Phone' }));
-    expect(liveText()).toMatch(/^Phone, landscape/);
+    await waitFor(() => expect(liveText()).toMatch(/Cumple/));
+    const device = screen.getByRole('radiogroup', { name: 'Dispositivo' });
+    fireEvent.click(within(device).getByRole('radio', { name: 'Tableta' }));
+    expect(liveText()).toMatch(/^Tableta 4:3, vertical/);
+    fireEvent.click(screen.getByRole('button', { name: 'Girar a horizontal' }));
+    expect(liveText()).toMatch(/^Tableta 4:3, horizontal/);
+    fireEvent.click(within(device).getByRole('radio', { name: 'Teléfono' }));
+    expect(liveText()).toMatch(/^Teléfono, horizontal/);
     restore();
   });
 
   it('has four thumbnails that select the large view, each with its own readout', async () => {
     sampling.paint = BRIGHT_BAND;
     preview({ apps: ['Scanner', 'Notes', 'Maps', 'Browser'] });
-    const list = screen.getByRole('list', { name: 'Screen shapes' });
+    const list = screen.getByRole('list', { name: 'Formatos de pantalla' });
     const buttons = within(list).getAllByRole('button');
     // The visible caption is the name: shape, readout and dim.
     expect(buttons.map((b) => b.querySelector('.v2-kbg__shape-name')!.textContent)).toEqual(THUMBNAILS.map(viewLabel));
-    await waitFor(() => expect(buttons[1].textContent).toMatch(/on plate/));
-    expect(buttons[0].textContent).not.toMatch(/on plate/);
-    expect(buttons[1].querySelector('.v2-kbg__caption')!.textContent).toMatch(/^Phone, landscape.*Text \d+\.\d:1 Pass \(on plate\)/);
+    await waitFor(() => expect(buttons[1].textContent).toMatch(/sobre placa/));
+    expect(buttons[0].textContent).not.toMatch(/sobre placa/);
+    expect(buttons[1].querySelector('.v2-kbg__caption')!.textContent).toMatch(/^Teléfono, horizontal.*Texto \d+\.\d:1 Cumple \(sobre placa\)/);
     expect(buttons[0].getAttribute('aria-pressed')).toBe('true');
     fireEvent.click(buttons[3]);
     expect(buttons[3].getAttribute('aria-pressed')).toBe('true');
     expect(buttons[0].getAttribute('aria-pressed')).toBe('false');
-    expect(liveText()).toMatch(/^Tablet 16:10, portrait/);
+    expect(liveText()).toMatch(/^Tableta 16:10, vertical/);
     // Same height for all four.
     const heights = buttons.map((b) => parseFloat((b.querySelector('.v2-kbg__screen') as HTMLElement).style.height));
     expect(new Set(heights.map((x) => x.toFixed(3))).size).toBe(1);
@@ -336,34 +336,34 @@ describe('KioskBackgroundPreview', () => {
     preview({ colours: kioskColours('#777777', '#888888'), exitVisible: false });
     expect(large().style.getPropertyValue('--kbg-bg')).toBe('#777777');
     expect(large().style.getPropertyValue('--kbg-text')).toBe('#000000');
-    expect(within(large()).queryByText('Exit kiosk')).toBeNull();
+    expect(within(large()).queryByText('Salir del kiosco')).toBeNull();
   });
 
   it('says so when the browser can’t read the pixels', async () => {
     sampling.paint = null;
     preview();
-    await waitFor(() => expect(liveText()).toMatch(/Contrast unavailable in this browser/));
+    await waitFor(() => expect(liveText()).toMatch(/Contraste no disponible en este navegador/));
   });
 
   it('says so when the image doesn’t load', async () => {
     render(
       <KioskBackgroundPreview src="/x.png" width={3840} height={2160} colours={kioskColours(null, null)} appNames={[]} exitVisible={false} loadImage={async () => null} measure={measure} />,
     );
-    await waitFor(() => expect(liveText()).toMatch(/The image could not be loaded to measure it/));
+    await waitFor(() => expect(liveText()).toMatch(/No se pudo cargar la imagen para medirla/));
   });
 
   it('is a disclosure the keyboard can fold, and says the contrast is the worst case', () => {
     preview();
-    const summary = screen.getByText('Preview on devices');
+    const summary = screen.getByText('Vista previa en dispositivos');
     expect(summary.tagName).toBe('SUMMARY');
-    expect(screen.getByText(/against every pixel under each text/)).toBeTruthy();
+    expect(screen.getByText(/frente a cada píxel debajo de cada texto/)).toBeTruthy();
   });
 
   it('warns about a small image', () => {
     render(
       <KioskBackgroundPreview src="/x.png" width={800} height={600} colours={kioskColours(null, null)} appNames={[]} exitVisible={false} loadImage={fakeImage} measure={measure} />,
     );
-    expect(screen.getByText(/600 px on its short side/)).toBeTruthy();
+    expect(screen.getByText(/600 px en su lado corto/)).toBeTruthy();
   });
 });
 
@@ -372,33 +372,33 @@ describe('the device’s grid', () => {
     sampling.paint = WHITE;
     const apps = Array.from({ length: 30 }, (_, i) => `App ${String(i + 1).padStart(2, '0')}`);
     preview({ apps });
-    await waitFor(() => expect(liveText()).toMatch(/Text \d\.\d:1/));
+    await waitFor(() => expect(liveText()).toMatch(/Texto \d\.\d:1/));
     expect(large().querySelectorAll('.v2-kbg__label')).toHaveLength(30);
-    fireEvent.click(within(screen.getByRole('radiogroup', { name: 'Grid scroll' })).getByRole('radio', { name: 'End of list' }));
-    await waitFor(() => expect(liveText()).toMatch(/end of list/));
+    fireEvent.click(within(screen.getByRole('radiogroup', { name: 'Desplazamiento de la cuadrícula' })).getByRole('radio', { name: 'Fin de la lista' }));
+    await waitFor(() => expect(liveText()).toMatch(/fin de la lista/));
     const labels = [...large().querySelectorAll<HTMLElement>('.v2-kbg__label')];
     expect(labels[labels.length - 1].textContent).toBe('App 30');
   });
 
   it('draws no made-up apps for a kiosk that has none, and says what the device shows', async () => {
     preview({ apps: [] });
-    await waitFor(() => expect(liveText()).toMatch(/Text|Contrast|Measuring/));
+    await waitFor(() => expect(liveText()).toMatch(/Texto|Contraste|Midiendo/));
     expect(large().querySelectorAll('.v2-kbg__icon')).toHaveLength(0);
-    expect(screen.getByText(/no apps shown in kiosk yet/)).toBeTruthy();
+    expect(screen.getByText(/aún no tiene aplicaciones mostradas en el kiosco/)).toBeTruthy();
   });
 
   it('shows a single-app kiosk as its pinned app over the image, not a launcher grid', async () => {
     sampling.paint = WHITE;
     preview({ pinned: 'Signage Player' });
-    await waitFor(() => expect(large().getAttribute('aria-label')).toMatch(/^Phone, portrait: Signage Player pinned/));
+    await waitFor(() => expect(large().getAttribute('aria-label')).toMatch(/^Teléfono, vertical: Signage Player fijada/));
     expect(large().querySelector('.v2-kbg__header')).toBeNull();
     expect(large().querySelectorAll('.v2-kbg__label')).toHaveLength(0);
     expect(large().querySelector('.v2-kbg__exit')).toBeNull();
     expect(large().querySelector('.v2-kbg__pinned')?.textContent).toMatch(/Signage Player/);
-    expect(screen.getByText(/only behind the splash while it opens and the hold screen/)).toBeTruthy();
+    expect(screen.getByText(/solo detrás de la pantalla de inicio mientras se abre y de la pantalla de espera/)).toBeTruthy();
     // No launcher text to measure: no contrast readout, and no Top / End of list.
-    expect(liveText()).not.toMatch(/Text \d/);
-    expect(liveText()).toMatch(/Signage Player pinned/);
+    expect(liveText()).not.toMatch(/Texto \d/);
+    expect(liveText()).toMatch(/Signage Player fijada/);
     expect(document.querySelector('.v2-kbg__scroll-slot')?.classList.contains('is-hidden')).toBe(true);
     expect(await violations()).toEqual([]);
   });
@@ -412,11 +412,11 @@ describe('fit and focal point', () => {
     sampling.paint = BRIGHT_LEFT;
     const props = { src: '/i.jpg', width: 3840, height: 2160, colours: kioskColours(null, null), appNames: ['Scanner', 'Notes'], exitVisible: false, loadImage: fakeImage, measure };
     const { rerender } = render(<KioskBackgroundPreview {...props} focal={{ x: 0, y: 0.5 }} />);
-    await waitFor(() => expect(liveText()).toMatch(/on plate/));
+    await waitFor(() => expect(liveText()).toMatch(/sobre placa/));
     const img = large().querySelector<HTMLElement>('.v2-kbg__img')!;
     expect(parseFloat(img.style.left)).toBe(0);
     rerender(<KioskBackgroundPreview {...props} focal={{ x: 1, y: 0.5 }} />);
-    await waitFor(() => expect(liveText()).not.toMatch(/on plate/));
+    await waitFor(() => expect(liveText()).not.toMatch(/sobre placa/));
     expect(parseFloat(large().querySelector<HTMLElement>('.v2-kbg__img')!.style.left)).toBeLessThan(0);
   });
 
@@ -425,12 +425,12 @@ describe('fit and focal point', () => {
     render(
       <KioskBackgroundPreview src="/i.jpg" width={3840} height={2160} colours={kioskColours(null, null)} appNames={[]} exitVisible={false} loadImage={fakeImage} measure={measure} fit="fit" focal={{ x: 0, y: 0 }} />,
     );
-    await waitFor(() => expect(liveText()).toMatch(/Pass/));
+    await waitFor(() => expect(liveText()).toMatch(/Cumple/));
     const img = large().querySelector<HTMLElement>('.v2-kbg__img')!;
     // A 16:9 image on a 360 x 780 phone: full width, centred vertically.
     expect(parseFloat(img.style.left)).toBe(0);
     expect(parseFloat(img.style.top)).toBeGreaterThan(0);
-    expect(large().getAttribute('aria-label')).toMatch(/the whole image, letterboxed/);
+    expect(large().getAttribute('aria-label')).toMatch(/la imagen completa, con franjas/);
   });
 });
 
@@ -441,22 +441,22 @@ describe('Exit button warning', () => {
   it('names the shapes it applies to, and marks their thumbnails with an icon and text', async () => {
     sampling.paint = BRIGHT_BOTTOM;
     preview();
-    const callout = await screen.findByText(/too bright behind the Exit button/);
-    expect(callout.textContent).toMatch(/^In phone portrait, tablet 4:3 landscape and tablet 16:10 portrait, the image/);
-    const buttons = within(screen.getByRole('list', { name: 'Screen shapes' })).getAllByRole('button');
-    const warned = buttons.map((b) => /Exit button under 3:1/.test(b.textContent ?? ''));
+    const callout = await screen.findByText(/demasiado clara detrás del botón Salir/);
+    expect(callout.textContent).toMatch(/^En teléfono vertical, tableta 4:3 horizontal y tableta 16:10 vertical, la imagen/);
+    const buttons = within(screen.getByRole('list', { name: 'Formatos de pantalla' })).getAllByRole('button');
+    const warned = buttons.map((b) => /Botón Salir por debajo de 3:1/.test(b.textContent ?? ''));
     // A landscape phone crops the image's bottom away.
     expect(warned).toEqual([true, false, true, true]);
     expect(buttons[0].querySelector('.v2-kbg__readout.is-warn svg')).not.toBeNull();
-    expect(liveText()).toMatch(/Exit button under 3:1/);
+    expect(liveText()).toMatch(/Botón Salir por debajo de 3:1/);
   });
 
   it('is not shown when no shape needs it', async () => {
     sampling.paint = DARK;
     preview();
-    await waitFor(() => expect(liveText()).toMatch(/Pass/));
-    expect(screen.queryByText(/too bright behind the Exit button/)).toBeNull();
-    expect(screen.queryByText(/Exit button under 3:1/)).toBeNull();
+    await waitFor(() => expect(liveText()).toMatch(/Cumple/));
+    expect(screen.queryByText(/demasiado clara detrás del botón Salir/)).toBeNull();
+    expect(screen.queryByText(/Botón Salir por debajo de 3:1/)).toBeNull();
   });
 });
 
@@ -465,7 +465,7 @@ describe('row plates (3.1)', () => {
     // A bright patch under the third label of a portrait phone only (its crop starts at x = 1421 px, 2.77 px/dp).
     sampling.paint = (x, y) => (x > 1950 && x < 2100 && y > 360 && y < 440 ? 0xffffff : 0x141414);
     preview({ apps: ['Scanner', 'Notes', 'Maps', 'Browser'], exitVisible: false });
-    await waitFor(() => expect(liveText()).toMatch(/on plate/));
+    await waitFor(() => expect(liveText()).toMatch(/sobre placa/));
     const plates = [0, 1, 2, 3].map((i) => large().querySelector<HTMLElement>(`[data-plate="label-${i}"]`));
     expect(plates.every((p) => p != null)).toBe(true);
     expect(new Set(plates.map((p) => p!.style.opacity)).size).toBe(1);
@@ -477,7 +477,7 @@ describe('the Exit button', () => {
   it('is outlined as on the device: background fill, text-colour edge and label', async () => {
     sampling.paint = DARK;
     preview({ colours: kioskColours('#00676B', '#FFFFFF') });
-    const exit = within(large()).getByText('Exit kiosk');
+    const exit = within(large()).getByText('Salir del kiosco');
     expect(exit.classList.contains('v2-kbg__exit')).toBe(true);
     expect(exit.style.borderWidth).not.toBe('');
     expect(large().style.getPropertyValue('--kbg-bg')).toBe('#00676B');
@@ -489,7 +489,7 @@ describe('labels', () => {
     sampling.paint = DARK;
     preview({ apps: ['Signage Player Pro Edition', 'Notes'] });
     const lines = (root: Element) => [...root.querySelectorAll('.v2-kbg__label')][0].textContent;
-    const thumb = within(screen.getByRole('list', { name: 'Screen shapes' })).getAllByRole('button')[0];
+    const thumb = within(screen.getByRole('list', { name: 'Formatos de pantalla' })).getAllByRole('button')[0];
     // The thumbnail draws the same laid-out lines (as bars at its scale).
     const largeLines = large().querySelectorAll('.v2-kbg__label')[0].querySelectorAll('.v2-kbg__label-line').length;
     expect(thumb.querySelectorAll('.v2-kbg__label')[0].querySelectorAll('.v2-kbg__text-bar').length).toBe(largeLines);
@@ -509,7 +509,7 @@ describe('the camera hole', () => {
     expect(cam).not.toBeNull();
     expect(large().querySelector('.v2-kbg__camera')).toBeNull();
     expect(cam.style.top).not.toBe('50%');
-    fireEvent.click(screen.getByRole('button', { name: 'Rotate to landscape' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Girar a horizontal' }));
     const cam2 = large().parentElement!.querySelector<HTMLElement>(':scope > .v2-kbg__camera')!;
     expect(cam2.style.top).toBe('50%');
     restore();
@@ -520,10 +520,10 @@ describe('thumbnails', () => {
   it('draw text smaller than 9 px as bars (the large view keeps the text)', async () => {
     sampling.paint = DARK;
     preview();
-    const thumb = within(screen.getByRole('list', { name: 'Screen shapes' })).getAllByRole('button')[3];
+    const thumb = within(screen.getByRole('list', { name: 'Formatos de pantalla' })).getAllByRole('button')[3];
     expect(thumb.querySelector('.v2-kbg__screen .v2-kbg__text-bar')).not.toBeNull();
-    expect(within(thumb.querySelector('.v2-kbg__screen') as HTMLElement).queryByText('Celluclock Kiosk')).toBeNull();
-    expect(within(large()).getByText('Celluclock Kiosk')).toBeTruthy();
+    expect(within(thumb.querySelector('.v2-kbg__screen') as HTMLElement).queryByText('Celluclock Kiosco')).toBeNull();
+    expect(within(large()).getByText('Celluclock Kiosco')).toBeTruthy();
   });
 });
 
@@ -540,9 +540,9 @@ describe('thumbnailGrid', () => {
 describe('readout', () => {
   it('names the plate and the dim', () => {
     expect(readout({ dim: 11, plates: {}, textRatio: 4.63, onPlate: true })).toEqual({
-      text: 'Text 4.6:1 Pass (on plate)', dim: 'Image dimmed 22%', pass: true,
+      text: 'Texto 4.6:1 Cumple (sobre placa)', dim: 'Imagen atenuada 22%', pass: true,
     });
-    expect(readout({ dim: 0, plates: {}, textRatio: 4.49, onPlate: false }).text).toBe('Text 4.4:1 Fail');
+    expect(readout({ dim: 0, plates: {}, textRatio: 4.49, onPlate: false }).text).toBe('Texto 4.4:1 No cumple');
   });
 });
 
@@ -575,23 +575,23 @@ describe('the configuration editor', () => {
   it('shows the configuration’s image and its preview in the kiosk section', async () => {
     sampling.paint = WHITE;
     const calls = open({ backgroundImageFileId: 42, backgroundImageUrl: INFO.url, backgroundImageSha256: INFO.sha256 });
-    expect(await screen.findByRole('img', { name: /Current kiosk background: beach\.jpg/ })).toBeTruthy();
+    expect(await screen.findByRole('img', { name: /Fondo actual del kiosco: beach\.jpg/ })).toBeTruthy();
     expect(calls).toContain('/private/configurations/backgroundImage/42');
     // jsdom loads no images, so the readouts wait for the pixels (the preview tests above cover them).
-    const list = screen.getByRole('list', { name: 'Screen shapes' });
+    const list = screen.getByRole('list', { name: 'Formatos de pantalla' });
     expect(within(list).getAllByRole('button')).toHaveLength(4);
-    expect(screen.getByRole('img', { name: /^Phone, portrait: the image filling the screen/ })).toBeTruthy();
+    expect(screen.getByRole('img', { name: /^Teléfono, vertical: la imagen llenando la pantalla/ })).toBeTruthy();
   });
 
   it('starts another image chosen from the gallery at the centre, keeping Fill or Fit', async () => {
     sampling.paint = DARK;
     open({ backgroundImageFileId: 42, backgroundImageUrl: INFO.url, backgroundImageSha256: INFO.sha256, backgroundImageFit: 'fill', backgroundImageFocalX: 0.2, backgroundImageFocalY: 0.8 });
-    const slider = await screen.findByRole('slider', { name: 'Focal point' });
-    expect(slider.getAttribute('aria-valuetext')).toBe('20% across, 80% down');
-    fireEvent.click(screen.getByRole('button', { name: 'Choose from uploaded' }));
-    fireEvent.click(await screen.findByRole('button', { name: 'Use night.jpg' }));
-    await waitFor(() => expect(screen.getByRole('slider', { name: 'Focal point' }).getAttribute('aria-valuetext')).toBe('50% across, 50% down'));
-    expect(screen.getByRole('radio', { name: 'Fill' }).getAttribute('aria-checked')).toBe('true');
+    const slider = await screen.findByRole('slider', { name: 'Punto focal' });
+    expect(slider.getAttribute('aria-valuetext')).toBe('20% de ancho, 80% de alto');
+    fireEvent.click(screen.getByRole('button', { name: 'Elegir de las subidas' }));
+    fireEvent.click(await screen.findByRole('button', { name: 'Usar night.jpg' }));
+    await waitFor(() => expect(screen.getByRole('slider', { name: 'Punto focal' }).getAttribute('aria-valuetext')).toBe('50% de ancho, 50% de alto'));
+    expect(screen.getByRole('radio', { name: 'Rellenar' }).getAttribute('aria-checked')).toBe('true');
   });
 
   const row = (id: number, name: string, pkg: string, extra: Record<string, unknown> = {}) => ({
@@ -608,7 +608,7 @@ describe('the configuration editor', () => {
       row(5, 'Hidden', 'com.example.hidden', { showIcon: false }),
       row(6, 'Removed', 'com.example.removed', { action: 2 }),
     ]);
-    await screen.findByRole('img', { name: /^Phone, portrait: the image filling the screen/ });
+    await screen.findByRole('img', { name: /^Teléfono, vertical: la imagen llenando la pantalla/ });
     const labels = () => [...document.querySelectorAll('.v2-kbg__large [role="img"] .v2-kbg__label')]
       .map((l) => [...l.querySelectorAll('.v2-kbg__label-line')].map((line) => line.textContent).join(' '));
     await waitFor(() => expect(labels()).toEqual(['Main Menu', 'Atlas', 'Zebra Scan']));
@@ -616,14 +616,14 @@ describe('the configuration editor', () => {
 
   it('previews a single-app kiosk as the pinned app', async () => {
     open({ ...withImage, mainAppId: 101 }, [row(1, 'Signage Player', 'com.example.signage')]);
-    expect(await screen.findByRole('img', { name: /^Phone, portrait: Signage Player pinned/ })).toBeTruthy();
+    expect(await screen.findByRole('img', { name: /^Teléfono, vertical: Signage Player fijada/ })).toBeTruthy();
     expect(document.querySelector('.v2-kbg__large .v2-kbg__header')).toBeNull();
   });
 
   it('asks for nothing without an image', async () => {
     const calls = open({});
-    expect(await screen.findByRole('button', { name: 'Choose image' })).toBeTruthy();
+    expect(await screen.findByRole('button', { name: 'Elegir imagen' })).toBeTruthy();
     expect(calls.some((c) => c.startsWith('/private/configurations/backgroundImage'))).toBe(false);
-    expect(screen.queryByText('Preview on devices')).toBeNull();
+    expect(screen.queryByText('Vista previa en dispositivos')).toBeNull();
   });
 });

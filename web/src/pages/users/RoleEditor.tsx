@@ -40,19 +40,19 @@ export function RoleEditor({
   return (
     <Modal
       open={open}
-      title={target === 'new' ? 'New role' : `Edit ${target.name}`}
+      title={target === 'new' ? 'Nuevo rol' : `Editar ${target.name}`}
       dismissOnBackdrop={false}
-      description="Permission changes apply to every user with this role on their next server request."
+      description="Los cambios de permisos se aplican a cada usuario con este rol en su próxima solicitud al servidor."
       onClose={() => {
         if (!busy) onClose();
       }}
       footer={
         <>
           <Button size="lg" disabled={busy} onClick={onClose}>
-            Cancel
+            Cancelar
           </Button>
           <Button size="lg" variant="primary" type="submit" form="role-form" disabled={busy}>
-            {busy ? 'Saving…' : 'Save role'}
+            {busy ? 'Guardando…' : 'Guardar rol'}
           </Button>
         </>
       }
@@ -71,7 +71,7 @@ export function RoleEditor({
         }}
       >
         <fieldset disabled={busy} className="v2-users-fields">
-          <Field label="Role name">
+          <Field label="Nombre del rol">
             <Input
               value={draft.name}
               required
@@ -79,7 +79,7 @@ export function RoleEditor({
               onChange={(e) => setDraft({ ...draft, name: e.target.value })}
             />
           </Field>
-          <Field label="Description">
+          <Field label="Descripción">
             <Textarea
               value={draft.description ?? ''}
               maxLength={1000}
@@ -87,8 +87,8 @@ export function RoleEditor({
             />
           </Field>
           <fieldset className="v2-users-scope">
-            <legend>Permissions ({draft.permissions.length} selected)</legend>
-            <SearchInput value={q} onChange={setQ} placeholder="Filter permissions" aria-label="Filter permissions" />
+            <legend>Permisos ({draft.permissions.length} {draft.permissions.length === 1 ? 'seleccionado' : 'seleccionados'})</legend>
+            <SearchInput value={q} onChange={setQ} placeholder="Filtrar permisos" aria-label="Filtrar permisos" />
             <div className="v2-users-choices">
               {permissions
                 .filter((p) => p.name.toLowerCase().includes(q.toLowerCase()))

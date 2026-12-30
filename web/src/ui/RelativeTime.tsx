@@ -16,19 +16,23 @@ export function formatRelative(ms: number, now: number, style: RelativeStyle = '
   const hr = Math.floor(min / 60);
   const day = Math.floor(hr / 24);
   if (style === 'short') {
-    if (sec < 60) return seconds ? `${sec}s ago` : 'just now';
-    if (min < 60) return `${min}m ago`;
-    if (hr < 24) return `${hr}h ago`;
-    if (day < 30) return `${day}d ago`;
-    if (day < 365) return `${Math.floor(day / 30)}mo ago`;
-    return `${Math.floor(day / 365)}y ago`;
+    if (sec < 60) return seconds ? `hace ${sec} s` : 'ahora mismo';
+    if (min < 60) return `hace ${min} min`;
+    if (hr < 24) return `hace ${hr} h`;
+    if (day < 30) return `hace ${day} d`;
+    if (day < 365) {
+      const months = Math.floor(day / 30);
+      return `hace ${months} ${months === 1 ? 'mes' : 'meses'}`;
+    }
+    const years = Math.floor(day / 365);
+    return `hace ${years} ${years === 1 ? 'año' : 'años'}`;
   }
-  const plural = (n: number, w: string) => `${n} ${w}${n === 1 ? '' : 's'} ago`;
-  if (sec < 60) return seconds && sec >= 5 ? plural(sec, 'second') : 'just now';
-  if (min < 60) return plural(min, 'minute');
-  if (hr < 24) return plural(hr, 'hour');
-  if (day === 1) return 'Yesterday';
-  if (day < 30) return `${day} days ago`;
+  const plural = (n: number, w: string) => `hace ${n} ${w}${n === 1 ? '' : 's'}`;
+  if (sec < 60) return seconds && sec >= 5 ? plural(sec, 'segundo') : 'ahora mismo';
+  if (min < 60) return plural(min, 'minuto');
+  if (hr < 24) return plural(hr, 'hora');
+  if (day === 1) return 'Ayer';
+  if (day < 30) return `hace ${day} días`;
   return new Date(ms).toLocaleDateString(undefined, { day: 'numeric', month: 'short', year: 'numeric' });
 }
 

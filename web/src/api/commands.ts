@@ -31,15 +31,15 @@ export interface CommandTemplate {
 
 /** Why a command type isn't sent to several devices at once (isBulkForbidden). */
 export const BULK_FORBIDDEN_TEXT =
-  'Wipe, unenroll, passcode reset and app uninstall are sent from the device’s page only.';
+  'Borrar, desvincular, restablecer el código de acceso y desinstalar aplicaciones solo se envían desde la página del dispositivo.';
 
 const commandMessages: Record<string, string> = {
-  'error.agent.command.wiped': 'The device was wiped, so it takes no more commands.',
-  'error.agent.command.unenrolled': 'The device is unenrolled, so it takes no more commands.',
-  'error.agent.command.noConfiguration': 'The device has no configuration, so there is no configured kiosk to return to.',
-  'error.agent.command.serverOwned': 'The server sends the configuration itself. Use Retry apply on the device page.',
+  'error.agent.command.wiped': 'El dispositivo fue borrado, así que no acepta más comandos.',
+  'error.agent.command.unenrolled': 'El dispositivo está desvinculado, así que no acepta más comandos.',
+  'error.agent.command.noConfiguration': 'El dispositivo no tiene configuración, así que no hay un kiosco configurado al cual volver.',
+  'error.agent.command.serverOwned': 'El servidor envía la configuración por sí mismo. Usa «Reintentar aplicar» en la página del dispositivo.',
   'error.agent.command.bulkForbidden': BULK_FORBIDDEN_TEXT,
-  'error.agent.device.unknown': 'The server has no device with this number. It may have been deleted.',
+  'error.agent.device.unknown': 'El servidor no tiene ningún dispositivo con este número. Puede que se haya eliminado.',
 };
 /** What a refused command (or Install configuration apps, or Retry apply) says, by the server's error key. */
 export function commandErrorText(e: unknown): string {
@@ -124,9 +124,9 @@ export interface CommandTemplateExt extends CommandTemplate {
 
 export const ACTION_TEMPLATES: CommandTemplateExt[] = [
   {
-    key: 'lockscreen-message', label: 'Set lock-screen message', title: 'Lock-screen message', group: 'safe',
-    description: 'Shows your message on the lock screen. Leave it empty to clear it.',
-    params: [{ key: 'message', label: 'Message', kind: 'text', placeholder: 'Property of ACME IT' }],
+    key: 'lockscreen-message', label: 'Establecer mensaje de pantalla de bloqueo', title: 'Mensaje de pantalla de bloqueo', group: 'safe',
+    description: 'Muestra tu mensaje en la pantalla de bloqueo. Déjalo vacío para borrarlo.',
+    params: [{ key: 'message', label: 'Mensaje', kind: 'text', placeholder: 'Propiedad del área de TI de ACME' }],
     request: { type: 'device.lockscreenMessage', requiresCapability: 'device.lockscreenMessage' },
     build: (v) => ({
       type: 'device.lockscreenMessage', requiresCapability: 'device.lockscreenMessage',
@@ -134,11 +134,11 @@ export const ACTION_TEMPLATES: CommandTemplateExt[] = [
     }),
   },
   {
-    key: 'alert', label: 'Send alert', group: 'safe',
-    description: 'Shows a high-priority message on the device.',
+    key: 'alert', label: 'Enviar alerta', group: 'safe',
+    description: 'Muestra un mensaje de alta prioridad en el dispositivo.',
     params: [
-      { key: 'title', label: 'Title', kind: 'text', placeholder: 'Message from IT' },
-      { key: 'body', label: 'Message', kind: 'text', required: true },
+      { key: 'title', label: 'Título', kind: 'text', placeholder: 'Mensaje de TI' },
+      { key: 'body', label: 'Mensaje', kind: 'text', required: true },
     ],
     request: { type: 'device.alert', requiresCapability: 'device.alert' },
     build: (v) => ({
@@ -147,32 +147,32 @@ export const ACTION_TEMPLATES: CommandTemplateExt[] = [
     }),
   },
   {
-    key: 'ring', label: 'Ring', group: 'safe',
-    description: 'Plays a loud locate tone for 30 seconds.',
+    key: 'ring', label: 'Hacer sonar', group: 'safe',
+    description: 'Reproduce un tono de localización fuerte durante 30 segundos.',
     request: {
       type: 'device.ring', requiresCapability: 'device.ring',
       payload: JSON.stringify({ durationMs: 30000 }),
     },
   },
   {
-    key: 'ring-stop', label: 'Stop ringing', group: 'safe',
-    description: 'Silences a locate tone that is playing.',
+    key: 'ring-stop', label: 'Detener sonido', group: 'safe',
+    description: 'Silencia un tono de localización que está sonando.',
     request: { type: 'device.ringStop', requiresCapability: 'device.ringStop' },
   },
   {
-    key: 'lock', label: 'Lock', title: 'Lock device?', group: 'disruptive', danger: true,
-    description: 'Locks the screen now.',
+    key: 'lock', label: 'Bloquear', title: '¿Bloquear dispositivo?', group: 'disruptive', danger: true,
+    description: 'Bloquea la pantalla ahora.',
     request: { type: 'device.lock', requiresCapability: 'device.lock' },
   },
   {
-    key: 'reboot', label: 'Reboot', title: 'Reboot device?', group: 'disruptive', danger: true,
-    description: 'The device restarts and is unavailable for about a minute.', confirm: 'simple',
+    key: 'reboot', label: 'Reiniciar', title: '¿Reiniciar dispositivo?', group: 'disruptive', danger: true,
+    description: 'El dispositivo se reinicia y queda no disponible durante aproximadamente un minuto.', confirm: 'simple',
     request: { type: 'device.reboot', requiresCapability: 'device.reboot' },
   },
   {
-    key: 'passcode-reset', label: 'Reset passcode', title: 'Reset passcode?', group: 'destructive', danger: true,
-    description: 'The current passcode stops working. Leave the new one blank to remove it.', confirm: 'simple',
-    params: [{ key: 'newPassword', label: 'New passcode (blank to clear)', kind: 'password' }],
+    key: 'passcode-reset', label: 'Restablecer código de acceso', title: '¿Restablecer código de acceso?', group: 'destructive', danger: true,
+    description: 'El código de acceso actual deja de funcionar. Deja el nuevo en blanco para quitarlo.', confirm: 'simple',
+    params: [{ key: 'newPassword', label: 'Nuevo código de acceso (en blanco para quitarlo)', kind: 'password' }],
     request: { type: 'device.passcodeReset', requiresCapability: 'device.passcodeReset' },
     build: (v) => ({
       type: 'device.passcodeReset', requiresCapability: 'device.passcodeReset',
@@ -181,48 +181,48 @@ export const ACTION_TEMPLATES: CommandTemplateExt[] = [
   },
   {
     key: 'unenroll',
-    label: 'Unenroll device',
-    title: 'Unenroll device?',
+    label: 'Desvincular dispositivo',
+    title: '¿Desvincular dispositivo?',
     group: 'destructive',
     danger: true,
     description:
-      'Removes MDMesh management without erasing the device: ends kiosk, lifts its settings and releases Device Owner. Apps and data stay. To manage it again, the device must be factory reset and enrolled with a new QR code.',
+      'Quita la administración de MDMesh sin borrar el dispositivo: finaliza el kiosco, elimina su configuración y libera el Propietario del dispositivo. Las aplicaciones y los datos permanecen. Para administrarlo de nuevo, el dispositivo debe restablecerse de fábrica e inscribirse con un nuevo código QR.',
     confirm: 'type-to-confirm',
-    confirmWord: 'UNENROLL',
+    confirmWord: 'DESVINCULAR',
     request: { type: 'device.unenroll', requiresCapability: 'device.unenroll' },
   },
   {
-    key: 'wipe', label: 'Factory reset', title: 'Factory reset?', group: 'destructive', danger: true,
-    description: 'Erases all data. This can’t be undone.', confirm: 'type-to-confirm',
+    key: 'wipe', label: 'Restablecer de fábrica', title: '¿Restablecer de fábrica?', group: 'destructive', danger: true,
+    description: 'Borra todos los datos. Esto no se puede deshacer.', confirm: 'type-to-confirm',
     request: { type: 'device.wipe', requiresCapability: 'device.wipe' },
   },
   {
-    key: 'power-adaptive', label: 'Connectivity: Battery-saver', group: 'safe',
-    description: 'Hold the live connection only when the screen is on or charging; use the low-power heartbeat when idle. Battery-friendly default.',
+    key: 'power-adaptive', label: 'Conectividad: Ahorro de batería', group: 'safe',
+    description: 'Mantiene la conexión en vivo solo cuando la pantalla está encendida o cargando; usa el latido de bajo consumo cuando está inactivo. Opción predeterminada favorable para la batería.',
     request: {
       type: 'device.powerMode', requiresCapability: 'device.powerMode',
       payload: JSON.stringify({ mode: 'adaptive' }),
     },
   },
   {
-    key: 'power-always', label: 'Connectivity: Always-on', group: 'safe',
-    description: 'Keep the live connection up 24/7 for constant instant connectivity (higher battery use).',
+    key: 'power-always', label: 'Conectividad: Siempre activa', group: 'safe',
+    description: 'Mantiene la conexión en vivo 24/7 para una conectividad instantánea constante (mayor uso de batería).',
     request: {
       type: 'device.powerMode', requiresCapability: 'device.powerMode',
       payload: JSON.stringify({ mode: 'alwaysOn' }),
     },
   },
   {
-    key: 'location-passive', label: 'Location: Battery-saver', group: 'safe',
-    description: 'Report the device’s last-known location each check-in — near-zero battery, no active GPS.',
+    key: 'location-passive', label: 'Ubicación: Ahorro de batería', group: 'safe',
+    description: 'Reporta la última ubicación conocida del dispositivo en cada reporte: casi cero batería, sin GPS activo.',
     request: {
       type: 'device.locationMode', requiresCapability: 'device.locationMode',
       payload: JSON.stringify({ mode: 'passive' }),
     },
   },
   {
-    key: 'location-active', label: 'Location: Accurate', group: 'safe',
-    description: 'Take a fresh GPS fix each check-in for tighter tracking (higher battery use).',
+    key: 'location-active', label: 'Ubicación: Precisa', group: 'safe',
+    description: 'Obtiene una lectura GPS nueva en cada reporte para un seguimiento más preciso (mayor uso de batería).',
     request: {
       type: 'device.locationMode', requiresCapability: 'device.locationMode',
       payload: JSON.stringify({ mode: 'active' }),
@@ -232,19 +232,19 @@ export const ACTION_TEMPLATES: CommandTemplateExt[] = [
     // The custom (one-time) kiosk, handled specially: opens the app-picker dialog (library or a scan of the device,
     // builds the KioskApplyPayload, queues kiosk.enter ungated). Listed here only for the button + grouping. The
     // kiosk a configuration defines is "Return to configured kiosk" (data/kiosk.ts configuredKiosk).
-    key: 'kiosk-enter', label: 'Custom kiosk', group: 'disruptive', danger: true,
-    description: 'Locks the device to apps you pick now, as a one-time kiosk its configuration doesn’t define.',
+    key: 'kiosk-enter', label: 'Kiosco personalizado', group: 'disruptive', danger: true,
+    description: 'Bloquea el dispositivo en las aplicaciones que elijas ahora, como un kiosco único que su configuración no define.',
     request: { type: 'kiosk.enter' },
   },
   {
-    key: 'kiosk-exit', label: 'Exit kiosk', group: 'disruptive',
-    description: 'Ends kiosk mode and restores the normal home screen.',
+    key: 'kiosk-exit', label: 'Salir del kiosco', group: 'disruptive',
+    description: 'Finaliza el modo kiosco y restaura la pantalla de inicio normal.',
     request: { type: 'kiosk.exit' },
   },
   {
     // Gated on the agent's capability: an agent before 0.5.0 has no handler, so the server holds it from such a device.
-    key: 'kiosk-clear-lockout', label: 'Clear PIN lockout', group: 'safe',
-    description: 'Lets staff try the exit PIN again now, with a full set of tries. The device stays in kiosk.',
+    key: 'kiosk-clear-lockout', label: 'Desbloquear bloqueo de PIN', group: 'safe',
+    description: 'Permite al personal intentar el PIN de salida de nuevo ahora, con todos los intentos disponibles. El dispositivo permanece en kiosco.',
     request: { type: 'kiosk.clearPinLockout', requiresCapability: 'device.kioskClearPinLockout' },
   },
 ];
